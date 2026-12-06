@@ -4,13 +4,13 @@ How the library is arranged, stated as rules: its module, its types, what each f
 
 ## 1. What the library does
 
-The library is one module, `Matrix`, over tonyrog/matrix, the matrix library for Erlang, whose NIF computes with SIMD kernels. It makes a matrix from rows of numbers, of one value, as the identity or of uniform random numbers (§5); multiplies, transposes, adds and subtracts matrices, multiplies them element by element, and applies the logistic sigmoid and its derivative to each element (§6); and reads a row as a list and a matrix as text (§7).
+The library is one module, `Matrix`, over tonyrog/matrix, the matrix library for Erlang, whose NIF computes with SIMD kernels. It makes a matrix from rows of numbers, of one value, as the identity or of uniform random numbers (§5); multiplies, transposes, adds and subtracts matrices, multiplies them element by element, and applies the logistic sigmoid and its derivative to each element (§6); and reads a matrix as the lists of its rows and as text (§7).
 
 A matrix's type names its two dimensions and its element kind (§2), so that a program whose matrices' dimension names or kinds do not fit is refused before it runs. Their sizes are values, checked where a matrix is made (§4, §5) and where two meet (§6).
 
-The library keeps no process and holds no Erlang of its own. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: an index counts from 0 where tonyrog/matrix's counts from 1, and a row is read as a list where `row/2` answers a matrix of one row (§7); `format/1`'s text is made a `String`; and the checks of §3 to §7 are made before the call.
+The library keeps no process and holds no Erlang of its own. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: `format/1`'s text is made a `String`, and the checks of §3 to §6 are made before the call.
 
-No function makes a view, a matrix whose storage is another's or a single element repeated, on which tonyrog/matrix's arithmetic and `row/2` read wrong (`matrix_bugs.md` 1, 2, 6): `transpose` calls `transpose_data/1`, and `constant` copies `constant/4`'s view into a matrix of its own.
+No function makes a view, a matrix whose storage is another's or a single element repeated, on which tonyrog/matrix's arithmetic reads wrong (`matrix_bugs.md` 1, 6): `transpose` calls `transpose_data/1`, and `constant` copies `constant/4`'s view into a matrix of its own.
 
 | Function | tonyrog/matrix | What it answers |
 |---|---|---|
@@ -26,7 +26,7 @@ No function makes a view, a matrix whose storage is another's or a single elemen
 | `multiplyElementwise(left, right)` | `size/1`, `times/2` | the product, element by element |
 | `sigmoid(matrix)` | `sigmoid/1` | each element's logistic sigmoid |
 | `sigmoidPrime(matrix)` | `sigmoid/1`, `sigmoid_prime/2` | each element's sigmoid derivative |
-| `row(matrix, index)` | `size/1`, `row/2`, `to_list/1` | a row's elements as a list (§7) |
+| `toList(matrix)` | `to_list/1` | the rows' elements as lists (§7) |
 | `toString(matrix)` | `format/1`, then Erlang's `unicode:characters_to_binary/1` | the matrix as text (§7) |
 
 A run puts tonyrog/matrix's `ebin` on the load path, and tonyrog/matrix finds its NIF in the `priv` beside it. Run without its `ebin`, a call faults with a cause such as `foreign function matrix:from_list/2: no module matrix on the load path`, and with its `ebin` and without a NIF that loads, with `foreign function matrix:from_list/2: matrix's on_load function failed` (report §12.3).
@@ -77,7 +77,7 @@ An element given outside its kind's range faults where it is given, with the ele
 
 A `Float` given for `float32` is held as the nearest binary32 and read as that value: 0.1 reads as 0.10000000149011612.
 
-§6's arithmetic on an integer kind wraps modulo 2 to the power of the kind's bits: 100 + 100 in `int8` is −56. On a float kind, a result beyond the kind's range is infinite in the host, and one of no number is NaN; `row` and `toString` fault on such an element, the cause naming tonyrog/matrix's function and `badarg`. A zero of a float kind may be negative in the host, as −1.0 times 0.0 is (§7).
+§6's arithmetic on an integer kind wraps modulo 2 to the power of the kind's bits: 100 + 100 in `int8` is −56. On a float kind, a result beyond the kind's range is infinite in the host, and one of no number is NaN; `toList` and `toString` fault on such an element, the cause naming tonyrog/matrix's function and `badarg`. A zero of a float kind may be negative in the host, as −1.0 times 0.0 is (§7).
 
 ## 4. Dimensions
 
@@ -124,7 +124,7 @@ Each function of two matrices compares their sizes before the call, and faults w
 
 A row is at an index counted from 0, the first row at 0, and so is a column.
 
-`row(matrix, index)` answers the elements of the row at `index` as a list, from the first column on: an `Int` each for an integer kind and a `Float` each for a float kind. It faults on an index outside the matrix, `row 4 is outside a matrix of 4 rows`.
+`toList(matrix)` answers the matrix's rows as lists, from the first row, each row's elements from the first column: an `Int` each for an integer kind and a `Float` each for a float kind.
 
 A zero the host holds negative reaches the program as tonyrog/matrix answers it: a `Float` that `compare` finds equal to 0.0 and `==` does not, which report §3.1 says a program never holds (`language_feedback.md`).
 

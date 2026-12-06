@@ -68,7 +68,7 @@ The design states the edge (§4), and each function of two matrices compares the
 
 ## The design read
 
-*2026-12-06.* One reader on Fable read `design.md` at `336cb76` against Ernest 0.13.0's installation, tonyrog/matrix at `49bf2ce` and the 3D example's source, before any code, with scratch programs of its own; it built the design's module, learned XOR over it, and ported the 3D frame. It handed in 32 findings, which `findings.md` holds a line each. The session reran the five it held most serious, and each was as it said.
+*2026-12-06.* One reader on Fable read `design.md` at `336cb76` against Ernest 0.13.0's installation, tonyrog/matrix at `49bf2ce` and the 3D example's source, before any code, with scratch programs of its own; it built the design's module, learned XOR over it, and ported the 3D frame. It handed in 32 findings, which `findings.md` held a line each until each was closed. The session reran the five it held most serious, and each was as it said.
 
 Four new defects of tonyrog/matrix are reports 5 to 8 in `matrix_bugs.md`: `multiply/2` on an unsigned kind crashes the VM, `multiply/2` over `constant/4`'s view reads outside its storage, `constant/4` keeps a size modulo 2^32, and a byte count that overflows crashes the VM. The design was changed where nobody would argue. `constant` copies its view and takes its value first, by shape rule 1; a kind holds its name and its check beside its atom, since a range check cannot compare an element of a type variable with an `Int` bound; `dim` refuses a size above 4,294,967,295; `fromList` checks in a stated order, its causes naming the element and its place; and §1 states the NIF that does not load, the scheduler a call holds, and what a name does and does not hold. Principles 1 and 3.
 
@@ -87,3 +87,9 @@ Ernest takes issue 66 as its item for 0.14.0, and the library's floor stays 0.13
 ## Operators
 
 *2026-12-06.* Report §4.8 has a type declare its own operators, and a member `Matrix.+` on the foreign type, written in Ernest, builds and runs in a scratch program, so it can check sizes before the call as the named function did. The user made `+` and `-` the members in place of `add` and `subtract`, on the session's recommendation: principle 1's reader knows Ernest first and writes `a + b` for a type with a sum, and principle 2 keeps one of the two spellings. `*` has no member. The matrix product's operands are of two types, which a member of the shape `(T, T) -> R` cannot take, and an element-wise `*` would be read as the matrix product.
+
+## Reading rows
+
+*2026-12-06.* `row(matrix, index)` faulted on an index outside the matrix. Report §7.4 lets a function's section choose that, but an Ernest reader predicts `None`, as `List.get` answers (principle 1), and an `Optional` would make the 3D example match on four rows it knows are there. The user put `toList(matrix)` in its place, on the session's recommendation: every row as a list, over tonyrog/matrix's `to_list/1`, with no index to fault on or wrap. It is the conversion's name in Ernest, `Map.toList`, and `List.get` of its result is Ernest's own `Optional`. One row of a large matrix costs a read of the whole, which neither example meets. With no index, the library calls neither `size/1` nor `row/2` to read, and tonyrog/matrix's indices from 1 meet nothing; an index from 0 is left to the causes of §5.
+
+With the four named decisions made, every finding of the design read is done, dropped or Ernest's, and `findings.md` goes; its lines and R's whole list stand at `e8c696c`. The module's build follows.
