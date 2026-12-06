@@ -6,7 +6,7 @@ The dated rationale for the design and the plan, newest last, and what was rejec
 
 *2026-12-06.* The repository was begun from `ernest-template` at its tag `v0.13.5`, by *Use this template*, whose files `CLAUDE.md` calls the template's are refreshed from there, as it says. The way of working is the template's; a change to it goes to the template first. It is a library, `Matrix`, so the launcher, *Running* and `make run` went. It builds against `ern 0.13.0`, installed from Ernest's archive.
 
-Two of the template's steps are not done here. The pictures under `assets/` stay the template's until the 3D example draws a frame to make them from, and the social preview and private vulnerability reporting are settings of the repository on GitHub, which the user sets.
+Two of the template's steps are not done here. The pictures under `assets/` stay the template's until the 3D example draws a frame to make them from, and the social preview is a setting of the repository on GitHub, which the user uploads. Private vulnerability reporting, the other, the user turned on the same day by `gh api -X PUT`, and it reads back as enabled.
 
 ## Why a typed matrix library
 
