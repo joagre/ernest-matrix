@@ -21,8 +21,7 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 
 - The seven decisions of the log's *The design decided*, and the design's choices where they were silent, each the user's to overturn. 2026-12-06 (*The design decided*).
 - tonyrog/matrix as a read-only submodule under `erl/matrix`, pinned at `49bf2ce`. 2026-12-06 (*tonyrog/matrix as a submodule*).
-
-**Named decision: how a `Dim` is held.** An unannotated `Dim` bound at top level takes any name at each use and checks nothing there (design §4). Held as the host's integer, a `Foreign.Term`, Ernest refuses that binding and says to annotate it, and nothing else changes for a program but that a `Dim` is bound to its node, as a matrix is. The recommendation is to hold it so: principle 3, a rule the type decides is checked when the program is compiled. The refusal's text names `Foreign.Term`, which the program never wrote. 2026-12-06 (*What tonyrog/matrix does at its edges*).
+- A `Dim` holds its size as an `Int`, and design §4 states that an unannotated top-level `Dim` checks nothing; the finding is Ernest's 66, and if Ernest takes its ask, §4's sentence goes. 2026-12-06 (*A Dim keeps its integer*).
 
 **Done.**
 
