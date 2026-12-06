@@ -27,6 +27,14 @@ No function makes a view, a matrix whose storage is another's or a single elemen
 | `scale(matrix, factor)` | `scale/2` | each element times `factor` (§6) |
 | `sigmoid(matrix)` | `sigmoid/1` | each element's logistic sigmoid |
 | `sigmoidPrime(matrix)` | `sigmoid/1`, `sigmoid_prime/2` | each element's sigmoid derivative |
+| `relu(matrix)`, `reluPrime(matrix)` | `relu/1`, `relu_prime/2` | each element's rectifier, and its derivative (§6) |
+| `leakyRelu(matrix)`, `leakyReluPrime(matrix)` | `leaky_relu/1`, `leaky_relu_prime/2` | each element's leaky rectifier, and its derivative (§6) |
+| `tanh(matrix)`, `tanhPrime(matrix)` | `tanh/1`, `tanh_prime/2` | each element's hyperbolic tangent, and its derivative (§6) |
+| `softplus(matrix)`, `softplusPrime(matrix)` | `softplus/1`, `softplus_prime/2` | each element's softplus, and its derivative (§6) |
+| `sum(matrix)` | `sum/1` | the sum of the elements (§7) |
+| `maximum(matrix)`, `minimum(matrix)` | `max/1`, `min/1` | the greatest and the least element (§7) |
+| `argmax(matrix)`, `argmin(matrix)` | `argmax/1`, `argmin/1` | the place of the greatest and of the least element (§7) |
+| `argmaxByColumn(matrix)` | `argmax/2` | each column's row of its greatest element (§7) |
 | `toList(matrix)` | `to_list/1` | the rows' elements as lists (§7) |
 | `toString(matrix)` | `format/1`, then Erlang's `unicode:characters_to_binary/1` | the matrix as text (§7) |
 
@@ -61,7 +69,7 @@ A matrix lives while a process of its node holds it, and the host frees its elem
 
 ## 3. Element kinds
 
-A `Kind(elem, scalar)` is the machine type of a matrix's elements. It holds tonyrog/matrix's atom for that type, its name as the table writes it, its check of an element against its range, and its read of a matrix's elements, declared at its `scalar` over `to_list/1` and checked by the boundary (report §8.4). Its `elem` is a tag, a type of §2's block over `Never`, which no value has, and its `scalar` the Ernest type an element reads as.
+A `Kind(elem, scalar)` is the machine type of a matrix's elements. It holds tonyrog/matrix's atom for that type, its name as the table writes it, its check of an element against its range, and its reads of a matrix, each declared at its `scalar` and checked by the boundary (report §8.4): of its elements over `to_list/1`, and of its sum, greatest and least element over `sum/1`, `max/1` and `min/1`. Its `elem` is a tag, a type of §2's block over `Never`, which no value has, and its `scalar` the Ernest type an element reads as.
 
 | Kind | Type | An element | Range |
 |---|---|---|---|
@@ -78,7 +86,7 @@ An element given outside its kind's range faults where it is given, with the ele
 
 A `Float` given for `float32` is held as the nearest binary32 and read as that value: 0.1 reads as 0.10000000149011612.
 
-§6's arithmetic on an integer kind wraps modulo 2 to the power of the kind's bits: 100 + 100 in `int8` is −56. On a float kind, a result beyond the kind's range is infinite in the host, and one of no number is NaN; `toList` and `toString` fault on such an element, the cause naming tonyrog/matrix's function and `badarg`. A zero of a float kind may be negative in the host, as −1.0 times 0.0 is: `toList` reads it as 0.0, and `toString` writes it as the host does (§7).
+§6's arithmetic and §7's `sum` on an integer kind wrap modulo 2 to the power of the kind's bits: 100 + 100 in `int8` is −56. On a float kind, a result beyond the kind's range is infinite in the host, and one of no number is NaN; `toList` and `toString` fault on such an element, the cause naming tonyrog/matrix's function and `badarg`. A zero of a float kind may be negative in the host, as −1.0 times 0.0 is: `toList` reads it as 0.0, and `toString` writes it as the host does (§7).
 
 ## 4. Dimensions
 
@@ -112,7 +120,7 @@ A matrix the host cannot allocate faults, the cause naming tonyrog/matrix's func
 | `transpose` | `(Matrix(rows, cols, elem, scalar)) -> Matrix(cols, rows, elem, scalar)` |
 | `Matrix.+`, `Matrix.-`, `multiplyElementwise` | `(Matrix(rows, cols, elem, scalar), Matrix(rows, cols, elem, scalar)) -> Matrix(rows, cols, elem, scalar)` |
 | `scale` | `(Matrix(rows, cols, elem, scalar), scalar) -> Matrix(rows, cols, elem, scalar)` |
-| `sigmoid`, `sigmoidPrime` | `(Matrix(rows, cols, elem, Float)) -> Matrix(rows, cols, elem, Float)` |
+| `sigmoid`, `sigmoidPrime`, `relu`, `reluPrime`, `leakyRelu`, `leakyReluPrime`, `tanh`, `tanhPrime`, `softplus`, `softplusPrime` | `(Matrix(rows, cols, elem, Float)) -> Matrix(rows, cols, elem, Float)` |
 
 `+` and `-` on two matrices are `Matrix.+` and `Matrix.-`, members of `Matrix` (report §4.8). A function of two matrices is `multiply`, `multiplyElementwise` or one of the two members, its left and right its arguments or its operands in order, and the two are of one kind, which its type holds.
 
@@ -122,7 +130,7 @@ Each function of two matrices compares their sizes before the call, and faults w
 
 `scale(matrix, factor)` answers each element times `factor`, and faults on a `factor` outside the matrix's kind's range, `300 is outside int8's range`.
 
-`sigmoid` answers each element x as 1 / (1 + e^(−x)), and `sigmoidPrime` each element x as σ(x)(1 − σ(x)), σ being the sigmoid. Each takes a float kind alone.
+Each function of the table's last row takes a float kind alone and answers for each element x: `sigmoid` σ(x) = 1 / (1 + e^(−x)), and `sigmoidPrime` σ(x)(1 − σ(x)); `relu` x where x > 0 and 0 elsewhere, and `reluPrime` 1 where x > 0 and 0 elsewhere; `leakyRelu` x where x > 0 and 0.1x elsewhere, and `leakyReluPrime` 1 where x > 0 and 0.1 elsewhere; `tanh` tanh(x), and `tanhPrime` 1 − tanh²(x); `softplus` ln(1 + e^x), and `softplusPrime` σ(x).
 
 ## 7. Reading a matrix
 
@@ -131,6 +139,10 @@ A row is at an index counted from 0, the first row at 0, and so is a column.
 `toList(matrix)` answers the matrix's rows as lists, from the first row, each row's elements from the first column, read by the matrix's kind: an `Int` each for an integer kind and a `Float` each for a float kind, a zero the host holds negative read as 0.0.
 
 `toString(matrix)` answers the matrix as text, a line for each row from the first, each between `|` and `|` and ended by `\n`, its elements apart by a space and each right-aligned in its column: an `Int` whole and a `Float` with two decimals, `|1.00 2.00|\n|3.00 4.00|\n`, a negative zero as `-0.00`.
+
+`sum(matrix)` answers the sum of the matrix's elements, `maximum(matrix)` its greatest element and `minimum(matrix)` its least, each read by the matrix's kind, as `toList` reads an element.
+
+`argmax(matrix)` and `argmin(matrix)` answer the place of the greatest and of the least element, `#(row, column)`, each counted from 0, the first in row order where several are equal. `argmaxByColumn(matrix)` answers, for each column from the first, the row of its greatest element, counted from 0, the first where several are equal.
 
 ## Glossary
 

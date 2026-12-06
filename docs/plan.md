@@ -25,6 +25,7 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 - No line asks Ernest for type aliases (principle 2); the matrix product as `*` is asked of Ernest as its 70, and `*` stays unused until it answers. 2026-12-06 (*The step back*).
 - A tag, a kind's or a dimension's, is a type over `Never`, `type Hidden = Hidden(Never)`, not a `foreign type`. 2026-12-06 (*The step back*).
 - `scale(matrix, factor)` over tonyrog/matrix's `scale/2`, its factor at the matrix's scalar and checked by its kind, in place of the known issue. 2026-12-07 (*The step back*).
+- The activations `relu`, `leakyRelu`, `tanh` and `softplus` with their derivatives, and the reductions `sum`, `maximum`, `minimum`, `argmax`, `argmin` and `argmaxByColumn`; tonyrog/matrix's other families are known issues, and its defects met on the way `matrix_bugs.md` 9 to 11. 2026-12-07 (*The step back*).
 
 ## Milestone 3: Ernest 0.14.0
 
