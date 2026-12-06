@@ -6,41 +6,26 @@ Read *Where we are* first, then the milestones to come, in order; the table of m
 
 ## Where we are
 
-Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on Ernest's 0.13.0. The design states the library as decided with the user, and tonyrog/matrix stands under `erl/matrix`, pinned at `49bf2ce` and built by `make lib`. The module is built, design §1 to §7 with a test for each section, and the XOR example and the 3D demo show it, and its pictures are made; the social preview's upload is left, in the first milestone below.
+Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on Ernest's 0.13.0, over tonyrog/matrix under `erl/matrix`, pinned at `49bf2ce`. Milestone 1 is done, the same day: the module, design §1 to §7 with a test for each section, the XOR example, the 3D demo and the pictures, all pushed. Next is the first release, whose timing is the user's (Milestone 2); Milestone 3 waits for Ernest 0.14.0.
 
-## Milestone 1: the library and its two examples
+## Milestone 2: the first release
 
 **Left.**
 
-1. **The social preview uploaded**: `assets/social.png` uploaded in the repository's settings on GitHub, the user's.
+1. **The release 0.1.0**, as `docs/release.md` says: its archive, built on Linux x86-64 with tonyrog/matrix's NIF compiled there, its tag, and `CHANGES.md`'s section dated.
 
-**Decided.**
+**Named decision.**
 
-- The seven decisions of the log's *The design decided*, and the design's choices where they were silent, each the user's to overturn. 2026-12-06 (*The design decided*).
-- tonyrog/matrix as a read-only submodule under `erl/matrix`, pinned at `49bf2ce`. 2026-12-06 (*tonyrog/matrix as a submodule*).
-- A `Dim` holds its size as an `Int`, and design §4 states that an unannotated top-level `Dim` checks nothing. Ernest takes 66 for 0.14.0; the floor stays 0.13.0, and the first release after 0.14.0 is published raises it and changes §4's sentence to the refusal. A development archive of Ernest's checks the verdict, and no test holds the refusal before then. 2026-12-06 (*A Dim keeps its integer*, *The design read*).
-- One name may hold two sizes: design §4 states it, and §6's functions of two matrices compare sizes before the call, with the library's own causes; `dim(size)` stays, the witness left. 2026-12-06 (*One name, two sizes*).
-- The four unsigned kinds are left out until tonyrog/matrix fixes `multiply/2` on them (`matrix_bugs.md` 5), and come back then, one line each. 2026-12-06 (*The unsigned kinds left out*).
-- The element-wise product is `multiplyElementwise`, over tonyrog/matrix's `times/2`. 2026-12-06 (*The element-wise product's name*).
-- `+` and `-` on two matrices are `Matrix`'s members, in place of `add` and `subtract`; the two products stay functions. 2026-12-06 (*Operators*).
-- A matrix is read by `toList`, every row as a list, in place of `row` and its index. 2026-12-06 (*Reading rows*).
-- `toList` takes the matrix's kind, whose read is declared at its scalar, so a read meets the boundary's check. 2026-12-06 (*A read the boundary checks*).
-- The 3D example stands under `demo/` over the installation, Matrix and Epx entered by `ern install`, run by `make demo`; the project runs Ernest 0.13.0 at a prefix of its own. 2026-12-06 (*The 3D demo's place*).
-- No product of a number and a matrix: neither example needs one, and `multiplyElementwise` with a `constant` makes it; a known issue. 2026-12-06 (*No product of a number and a matrix*).
+- **When 0.1.0 is released**: now, on Ernest 0.13.0, or after Ernest 0.14.0 is published, with Milestone 3 in it (*Milestone 1 done*).
 
-**Done.**
+## Milestone 3: Ernest 0.14.0
 
-- 2026-12-06: begun from the template, its steps done but the pictures and the social preview; the design written from the decisions; tonyrog/matrix under `erl/matrix` and built; its edges tried from an Erlang shell (*Begun from the template*, *Why a typed matrix library*, *The design decided*, *tonyrog/matrix as a submodule*, *What tonyrog/matrix does at its edges*).
-- 2026-12-06: the defects of tonyrog/matrix written as reports in `docs/matrix_bugs.md`, not filed; `transpose` over `transpose_data/1`, since `copy/1` of a view stays column-major (*The transpose corrected*).
-- 2026-12-06: the design read, R's 32 findings sorted; the design changed by sentences, reports 5 to 8 written, three lines for Ernest (*The design read*).
-- 2026-12-06: the design read's four decisions made with the user, the unsigned kinds left out, `multiplyElementwise`, `+` and `-` as members, and `toList`; Ernest's 67, 68 and 69 filed (*The unsigned kinds left out*, *The element-wise product's name*, *Operators*, *Reading rows*).
-- 2026-12-06: the module `Matrix`, design §1 to §7, each section cited by its tests, each function tried over the matrix of each maker, its lines in `CHANGES.md` (*The module built*).
-- 2026-12-06: the XOR example, `examples/xor.ern`, quoted by the README with the compiler's refusal of a misplaced transpose (*The XOR example*).
-- 2026-12-06: the 3D demo, `demo/plot.ern`, run by `make demo`, its frame in the README as `assets/plot.png` (*The 3D demo built*).
-- 2026-12-06: `assets/icon.png` and `assets/social.png` made from the 3D demo's frame, in place of the template's (*The pictures*).
-- 2026-12-06: private vulnerability reporting turned on by the user, where `SECURITY.md` sends a reporter, read back as enabled (*Begun from the template*).
+**Left.**
+
+1. **The floor raised**, once Ernest 0.14.0 is published: `package.conf` names it, design §4's sentence on an unannotated top-level `Dim` says it is refused (Ernest's 66), and the lines of 66 to 69 in `docs/language_feedback.md` go, the log citing each (*A Dim keeps its integer*, *The design read*).
 
 ## Milestones
 
 | | What | Done | Where its reasons are |
 |---|---|---|---|
+| 1 | The library `Matrix` over tonyrog/matrix, the XOR example, the 3D demo and the pictures | 2026-12-06 | the log, *Begun from the template* to *The pictures* |

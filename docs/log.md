@@ -135,3 +135,7 @@ A frame takes about 2.9 ms of the 33 a frame at 30 a second allows, two thirds o
 ## The pictures
 
 *2026-12-06.* The icon and the social preview are made from `assets/plot.png`, the 3D demo's frame the README shows, by ImageMagick, which the user named: the icon a crop of the cube, made smaller and brighter so that its points survive 128 by 128, and the preview the cube beside the library's name and a line under it, the template's layout in the frame's colors, Cantarell for the type. Uploading the preview in GitHub's settings is the user's, and the plan's last item.
+
+## Milestone 1 done
+
+*2026-12-06.* The user uploaded the social preview, the milestone's last item, and the milestone closes: the module, the XOR example, the 3D demo and the pictures, all pushed. Its decisions stand in these entries; the two that wait on others stand where they act, the floor's rise and §4's sentence in Milestone 3, for Ernest 0.14.0, and the unsigned kinds in `known_issues.md`, for tonyrog/matrix's fix. The first release is Milestone 2, and when it goes, now on Ernest 0.13.0 or after 0.14.0, is the user's.
