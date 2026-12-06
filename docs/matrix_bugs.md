@@ -2,7 +2,7 @@
 
 The defects the library met in tonyrog/matrix that its pinned commit, `49bf2ce`, has not fixed, each written as a report for its tracker, https://github.com/tonyrog/matrix/issues, and numbered as first written (`docs/log.md`, *What tonyrog/matrix does at its edges*, *The transpose corrected*, *The design read*). The numbers are those the design and the log cite, so a gap is what tonyrog/matrix fixed. None is filed yet: the user talks them through with tonyrog/matrix's author first, and each then goes as an issue of its own on the user's word, its number at the report's end.
 
-A report goes when the submodule moves to a commit that has its fix. The library never makes a view, refuses an element its kind cannot hold and a size above 4,294,967,295 before the call, offers no unsigned kind, and offers no reduction along an axis, no `softmax` and no `topk`, and so meets none but 8, a corner the known issues hold.
+A report goes when the submodule moves to a commit that has its fix. The library never makes a view, refuses an element its kind cannot hold and a size above 4,294,967,295 before the call, offers no unsigned kind, and offers no reduction along an axis, no `softmax` and no `topk`, and so meets none but 8 and 12, corners the known issues hold.
 
 ## Reports
 
@@ -31,3 +31,5 @@ With `B = matrix:from_list([[1.0,2.0,3.0],[4.0,5.0,6.0]], float32)` and `T = mat
 **10. `softmax_prime/2` raises `badarg` on every matrix.** It is `apply1(softmax_prime, A)`, and the NIF has no function of that name, so `softmax_prime(A, softmax(A))` raises `error:badarg` for a `float32` matrix of 2 by 2 and for a column of 3. Found 2026-12-07 at 49bf2ce.
 
 **11. `topk/2` raises `badarg` on a row.** Of the column `from_list([[1.0], [2.0], [3.0]], float32)`, `topk(C, 2)` answers `[[3,2]]`, the rows of the two greatest counted from 1, and of its transpose, a row of 3, it raises `error:badarg`; its spec, `topk(A::matrix(), K::unsigned()) -> matrix()`, names no shape. Found 2026-12-07 at 49bf2ce.
+
+**12. `softplus/1` is infinite for an element above about 709.78.** `softplus_float64` (`matrix_nif.c`) computes `log(1.0+exp(a))`, and `exp` overflows a binary64 there, where ln(1 + e^x) is within a hair of x: `to_list(softplus(from_list([[709.0]], float64)))` answers `[[709.0]]`, and of 710.0 it raises `badarg` in `element/3`, the element infinite; `float32` is computed the same way. `log1p(exp(a))` for a small `a` and `a + log1p(exp(-a))` for a large one would keep it finite. Found 2026-12-07 at 49bf2ce.

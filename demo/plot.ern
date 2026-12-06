@@ -19,13 +19,13 @@
 /// afresh, so no two runs draw the same frame.
 
 // A point's four rows, x, y, z and w, and a transform's rows and columns.
-foreign type Four
+type Four = Four(Never)
 
 // The points, a column each.
-foreign type Points
+type Points = Points(Never)
 
 // The camera's one column.
-foreign type One
+type One = One(Never)
 
 // What the reader process tells the animation: Enter was pressed.
 type PlotMsg = EnterPressed
@@ -197,7 +197,7 @@ fn draw(pixmap : Epx.Pixmap, scene : Scene, frame : Int) : Unit = {
     let moved = Matrix.multiply(motion(frame), scene.cube);
     let seen = Matrix.multiply(scene.eye, moved - scene.cameras);
     Epx.fill(pixmap, black);
-    match Matrix.toList(seen, Matrix.float32) {
+    match Matrix.toList(seen) {
         [xRow, yRow, zRow, wRow] -> plot(pixmap, xRow, yRow, zRow, wRow)
       | _ -> fault("a matrix of four rows reads as four lists")
     }

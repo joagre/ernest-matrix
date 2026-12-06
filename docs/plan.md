@@ -6,14 +6,13 @@ Read *Where we are* first, then the milestones to come, in order; the table of m
 
 ## Where we are
 
-Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on Ernest's 0.13.0, over tonyrog/matrix under `erl/matrix`, pinned at `49bf2ce`. Milestone 1 is done, the same day: the module, design §1 to §7 with a test for each section, the XOR example, the 3D demo and the pictures, all pushed. Next is the first release, whose timing is the user's (Milestone 2); Milestone 3 waits for Ernest 0.14.0.
+Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on Ernest's 0.13.0, over tonyrog/matrix under `erl/matrix`, pinned at `49bf2ce`. Milestone 1 is done, the same day: the module, design §1 to §7 with a test for each section, the XOR example, the 3D demo and the pictures, all pushed. The step back before the first release changed the design in nine decisions with the user and is built, 2026-12-07. Next is the release, whose timing is the user's (Milestone 2); Milestone 3 waits for Ernest 0.14.0.
 
 ## Milestone 2: the first release
 
 **Left.**
 
-1. **The step back's changes built**: the module, the two examples and the README brought to the design as the step back leaves it, by one agent once its decisions are all made (*The step back*).
-2. **The release 0.1.0**, as `docs/release.md` says: its archive, built on Linux x86-64 with tonyrog/matrix's NIF compiled there, its tag, and `CHANGES.md`'s section dated.
+1. **The release 0.1.0**, as `docs/release.md` says: its archive, built on Linux x86-64 with tonyrog/matrix's NIF compiled there, its tag, and `CHANGES.md`'s section dated.
 
 **Named decision.**
 
@@ -27,6 +26,10 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 - A tag, a kind's or a dimension's, is a type over `Never`, `type Hidden = Hidden(Never)`, not a `foreign type`. 2026-12-06 (*The step back*).
 - `scale(matrix, factor)` over tonyrog/matrix's `scale/2`, its factor at the matrix's scalar and checked by its kind, in place of the known issue. 2026-12-07 (*The step back*).
 - The activations `relu`, `leakyRelu`, `tanh` and `softplus` with their derivatives, and the reductions `sum`, `maximum`, `minimum`, `argmax`, `argmin` and `argmaxByColumn`; tonyrog/matrix's other families are known issues, and its defects met on the way `matrix_bugs.md` 9 to 11. 2026-12-07 (*The step back*).
+
+**Done.**
+
+- 2026-12-07: the step back built, the module, its tests, the XOR example, the demo and the README brought to the design; `softplus`'s overflow written as `matrix_bugs.md` 12 (*The step back built*).
 
 ## Milestone 3: Ernest 0.14.0
 

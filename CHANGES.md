@@ -5,9 +5,12 @@ Each release's note, newest first, from the first release on. Between releases t
 ## 0.1.0, unreleased
 
 - The module `Matrix`, over tonyrog/matrix, a matrix library for Erlang whose NIF computes with SIMD kernels; a run puts tonyrog/matrix's `ebin` on the load path (design §1).
-- `Matrix.Matrix(rows, cols, elem, scalar)`, a matrix whose type names its two dimensions, its element kind and the type an element reads as, so that a product whose inner dimensions differ, or two kinds mixed, is refused when the program is compiled; no function writes a matrix (design §2).
-- Six element kinds, `int8`, `int16`, `int32`, `int64`, `float32` and `float64`, each refusing an element outside its range where it is given; integer arithmetic wraps (design §3).
-- `dim`, a dimension's size from 1 to 4,294,967,295, which a program names by annotation, `let feature : Matrix.Dim(Feature) = Matrix.dim(100)` (design §4).
+- `Matrix.Matrix(rows, cols, elem, scalar)`, a matrix whose type names its two dimensions, its element kind and the type an element reads as, so that a product whose inner dimensions differ, or two kinds mixed, is refused when the program is compiled; a matrix holds its kind, so `==` on two matrices is refused too, and no function writes a matrix (design §2).
+- Six element kinds, `int8`, `int16`, `int32`, `int64`, `float32` and `float64`, each refusing an element outside its range where it is given; integer arithmetic and sums wrap (design §3).
+- `dim`, a dimension's size from 1 to 4,294,967,295, which a program names by annotation with a type of its own over `Never`, `let feature : Matrix.Dim(Feature) = Matrix.dim(100)` (design §4).
 - `fromList`, `constant`, `identity` and `uniform`, which make a matrix and check its rows and elements against its `Dim`s and its kind (design §5).
-- `multiply`, `transpose`, `+`, `-`, `multiplyElementwise`, `sigmoid` and `sigmoidPrime`, each answering a new matrix; a function of two matrices faults on two whose sizes do not fit, the sizes in its cause (design §6).
+- `multiply`, `transpose`, and `+`, `-` and `*` element by element, each answering a new matrix; a function of two matrices faults on two whose sizes do not fit, the sizes in its cause (design §6).
+- `scale`, each element times a number of the matrix's kind, which faults on a factor outside the kind's range (design §6).
+- The activations `sigmoid`, `relu`, `leakyRelu`, `tanh` and `softplus`, each with its derivative, on a float kind (design §6).
 - `toList`, a matrix's rows as lists, read by the matrix's kind, and `toString`, the matrix as text (design §7).
+- `sum`, `maximum` and `minimum`, read by the matrix's kind; `argmax` and `argmin`, a place counted from 0; and `argmaxByColumn`, each column's row of its greatest element (design §7).

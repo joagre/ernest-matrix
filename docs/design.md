@@ -61,7 +61,7 @@ export abstract type F64 = F64(Never)
 
 A `Matrix(rows, cols, elem, scalar)` is a matrix of tonyrog/matrix: `rows` and `cols` name its dimensions (§4), `elem` tags its element kind and `scalar` is the Ernest type an element reads as (§3). The four are read from the type alone: the matrix holds its sizes and its kind as tonyrog/matrix holds them, and §4 and §5 make them agree with its type. A program names a dimension with a type of its own that has no value, `type Feature = Feature(Never)`, and writes a matrix's type outside the module as `Matrix.Matrix(Feature, Sample, Matrix.F32, Float)`.
 
-A `Matrix` holds tonyrog/matrix's matrix, a host value, so it is bound to its node (report §3.11), and its kind (§3), whose functions make `==` on two matrices a type error (report §3.10). `Io.show` writes the record that holds the two; `toString` writes its elements (§7).
+A `Matrix` holds tonyrog/matrix's matrix, a host value, so it is bound to its node (report §3.11), and its kind (§3), whose functions make `==` on two matrices a type error (report §3.10). `Io.show` writes a matrix as `<abstract>` outside the module (report §4.4); `toString` writes its elements (§7).
 
 No function writes a matrix: each answers a new one and leaves its arguments as they were. A matrix held by several processes of its node is read by each as it was made.
 
@@ -86,7 +86,7 @@ An element given outside its kind's range faults where it is given, with the ele
 
 A `Float` given for `float32` is held as the nearest binary32 and read as that value: 0.1 reads as 0.10000000149011612.
 
-§6's arithmetic and §7's `sum` on an integer kind wrap modulo 2 to the power of the kind's bits: 100 + 100 in `int8` is −56. On a float kind, a result beyond the kind's range is infinite in the host, and one of no number is NaN; `toList` and `toString` fault on such an element, the cause naming tonyrog/matrix's function and `badarg`. A zero of a float kind may be negative in the host, as −1.0 times 0.0 is: `toList` reads it as 0.0, and `toString` writes it as the host does (§7).
+§6's arithmetic and §7's `sum` on an integer kind wrap modulo 2 to the power of the kind's bits: 100 + 100 in `int8` is −56. On a float kind, a result beyond the kind's range is infinite in the host, and one of no number is NaN; `toList` and `toString` fault on such an element, `sum` on such an element or such an answer, and `maximum` and `minimum` on such an answer, the cause naming tonyrog/matrix's function and `badarg`. `maximum` and `minimum` may pass over an element that is NaN, and `argmax`, `argmin` and `argmaxByColumn` answer a place where one is, which no rule chooses. A zero of a float kind may be negative in the host, as −1.0 times 0.0 is: `toList` reads it as 0.0, and `toString` writes it as the host does (§7).
 
 ## 4. Dimensions
 

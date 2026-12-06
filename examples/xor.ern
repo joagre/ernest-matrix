@@ -13,13 +13,13 @@
 /// writes the same outputs.
 
 // The two inputs and a bias, an input that is always 1.
-foreign type Input
+type Input = Input(Never)
 
-foreign type Hidden
+type Hidden = Hidden(Never)
 
-foreign type Output
+type Output = Output(Never)
 
-foreign type Sample
+type Sample = Sample(Never)
 
 let input : Matrix.Dim(Input) = Matrix.dim(3)
 
@@ -28,6 +28,9 @@ let hidden : Matrix.Dim(Hidden) = Matrix.dim(4)
 let output : Matrix.Dim(Output) = Matrix.dim(1)
 
 let sample : Matrix.Dim(Sample) = Matrix.dim(4)
+
+// The learning rate, the share of the gradient each step adds to the weights.
+let rate : Float = 0.1
 
 export fn main() : Unit =
     match Os.arguments {
@@ -54,7 +57,7 @@ fn learn(path : Path) : Unit = {
                         input,
                         Matrix.float32);
     let outputWeights = Matrix.fromList([[0.4, -0.5, 0.6, -0.3]], output, hidden, Matrix.float32);
-    let prediction = trained(5000, inputs, expected, hiddenWeights, outputWeights);
+    let prediction = trained(20000, inputs, expected, hiddenWeights, outputWeights);
     let text = "XOR of 0 0, 0 1, 1 0 and 1 1:\n" <> Matrix.toString(prediction);
     match Fs.write(path, String.toUtf8(text), 5000) {
         Right(Unit) ->
@@ -65,7 +68,7 @@ fn learn(path : Path) : Unit = {
             Os.exit(1)
         }
     };
-    let differences = Matrix.toList(expected - prediction, Matrix.float32);
+    let differences = Matrix.toList(expected - prediction);
     if List.all(differences,
                 fn(row) = List.all(row, fn(difference) = Float.abs(difference) < 0.1)) then
         Unit
@@ -77,7 +80,7 @@ fn learn(path : Path) : Unit = {
 
 // The network's outputs for the inputs once it has taken count more steps
 // of backpropagation toward the expected outputs, each step adding the
-// whole gradient, a learning rate of 1.
+// gradient scaled by the rate.
 fn trained(count : Int,
            inputs : Matrix.Matrix(Input, Sample, Matrix.F32, Float),
            expected : Matrix.Matrix(Output, Sample, Matrix.F32, Float),
@@ -91,14 +94,15 @@ fn trained(count : Int,
     if count == 0 then
         prediction
     else {
-        let outputDelta =
-            Matrix.multiplyElementwise(expected - prediction, Matrix.sigmoidPrime(outputSum));
+        let outputDelta = (expected - prediction) * Matrix.sigmoidPrime(outputSum);
         let hiddenError = Matrix.multiply(Matrix.transpose(outputWeights), outputDelta);
-        let hiddenDelta = Matrix.multiplyElementwise(hiddenError, Matrix.sigmoidPrime(hiddenSum));
+        let hiddenDelta = hiddenError * Matrix.sigmoidPrime(hiddenSum);
+        let hiddenStep = Matrix.multiply(hiddenDelta, Matrix.transpose(inputs));
+        let outputStep = Matrix.multiply(outputDelta, Matrix.transpose(hiddenActivation));
         trained(count - 1,
                 inputs,
                 expected,
-                hiddenWeights + Matrix.multiply(hiddenDelta, Matrix.transpose(inputs)),
-                outputWeights + Matrix.multiply(outputDelta, Matrix.transpose(hiddenActivation)))
+                hiddenWeights + Matrix.scale(hiddenStep, rate),
+                outputWeights + Matrix.scale(outputStep, rate))
     }
 }

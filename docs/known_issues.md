@@ -12,4 +12,4 @@ What is known to be wrong or missing and not planned, a line each, until the use
 - **No element-wise division, remainder, greatest, least, comparison or bitwise operation of two matrices.**
 - **No element, row, column or submatrix, read or set.** tonyrog/matrix makes them as views, which its arithmetic reads wrong (`matrix_bugs.md` 1, 2, 6).
 - **No determinant or inverse, no convolution or pooling, no normal distribution, and no fold.**
-
+- **`softplus` is infinite for an element above about 709.78**, so reading the answer faults (design §3), where ln(1 + e^x) is about x (`matrix_bugs.md` 12).

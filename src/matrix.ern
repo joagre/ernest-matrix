@@ -3,9 +3,9 @@
 /// with SIMD kernels.
 ///
 /// A program names each dimension with a type of its own that has no value,
-/// `foreign type Feature`, and gives it a size with `dim`, annotated:
-/// `let feature : Matrix.Dim(Feature) = Matrix.dim(100)`. A matrix of
-/// features by samples of 32-bit floats is then a
+/// `type Feature = Feature(Never)`, and gives it a size with `dim`,
+/// annotated: `let feature : Matrix.Dim(Feature) = Matrix.dim(100)`. A
+/// matrix of features by samples of 32-bit floats is then a
 /// `Matrix.Matrix(Feature, Sample, Matrix.F32, Float)`, so that a product
 /// whose inner dimensions differ, or two element kinds mixed, is refused
 /// when the program is compiled. A size is a value, checked where a matrix
@@ -17,9 +17,10 @@
 
 /// A matrix of tonyrog/matrix: `rows` and `cols` name its dimensions,
 /// `elem` tags its element kind, and `scalar` is the type an element reads
-/// as, `Int` or `Float`. `==` on two matrices is the host's exact equality,
-/// so a matrix is equal to itself alone.
-export foreign type Matrix(rows, cols, elem, scalar)
+/// as, `Int` or `Float`. It holds its kind, whose functions make `==` on two
+/// matrices a type error.
+export abstract type Matrix(rows, cols, elem, scalar) =
+    Matrix(host : HostMatrix, kind : Kind(elem, scalar))
 
 /// The machine type of a matrix's elements: `int8`, `int16`, `int32`,
 /// `int64`, `float32` or `float64`. `elem` is its tag and `scalar` the type
@@ -28,29 +29,36 @@ export abstract type Kind(elem, scalar) =
     Kind(atom : Foreign.Term,
          name : String,
          check : (scalar) -> Optional(String),
-         read : (() -> List(List(Float)), () -> List(List(Int))) -> List(List(scalar)))
+         elements : (HostMatrix) -> List(List(scalar)),
+         sum : (HostMatrix) -> scalar,
+         maximum : (HostMatrix) -> scalar,
+         minimum : (HostMatrix) -> scalar)
 
 /// A dimension's size, its count of rows or of columns, made by `dim`; `n`
 /// is the name the program gives the dimension by annotation.
 export abstract type Dim(n) = Dim(Int)
 
 /// The tag of `int8`.
-export foreign type I8
+export abstract type I8 = I8(Never)
 
 /// The tag of `int16`.
-export foreign type I16
+export abstract type I16 = I16(Never)
 
 /// The tag of `int32`.
-export foreign type I32
+export abstract type I32 = I32(Never)
 
 /// The tag of `int64`.
-export foreign type I64
+export abstract type I64 = I64(Never)
 
 /// The tag of `float32`.
-export foreign type F32
+export abstract type F32 = F32(Never)
 
 /// The tag of `float64`.
-export foreign type F64
+export abstract type F64 = F64(Never)
+
+// A matrix as tonyrog/matrix holds it, a record holding a NIF resource, made
+// and read by its functions alone.
+foreign type HostMatrix
 
 //
 // Element kinds
@@ -71,32 +79,67 @@ export let int64 : Kind(I64, Int) = integerKind("int64", 64)
 /// IEEE 754 binary32, of a magnitude to 3.4028234663852886e38. A `Float`
 /// given is held as the nearest binary32 and read as that value: 0.1 reads
 /// as 0.10000000149011612.
-export let float32 : Kind(F32, Float) =
-    Kind(atom = Foreign.atom("float32"),
-         name = "float32",
-         check = beyondFloat32,
-         read = fn(asFloats, _) = asFloats())
+export let float32 : Kind(F32, Float) = floatKind("float32", beyondFloat32)
 
 /// IEEE 754 binary64, which holds every `Float`.
-export let float64 : Kind(F64, Float) =
-    Kind(atom = Foreign.atom("float64"),
-         name = "float64",
-         check = fn(_) = None,
-         read = fn(asFloats, _) = asFloats())
+export let float64 : Kind(F64, Float) = floatKind("float64", fn(_) = None)
 
 // A kind of signed integers of the bits, whose check answers the text of an
-// element outside them.
+// element outside them, and whose reads answer Ints.
 fn integerKind(name : String, bits : Int) : Kind(elem, Int) = {
     let bound = Int.shiftLeft(1, bits - 1);
     let check =
         fn(element : Int) =
             if element < -bound || element >= bound then Some(Int.toString(element)) else None;
-    Kind(atom = Foreign.atom(name), =name, =check, read = fn(_, asIntegers) = asIntegers())
+    Kind(atom = Foreign.atom(name),
+         =name,
+         =check,
+         elements = integers,
+         sum = integerSum,
+         maximum = integerMaximum,
+         minimum = integerMinimum)
 }
+
+// A kind of floats, of the check given, whose reads answer Floats.
+fn floatKind(name : String, check : (Float) -> Optional(String)) : Kind(elem, Float) =
+    Kind(atom = Foreign.atom(name),
+         =name,
+         =check,
+         elements = floats,
+         sum = floatSum,
+         maximum = floatMaximum,
+         minimum = floatMinimum)
 
 // The text of a Float beyond binary32's largest magnitude.
 fn beyondFloat32(element : Float) : Optional(String) =
     if Float.abs(element) > 3.4028234663852886e38 then Some(Float.toString(element)) else None
+
+// A kind's reads of a matrix: its elements, its sum, its greatest and its
+// least element, each declared at a scalar so that the boundary checks what
+// the host answers, which makes a zero the host holds negative 0.0.
+foreign fn floats(host : HostMatrix) : List(List(Float)) =
+    "matrix:to_list/1"
+
+foreign fn integers(host : HostMatrix) : List(List(Int)) =
+    "matrix:to_list/1"
+
+foreign fn floatSum(host : HostMatrix) : Float =
+    "matrix:sum/1"
+
+foreign fn integerSum(host : HostMatrix) : Int =
+    "matrix:sum/1"
+
+foreign fn floatMaximum(host : HostMatrix) : Float =
+    "matrix:max/1"
+
+foreign fn integerMaximum(host : HostMatrix) : Int =
+    "matrix:max/1"
+
+foreign fn floatMinimum(host : HostMatrix) : Float =
+    "matrix:min/1"
+
+foreign fn integerMinimum(host : HostMatrix) : Int =
+    "matrix:min/1"
 
 //
 // Dimensions
@@ -124,11 +167,10 @@ export fn fromList(list : List(List(scalar)),
                    Dim(columnCount) as cols : Dim(cols),
                    kind : Kind(elem, scalar)) : Matrix(rows, cols, elem, scalar) = {
     checkList(list, rowCount, columnCount, kind);
-    rawFromList(list, kind.atom)
+    Matrix(host = rawFromList(list, kind.atom), =kind)
 }
 
-foreign fn rawFromList(list : List(List(scalar)),
-                       kind : Foreign.Term) : Matrix(rows, cols, elem, scalar) =
+foreign fn rawFromList(list : List(List(scalar)), kind : Foreign.Term) : HostMatrix =
     "matrix:from_list/2"
 
 // Faults at the first of the list's counts and elements that does not fit
@@ -176,32 +218,36 @@ fn counted(count : Int, noun : String) : String =
 export fn constant(value : scalar,
                    Dim(rowCount) as rows : Dim(rows),
                    Dim(columnCount) as cols : Dim(cols),
-                   kind : Kind(elem, scalar)) : Matrix(rows, cols, elem, scalar) =
-    match kind.check(value) {
-        Some(text) -> fault("\{text} is outside \{kind.name}'s range")
-      | None -> copy(rawConstant(rowCount, columnCount, kind.atom, value))
-    }
+                   kind : Kind(elem, scalar)) : Matrix(rows, cols, elem, scalar) = {
+    checkValue(value, kind);
+    Matrix(host = copy(rawConstant(rowCount, columnCount, kind.atom, value)), =kind)
+}
 
 // constant/4 answers a view of one element repeated, which multiply/2 reads
 // outside its storage, so constant copies it into a matrix of its own.
 foreign fn rawConstant(rowCount : Int,
                        columnCount : Int,
                        kind : Foreign.Term,
-                       value : scalar) : Matrix(rows, cols, elem, scalar) =
+                       value : scalar) : HostMatrix =
     "matrix:constant/4"
 
-foreign fn copy(matrix : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) =
+foreign fn copy(host : HostMatrix) : HostMatrix =
     "matrix:copy/1"
+
+// Faults on a value outside the kind's range, which constant and scale take.
+fn checkValue(value : scalar, kind : Kind(elem, scalar)) : Unit =
+    match kind.check(value) {
+        Some(text) -> fault("\{text} is outside \{kind.name}'s range")
+      | None -> Unit
+    }
 
 /// The square identity matrix of the dimension's size, 1 on its diagonal
 /// and 0 elsewhere.
 export fn identity(Dim(size) as dimension : Dim(n),
                    kind : Kind(elem, scalar)) : Matrix(n, n, elem, scalar) =
-    rawIdentity(size, size, kind.atom)
+    Matrix(host = rawIdentity(size, size, kind.atom), =kind)
 
-foreign fn rawIdentity(rowCount : Int,
-                       columnCount : Int,
-                       kind : Foreign.Term) : Matrix(rows, cols, elem, scalar) =
+foreign fn rawIdentity(rowCount : Int, columnCount : Int, kind : Foreign.Term) : HostMatrix =
     "matrix:identity/3"
 
 /// A matrix whose elements are drawn uniformly from 0 up to 1, 1 left out,
@@ -210,11 +256,9 @@ foreign fn rawIdentity(rowCount : Int,
 export fn uniform(Dim(rowCount) as rows : Dim(rows),
                   Dim(columnCount) as cols : Dim(cols),
                   kind : Kind(elem, Float)) : Matrix(rows, cols, elem, Float) =
-    rawUniform(rowCount, columnCount, kind.atom)
+    Matrix(host = rawUniform(rowCount, columnCount, kind.atom), =kind)
 
-foreign fn rawUniform(rowCount : Int,
-                      columnCount : Int,
-                      kind : Foreign.Term) : Matrix(rows, cols, elem, Float) =
+foreign fn rawUniform(rowCount : Int, columnCount : Int, kind : Foreign.Term) : HostMatrix =
     "matrix:uniform/3"
 
 //
@@ -223,13 +267,13 @@ foreign fn rawUniform(rowCount : Int,
 
 /// The matrix product. It faults where the left's count of columns is not
 /// the right's count of rows, which two `Dim`s of one name holding
-/// different sizes allow.
+/// different sizes allow. `*` is the product element by element.
 export fn multiply(left : Matrix(rows, inner, elem, scalar),
                    right : Matrix(inner, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) = {
-    let #(_, leftColumns) = size(left);
-    let #(rightRows, _) = size(right);
+    let #(_, leftColumns) = size(left.host);
+    let #(rightRows, _) = size(right.host);
     if leftColumns == rightRows then
-        rawMultiply(left, right)
+        Matrix(host = rawMultiply(left.host, right.host), kind = left.kind)
     else {
         let columns = counted(leftColumns, "column");
         let rows = counted(rightRows, "row");
@@ -237,18 +281,20 @@ export fn multiply(left : Matrix(rows, inner, elem, scalar),
     }
 }
 
-foreign fn rawMultiply(left : Matrix(rows, inner, elem, scalar),
-                       right : Matrix(inner, cols, elem, scalar))
-    : Matrix(rows, cols, elem, scalar) =
+foreign fn rawMultiply(left : HostMatrix, right : HostMatrix) : HostMatrix =
     "matrix:multiply/2"
 
 // The matrix's count of rows and count of columns.
-foreign fn size(matrix : Matrix(rows, cols, elem, scalar)) : #(Int, Int) =
+foreign fn size(host : HostMatrix) : #(Int, Int) =
     "matrix:size/1"
 
 /// The transpose, a matrix of its own that shares no storage with `matrix`.
-export foreign fn transpose(matrix : Matrix(rows, cols, elem, scalar))
-    : Matrix(cols, rows, elem, scalar) =
+export fn transpose(matrix : Matrix(rows, cols, elem, scalar)) : Matrix(cols, rows, elem, scalar) =
+    Matrix(host = rawTranspose(matrix.host), kind = matrix.kind)
+
+// transpose_data/1 answers a matrix laid out by rows, which every function
+// reads right, where transpose/1's view is read outside its storage.
+foreign fn rawTranspose(host : HostMatrix) : HostMatrix =
     "matrix:transpose_data/1"
 
 /// The sum, element by element, of two matrices of one size; two of
@@ -257,11 +303,10 @@ export foreign fn transpose(matrix : Matrix(rows, cols, elem, scalar))
 export fn Matrix.+(left : Matrix(rows, cols, elem, scalar),
                    right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) = {
     checkSameSize(left, right);
-    add(left, right)
+    Matrix(host = add(left.host, right.host), kind = left.kind)
 }
 
-foreign fn add(left : Matrix(rows, cols, elem, scalar),
-               right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) =
+foreign fn add(left : HostMatrix, right : HostMatrix) : HostMatrix =
     "matrix:add/2"
 
 /// The difference, element by element, of two matrices of one size; two of
@@ -269,131 +314,253 @@ foreign fn add(left : Matrix(rows, cols, elem, scalar),
 export fn Matrix.-(left : Matrix(rows, cols, elem, scalar),
                    right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) = {
     checkSameSize(left, right);
-    subtract(left, right)
+    Matrix(host = subtract(left.host, right.host), kind = left.kind)
 }
 
-foreign fn subtract(left : Matrix(rows, cols, elem, scalar),
-                    right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) =
+foreign fn subtract(left : HostMatrix, right : HostMatrix) : HostMatrix =
     "matrix:subtract/2"
 
 /// The product, element by element, of two matrices of one size; two of
-/// different sizes fault. On an integer kind it wraps.
-export fn multiplyElementwise(left : Matrix(rows, cols, elem, scalar),
-                              right : Matrix(rows, cols, elem, scalar))
-    : Matrix(rows, cols, elem, scalar) = {
+/// different sizes fault. On an integer kind it wraps. The matrix product
+/// is `multiply`.
+export fn Matrix.*(left : Matrix(rows, cols, elem, scalar),
+                   right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) = {
     checkSameSize(left, right);
-    times(left, right)
+    Matrix(host = times(left.host, right.host), kind = left.kind)
 }
 
-foreign fn times(left : Matrix(rows, cols, elem, scalar),
-                 right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) =
+foreign fn times(left : HostMatrix, right : HostMatrix) : HostMatrix =
     "matrix:times/2"
 
 // Faults where the two matrices' sizes differ, which two Dims of one name
 // holding different sizes allow.
 fn checkSameSize(left : Matrix(rows, cols, elem, scalar),
                  right : Matrix(rows, cols, elem, scalar)) : Unit = {
-    let #(leftRows, leftColumns) = size(left);
-    let #(rightRows, rightColumns) = size(right);
+    let #(leftRows, leftColumns) = size(left.host);
+    let #(rightRows, rightColumns) = size(right.host);
     if leftRows == rightRows && leftColumns == rightColumns then
         Unit
     else
         fault("the matrices are \{leftRows} by \{leftColumns} and \{rightRows} by \{rightColumns}")
 }
 
-/// Each element x's logistic sigmoid, 1 / (1 + e^(-x)). It takes a float
-/// kind alone.
-export foreign fn sigmoid(matrix : Matrix(rows, cols, elem, Float))
-    : Matrix(rows, cols, elem, Float) =
+/// Each element times `factor`. A `factor` outside the matrix's kind's
+/// range faults. On an integer kind it wraps.
+export fn scale(matrix : Matrix(rows, cols, elem, scalar),
+                factor : scalar) : Matrix(rows, cols, elem, scalar) = {
+    checkValue(factor, matrix.kind);
+    Matrix(host = rawScale(factor, matrix.host), kind = matrix.kind)
+}
+
+// scale/2 takes the factor first, and multiplies at the matrix's kind.
+foreign fn rawScale(factor : scalar, host : HostMatrix) : HostMatrix =
+    "matrix:scale/2"
+
+/// Each element x's logistic sigmoid, σ(x) = 1 / (1 + e^(-x)). It takes a
+/// float kind alone.
+export fn sigmoid(matrix : Matrix(rows, cols, elem, Float)) : Matrix(rows, cols, elem, Float) =
+    Matrix(host = rawSigmoid(matrix.host), kind = matrix.kind)
+
+foreign fn rawSigmoid(host : HostMatrix) : HostMatrix =
     "matrix:sigmoid/1"
 
-/// Each element x's sigmoid derivative, σ(x)(1 - σ(x)), σ being the
-/// sigmoid. It takes a float kind alone.
+/// Each element x's sigmoid derivative, σ(x)(1 - σ(x)). It takes a float
+/// kind alone.
 export fn sigmoidPrime(matrix : Matrix(rows, cols, elem, Float)) : Matrix(rows, cols, elem, Float) =
-    rawSigmoidPrime(matrix, sigmoid(matrix))
+    Matrix(host = rawSigmoidPrime(matrix.host, rawSigmoid(matrix.host)), kind = matrix.kind)
 
-// sigmoid_prime/2 reads its second argument alone, the sigmoid of the first.
-foreign fn rawSigmoidPrime(matrix : Matrix(rows, cols, elem, Float),
-                           sigmoid : Matrix(rows, cols, elem, Float))
-    : Matrix(rows, cols, elem, Float) =
+// Each derivative of tonyrog/matrix takes its activation's answer second, as
+// its spec names it; sigmoid_prime/2 and tanh_prime/2 read only that one, and
+// relu_prime/2, leaky_relu_prime/2 and softplus_prime/2 only the first.
+foreign fn rawSigmoidPrime(host : HostMatrix, sigmoid : HostMatrix) : HostMatrix =
     "matrix:sigmoid_prime/2"
+
+/// Each element x's rectifier, x where x > 0 and 0 elsewhere. It takes a
+/// float kind alone.
+export fn relu(matrix : Matrix(rows, cols, elem, Float)) : Matrix(rows, cols, elem, Float) =
+    Matrix(host = rawRelu(matrix.host), kind = matrix.kind)
+
+foreign fn rawRelu(host : HostMatrix) : HostMatrix =
+    "matrix:relu/1"
+
+/// Each element x's rectifier derivative, 1 where x > 0 and 0 elsewhere. It
+/// takes a float kind alone.
+export fn reluPrime(matrix : Matrix(rows, cols, elem, Float)) : Matrix(rows, cols, elem, Float) =
+    Matrix(host = rawReluPrime(matrix.host, rawRelu(matrix.host)), kind = matrix.kind)
+
+foreign fn rawReluPrime(host : HostMatrix, relu : HostMatrix) : HostMatrix =
+    "matrix:relu_prime/2"
+
+/// Each element x's leaky rectifier, x where x > 0 and 0.1x elsewhere. It
+/// takes a float kind alone.
+export fn leakyRelu(matrix : Matrix(rows, cols, elem, Float)) : Matrix(rows, cols, elem, Float) =
+    Matrix(host = rawLeakyRelu(matrix.host), kind = matrix.kind)
+
+foreign fn rawLeakyRelu(host : HostMatrix) : HostMatrix =
+    "matrix:leaky_relu/1"
+
+/// Each element x's leaky rectifier derivative, 1 where x > 0 and 0.1
+/// elsewhere. It takes a float kind alone.
+export fn leakyReluPrime(matrix : Matrix(rows, cols, elem, Float))
+    : Matrix(rows, cols, elem, Float) =
+    Matrix(host = rawLeakyReluPrime(matrix.host, rawLeakyRelu(matrix.host)), kind = matrix.kind)
+
+foreign fn rawLeakyReluPrime(host : HostMatrix, leakyRelu : HostMatrix) : HostMatrix =
+    "matrix:leaky_relu_prime/2"
+
+/// Each element x's hyperbolic tangent, tanh(x). It takes a float kind
+/// alone.
+export fn tanh(matrix : Matrix(rows, cols, elem, Float)) : Matrix(rows, cols, elem, Float) =
+    Matrix(host = rawTanh(matrix.host), kind = matrix.kind)
+
+foreign fn rawTanh(host : HostMatrix) : HostMatrix =
+    "matrix:tanh/1"
+
+/// Each element x's hyperbolic tangent derivative, 1 - tanh²(x). It takes a
+/// float kind alone.
+export fn tanhPrime(matrix : Matrix(rows, cols, elem, Float)) : Matrix(rows, cols, elem, Float) =
+    Matrix(host = rawTanhPrime(matrix.host, rawTanh(matrix.host)), kind = matrix.kind)
+
+foreign fn rawTanhPrime(host : HostMatrix, tanh : HostMatrix) : HostMatrix =
+    "matrix:tanh_prime/2"
+
+/// Each element x's softplus, ln(1 + e^x). It takes a float kind alone.
+export fn softplus(matrix : Matrix(rows, cols, elem, Float)) : Matrix(rows, cols, elem, Float) =
+    Matrix(host = rawSoftplus(matrix.host), kind = matrix.kind)
+
+foreign fn rawSoftplus(host : HostMatrix) : HostMatrix =
+    "matrix:softplus/1"
+
+/// Each element x's softplus derivative, σ(x), the logistic sigmoid. It
+/// takes a float kind alone.
+export fn softplusPrime(matrix : Matrix(rows, cols, elem, Float))
+    : Matrix(rows, cols, elem, Float) =
+    Matrix(host = rawSoftplusPrime(matrix.host, rawSoftplus(matrix.host)), kind = matrix.kind)
+
+foreign fn rawSoftplusPrime(host : HostMatrix, softplus : HostMatrix) : HostMatrix =
+    "matrix:softplus_prime/2"
 
 //
 // Reading a matrix
 //
 
 /// The matrix's rows as lists, from the first row, each row's elements from
-/// the first column, read by `kind`, the matrix's own: an `Int` each for an
-/// integer kind and a `Float` each for a float kind, a zero the host holds
-/// negative read as 0.0. An element of a float kind that is infinite or no
-/// number in the host faults.
-export fn toList(matrix : Matrix(rows, cols, elem, scalar),
-                 kind : Kind(elem, scalar)) : List(List(scalar)) =
-    kind.read(fn() = floats(matrix), fn() = integers(matrix))
-
-// The two reads of a matrix's elements, each checked at its own type where
-// it returns, which makes a zero the host holds negative 0.0. Both are over
-// one host function, so the kind chooses one, and only the one it chooses
-// runs.
-foreign fn floats(matrix : Matrix(rows, cols, elem, scalar)) : List(List(Float)) =
-    "matrix:to_list/1"
-
-foreign fn integers(matrix : Matrix(rows, cols, elem, scalar)) : List(List(Int)) =
-    "matrix:to_list/1"
+/// the first column, read by the matrix's kind: an `Int` each for an integer
+/// kind and a `Float` each for a float kind, a zero the host holds negative
+/// read as 0.0. An element of a float kind that is infinite or no number in
+/// the host faults.
+export fn toList(matrix : Matrix(rows, cols, elem, scalar)) : List(List(scalar)) =
+    matrix.kind.elements(matrix.host)
 
 /// The matrix as text, a line for each row between `|` and `|`, its
 /// elements apart by a space and right-aligned in their columns: an `Int`
 /// whole and a `Float` with two decimals, `|1.00 2.00|\n|3.00 4.00|\n`.
 export fn toString(matrix : Matrix(rows, cols, elem, scalar)) : String =
-    charactersToBinary(format(matrix))
+    charactersToBinary(format(matrix.host))
 
-foreign fn format(matrix : Matrix(rows, cols, elem, scalar)) : Foreign.Term =
+foreign fn format(host : HostMatrix) : Foreign.Term =
     "matrix:format/1"
 
 foreign fn charactersToBinary(characters : Foreign.Term) : String =
     "unicode:characters_to_binary/1"
+
+/// The sum of the matrix's elements, read by its kind as `toList` reads an
+/// element. On an integer kind it wraps.
+export fn sum(matrix : Matrix(rows, cols, elem, scalar)) : scalar =
+    matrix.kind.sum(matrix.host)
+
+/// The matrix's greatest element, read by its kind as `toList` reads one.
+export fn maximum(matrix : Matrix(rows, cols, elem, scalar)) : scalar =
+    matrix.kind.maximum(matrix.host)
+
+/// The matrix's least element, read by its kind as `toList` reads one.
+export fn minimum(matrix : Matrix(rows, cols, elem, scalar)) : scalar =
+    matrix.kind.minimum(matrix.host)
+
+/// The place of the matrix's greatest element, `#(row, column)`, each
+/// counted from 0, the first in row order where several are equal.
+export fn argmax(matrix : Matrix(rows, cols, elem, scalar)) : #(Int, Int) =
+    countedFromZero(rawArgmax(matrix.host))
+
+// The place of the greatest element, counted from 1.
+foreign fn rawArgmax(host : HostMatrix) : #(Int, Int) =
+    "matrix:argmax/1"
+
+/// The place of the matrix's least element, `#(row, column)`, each counted
+/// from 0, the first in row order where several are equal.
+export fn argmin(matrix : Matrix(rows, cols, elem, scalar)) : #(Int, Int) =
+    countedFromZero(rawArgmin(matrix.host))
+
+// The place of the least element, counted from 1.
+foreign fn rawArgmin(host : HostMatrix) : #(Int, Int) =
+    "matrix:argmin/1"
+
+// The place counted from 1, counted from 0.
+fn countedFromZero(#(row, column) : #(Int, Int)) : #(Int, Int) =
+    #(row - 1, column - 1)
+
+/// For each column from the first, the row of its greatest element, counted
+/// from 0, the first where several are equal.
+export fn argmaxByColumn(matrix : Matrix(rows, cols, elem, scalar)) : List(Int) =
+    match integers(argmaxAlong(matrix.host, 1)) {
+        [indexes] -> List.map(indexes, fn(index) = index - 1)
+      | _ -> fault("argmax/2 along axis 1 answers a matrix of one row")
+    }
+
+// Along axis 1, each column's row of its greatest element counted from 1,
+// as a matrix of one row of int32.
+foreign fn argmaxAlong(host : HostMatrix, axis : Int) : HostMatrix =
+    "matrix:argmax/2"
 
 //
 // Tests
 //
 
 // The dimension names of the tests, each a type with no value.
-foreign type One
+type One = One(Never)
 
-foreign type Two
+type Two = Two(Never)
 
-foreign type Three
+type Three = Three(Never)
 
-foreign type Four
+type Four = Four(Never)
 
-foreign type Many
+type Many = Many(Never)
 
-// design §1, §6: transpose calls transpose_data/1, whose answer each function
-// reads right, where the view of transpose/1 is read outside its storage.
+// design §1, §6, §7: transpose calls transpose_data/1, whose answer each
+// function reads right, where the view of transpose/1 is read outside its
+// storage.
 let transposesForEachFunction =
     Test.Case(name = "transposes into a matrix each function reads right", run = fn() = {
         let two : Dim(Two) = dim(2);
         let three : Dim(Three) = dim(3);
         let source = fromList([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]], two, three, float32);
         let transposed = transpose(source);
-        let rows = toList(transposed, float32);
+        let rows = toList(transposed);
         let ones = constant(1.0, three, two, float32);
         passedAll([Test.equal(rows, [[1.0, 4.0], [2.0, 5.0], [3.0, 6.0]]),
-                   Test.equal(toList(transposed + transposed, float32),
+                   Test.equal(toList(transposed + transposed),
                               [[2.0, 8.0], [4.0, 10.0], [6.0, 12.0]]),
-                   Test.equal(toList(transposed - ones, float32),
-                              [[0.0, 3.0], [1.0, 4.0], [2.0, 5.0]]),
-                   Test.equal(toList(multiplyElementwise(transposed, transposed), float32),
+                   Test.equal(toList(transposed - ones), [[0.0, 3.0], [1.0, 4.0], [2.0, 5.0]]),
+                   Test.equal(toList(transposed * transposed),
                               [[1.0, 16.0], [4.0, 25.0], [9.0, 36.0]]),
-                   Test.equal(toList(multiply(transposed, source), float32),
+                   Test.equal(toList(scale(transposed, 2.0)),
+                              [[2.0, 8.0], [4.0, 10.0], [6.0, 12.0]]),
+                   Test.equal(toList(multiply(transposed, source)),
                               [[17.0, 22.0, 27.0], [22.0, 29.0, 36.0], [27.0, 36.0, 45.0]]),
-                   Test.equal(toList(transpose(transposed), float32),
-                              [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]),
-                   Test.equal(near(toList(sigmoid(transposed), float32), mapped(rows, sigmoidOf)),
-                              true),
-                   Test.equal(near(toList(sigmoidPrime(transposed), float32),
-                                   mapped(rows, sigmoidPrimeOf)),
-                              true),
+                   Test.equal(toList(transpose(transposed)), [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]]),
+                   Test.equal(List.filterMap(activations(),
+                                             fn(#(name, apply, reference)) =
+                                                 if near(toList(apply(transposed)),
+                                                         mapped(rows, reference)) then
+                                                     None
+                                                 else
+                                                     Some(name)),
+                              []),
+                   Test.equal(#(sum(transposed), maximum(transposed), minimum(transposed)),
+                              #(21.0, 6.0, 1.0)),
+                   Test.equal(#(argmax(transposed), argmin(transposed), argmaxByColumn(transposed)),
+                              #(#(2, 1), #(0, 0), [2, 2])),
                    Test.equal(toString(transposed), "|1.00 4.00|\n|2.00 5.00|\n|3.00 6.00|\n")])
     })
 
@@ -410,7 +577,7 @@ fn multipliesConstant(kind : Kind(elem, Float)) : Test.Result = {
     let matrix = fromList([[1.0, 2.0], [3.0, 4.0]], two, two, kind);
     let products = List.map(List.range(1, 20), fn(_) = {
         let ones = constant(1.0, two, two, kind);
-        #(toList(multiply(matrix, ones), kind), toList(multiply(ones, matrix), kind))
+        #(toList(multiply(matrix, ones)), toList(multiply(ones, matrix)))
     });
     Test.equal(products, List.repeat(#([[3.0, 3.0], [7.0, 7.0]], [[4.0, 6.0], [4.0, 6.0]]), 20))
 }
@@ -428,7 +595,9 @@ let addsEachMaker = Test.Case(name = "adds the matrices of each maker", run = fn
     let reference =
         fn(left : List(List(Float)), right : List(List(Float))) =
             zipped(left, right, fn(a, b) = a + b);
-    Test.equal(misreadPairs(float32, sum, reference) <> misreadPairs(float64, sum, reference), [])
+    Test.equal(misreadPairs(float32, elementSum, reference)
+                   <> misreadPairs(float64, elementSum, reference),
+               [])
 })
 
 // design §1, §6: - reads the matrix of each maker as either operand.
@@ -436,20 +605,19 @@ let subtractsEachMaker = Test.Case(name = "subtracts the matrices of each maker"
     let reference =
         fn(left : List(List(Float)), right : List(List(Float))) =
             zipped(left, right, fn(a, b) = a - b);
-    Test.equal(misreadPairs(float32, difference, reference)
-                   <> misreadPairs(float64, difference, reference),
+    Test.equal(misreadPairs(float32, elementDifference, reference)
+                   <> misreadPairs(float64, elementDifference, reference),
                [])
 })
 
-// design §1, §6: multiplyElementwise reads the matrix of each maker as either
-// operand.
+// design §1, §6: * reads the matrix of each maker as either operand.
 let multipliesElementwiseEachMaker =
     Test.Case(name = "multiplies element by element the matrices of each maker", run = fn() = {
         let reference =
             fn(left : List(List(Float)), right : List(List(Float))) =
                 zipped(left, right, fn(a, b) = a * b);
-        Test.equal(misreadPairs(float32, multiplyElementwise, reference)
-                       <> misreadPairs(float64, multiplyElementwise, reference),
+        Test.equal(misreadPairs(float32, elementProduct, reference)
+                       <> misreadPairs(float64, elementProduct, reference),
                    [])
     })
 
@@ -461,18 +629,56 @@ let transposesEachMaker =
                                  <> misreadEach(float64, transpose, transposed),
                              []))
 
-// design §1, §6: sigmoid and sigmoidPrime read the matrix of each maker.
-let sigmoidOfEachMaker =
-    Test.Case(name = "applies the sigmoid and its derivative to the matrix of each maker",
-              run = fn() = {
-                  let sigmoids = fn(rows : List(List(Float))) = mapped(rows, sigmoidOf);
-                  let primes = fn(rows : List(List(Float))) = mapped(rows, sigmoidPrimeOf);
-                  Test.equal(misreadEach(float32, sigmoid, sigmoids)
-                                 <> misreadEach(float64, sigmoid, sigmoids)
-                                 <> misreadEach(float32, sigmoidPrime, primes)
-                                 <> misreadEach(float64, sigmoidPrime, primes),
-                             [])
-              })
+// design §1, §6: scale reads the matrix of each maker.
+let scalesEachMaker = Test.Case(name = "scales the matrix of each maker", run = fn() = {
+    let halve = fn(rows : List(List(Float))) = mapped(rows, fn(x) = x * 0.5);
+    Test.equal(misreadEach(float32, fn(matrix) = scale(matrix, 0.5), halve)
+                   <> misreadEach(float64, fn(matrix) = scale(matrix, 0.5), halve),
+               [])
+})
+
+// design §1, §6: each activation and its derivative read the matrix of each
+// maker.
+let activatesEachMaker =
+    Test.Case(name = "applies each activation and its derivative to the matrix of each maker",
+              run = fn() =
+                  Test.equal(misreadActivations(float32) <> misreadActivations(float64), []))
+
+fn misreadActivations(kind : Kind(elem, Float)) : List(String) =
+    List.flatMap(activations(),
+                 fn(#(name, apply, reference)) =
+                     List.map(misreadEach(kind, apply, fn(rows) = mapped(rows, reference)),
+                              fn(maker) = "\{name} of \{maker}"))
+
+// design §1, §7: sum, maximum, minimum, argmax, argmin and argmaxByColumn
+// read the matrix of each maker.
+let reducesEachMaker =
+    Test.Case(name = "reduces the matrix of each maker",
+              run = fn() = Test.equal(misreadReductions(float32) <> misreadReductions(float64), []))
+
+// The names of the kind's matrices of each maker, with the function, whose
+// sum, greatest or least element, or whose place of one, is not its rows'.
+fn misreadReductions(kind : Kind(elem, Float)) : List(String) =
+    List.flatMap(madeBy(kind), fn(#(maker, matrix)) = {
+        let rows = toList(matrix);
+        let elements = List.flatMap(rows, fn(row) = row);
+        let greatest = Optional.withDefault(List.maximum(elements), 0.0);
+        let least = Optional.withDefault(List.minimum(elements), 0.0);
+        let total = List.foldLeft(elements, 0.0, fn(acc, element) = acc + element);
+        let byColumn =
+            List.map(transposed(rows),
+                     fn(column) =
+                         Optional.withDefault(List.findIndex(column,
+                                                             fn(x) = x == greatestOf(column)),
+                                              -1));
+        List.filterMap([#("sum", Float.abs(sum(matrix) - total) <= 1.0e-5),
+                        #("maximum", maximum(matrix) == greatest),
+                        #("minimum", minimum(matrix) == least),
+                        #("argmax", Some(argmax(matrix)) == firstPlaceOf(rows, greatest)),
+                        #("argmin", Some(argmin(matrix)) == firstPlaceOf(rows, least)),
+                        #("argmaxByColumn", argmaxByColumn(matrix) == byColumn)],
+                       fn(#(name, right)) = if right then None else Some("\{name} of \{maker}"))
+    })
 
 // design §1, §7: toList reads the matrix of each maker.
 let readsEachMaker =
@@ -481,15 +687,14 @@ let readsEachMaker =
 
 fn readsMade(kind : Kind(elem, Float)) : Test.Result = {
     let two : Dim(Two) = dim(2);
-    let random = toList(uniform(two, two, kind), kind);
-    passedAll([Test.equal(toList(fromList([[1.0, -2.0], [3.0, 4.5]], two, two, kind), kind),
+    let random = toList(uniform(two, two, kind));
+    passedAll([Test.equal(toList(fromList([[1.0, -2.0], [3.0, 4.5]], two, two, kind)),
                           [[1.0, -2.0], [3.0, 4.5]]),
-               Test.equal(toList(constant(1.5, two, two, kind), kind), [[1.5, 1.5], [1.5, 1.5]]),
-               Test.equal(toList(identity(two, kind), kind), [[1.0, 0.0], [0.0, 1.0]]),
+               Test.equal(toList(constant(1.5, two, two, kind)), [[1.5, 1.5], [1.5, 1.5]]),
+               Test.equal(toList(identity(two, kind)), [[1.0, 0.0], [0.0, 1.0]]),
                Test.equal(List.map(random, List.size), [2, 2]),
                Test.equal(List.all(List.flatMap(random, fn(row) = row), isFromZeroToOne), true),
-               Test.equal(toList(transpose(fromList([[5.0, 6.0], [-7.0, 8.0]], two, two, kind)),
-                                 kind),
+               Test.equal(toList(transpose(fromList([[5.0, 6.0], [-7.0, 8.0]], two, two, kind))),
                           [[5.0, -7.0], [6.0, 8.0]])])
 }
 
@@ -505,46 +710,92 @@ fn writesMade(kind : Kind(elem, Float)) : Test.Result = {
                           "|1.00 -2.00|\n|3.00  4.50|\n"),
                Test.equal(toString(constant(1.5, two, two, kind)), "|1.50 1.50|\n|1.50 1.50|\n"),
                Test.equal(toString(identity(two, kind)), "|1.00 0.00|\n|0.00 1.00|\n"),
-               Test.equal(toString(random), writtenFromZeroToOne(toList(random, kind))),
+               Test.equal(toString(random), writtenFromZeroToOne(toList(random))),
                Test.equal(toString(transpose(fromList([[5.0, 6.0], [-7.0, 8.0]], two, two, kind))),
                           "|5.00 -7.00|\n|6.00  8.00|\n")])
 }
 
-// design §2: == on two matrices is the host's exact equality.
-let equalToItselfAlone = Test.Case(name = "is equal to itself alone", run = fn() = {
-    let two : Dim(Two) = dim(2);
-    let matrix = fromList([[1, 2], [3, 4]], two, two, int32);
-    let twin = fromList([[1, 2], [3, 4]], two, two, int32);
-    Test.equal(#(matrix == matrix, matrix == twin), #(true, false))
-})
+// design §2, §3: each function's answer holds its argument's kind, which is
+// the kind tonyrog/matrix's matrix it holds has.
+let holdsItsKind =
+    Test.Case(name = "holds its argument's kind in each answer",
+              run = fn() =
+                  Test.equal(misheldKinds(int8, 3)
+                                 <> misheldKinds(int16, 3)
+                                 <> misheldKinds(int32, 3)
+                                 <> misheldKinds(int64, 3)
+                                 <> misheldKinds(float32, 0.5)
+                                 <> misheldKinds(float64, 0.5)
+                                 <> misheldFloatKinds(float32)
+                                 <> misheldFloatKinds(float64),
+                             []))
 
-// design §2: Io.show writes a matrix as the host's term, a record holding a
-// NIF resource.
-let showsTheHostsTerm = Test.Case(name = "shows a matrix as the host's term", run = fn() = {
+// The names of the functions whose answer, from matrices of the kind, holds
+// another kind than the kind, or a matrix of tonyrog/matrix of another.
+fn misheldKinds(kind : Kind(elem, scalar), factor : scalar) : List(String) = {
     let two : Dim(Two) = dim(2);
-    let shown = Io.show(identity(two, int32));
-    Test.equal(#(String.startsWith(shown, "{matrix_t,"), String.contains(shown, "#Ref<")),
-               #(true, true))
-})
+    let matrix = identity(two, kind);
+    misheld(kind,
+            [#("fromList", fromList(toList(matrix), two, two, kind)),
+             #("constant", constant(factor, two, two, kind)),
+             #("identity", matrix),
+             #("transpose", transpose(matrix)),
+             #("multiply", multiply(matrix, matrix)),
+             #("+", matrix + matrix),
+             #("-", matrix - matrix),
+             #("*", matrix * matrix),
+             #("scale", scale(matrix, factor))])
+}
+
+// The names of the functions of a float kind alone whose answer holds
+// another kind than the kind, or a matrix of tonyrog/matrix of another.
+fn misheldFloatKinds(kind : Kind(elem, Float)) : List(String) = {
+    let two : Dim(Two) = dim(2);
+    let matrix = uniform(two, two, kind);
+    misheld(kind,
+            #("uniform", matrix)
+                :: List.map(activations(), fn(#(name, apply, _)) = #(name, apply(matrix))))
+}
+
+fn misheld(kind : Kind(elem, scalar),
+           answers : List(#(String, Matrix(Two, Two, elem, scalar)))) : List(String) =
+    List.filterMap(answers,
+                   fn(#(name, answer)) =
+                       if answer.kind.atom == kind.atom && hostKind(answer.host) == kind.atom then
+                           None
+                       else
+                           Some("\{name} in \{kind.name}"))
+
+// The atom of the kind tonyrog/matrix holds the matrix in.
+foreign fn hostKind(host : HostMatrix) : Foreign.Term =
+    "matrix:type/1"
 
 // design §2: no function writes a matrix; each answers a new one.
 let leavesItsArguments = Test.Case(name = "leaves its arguments as they were", run = fn() = {
     let two : Dim(Two) = dim(2);
-    let left = fromList([[1.0, 2.0], [3.0, 4.0]], two, two, float64);
-    let right = fromList([[5.0, 6.0], [7.0, 8.0]], two, two, float64);
+    let left = fromList([[1.0, -2.0], [3.0, 4.0]], two, two, float64);
+    let right = fromList([[5.0, 6.0], [7.0, -8.0]], two, two, float64);
     let answers =
         [left + right,
          left - right,
-         multiplyElementwise(left, right),
+         left * right,
          multiply(left, right),
          transpose(left),
-         sigmoid(left),
-         sigmoidPrime(left)];
-    let _ = toString(left);
-    Test.equal(#(toList(left, float64),
-                 toList(right, float64),
-                 List.any(answers, fn(answer) = answer == left || answer == right)),
-               #([[1.0, 2.0], [3.0, 4.0]], [[5.0, 6.0], [7.0, 8.0]], false))
+         scale(left, 2.0)]
+            <> List.map(activations(), fn(#(_, apply, _)) = apply(left));
+    let _ =
+        #(toString(left),
+          sum(left),
+          maximum(left),
+          minimum(left),
+          argmax(left),
+          argmin(left),
+          argmaxByColumn(left));
+    Test.equal(#(toList(left),
+                 toList(right),
+                 List.any(answers,
+                          fn(answer) = answer.host == left.host || answer.host == right.host)),
+               #([[1.0, -2.0], [3.0, 4.0]], [[5.0, 6.0], [7.0, -8.0]], false))
 })
 
 // design §2: a matrix held by another process of its node is read there as
@@ -553,11 +804,11 @@ let readByAnotherProcess =
     Test.Case(name = "is read by another process as it was made", run = fn() = {
         let two : Dim(Two) = dim(2);
         let matrix = fromList([[1.0, 2.0], [3.0, 4.0]], two, two, float32);
-        Test.equal(Process.run(fn() = toList(matrix, float32)), Right([[1.0, 2.0], [3.0, 4.0]]))
+        Test.equal(Process.run(fn() = toList(matrix)), Right([[1.0, 2.0], [3.0, 4.0]]))
     })
 
-// design §3, §5: each integer kind holds the ends of its range, and refuses an
-// element or a constant one past either.
+// design §3, §5, §6: each integer kind holds the ends of its range, and
+// refuses an element, a constant or a factor one past either.
 let holdsIntegerRanges =
     Test.Case(name = "holds each integer kind's range and refuses one past it",
               run = fn() =
@@ -572,10 +823,12 @@ fn holdsRange(kind : Kind(elem, Int), least : Int, largest : Int) : Test.Result 
     let name = kind.name;
     let above = largest + 1;
     let below = least - 1;
-    passedAll([Test.equal(toList(fromList([[least, largest]], one, two, kind), kind),
-                          [[least, largest]]),
-               Test.equal(toList(constant(least, one, one, kind), kind), [[least]]),
-               Test.equal(toList(constant(largest, one, one, kind), kind), [[largest]]),
+    let ones = constant(1, one, one, kind);
+    passedAll([Test.equal(toList(fromList([[least, largest]], one, two, kind)), [[least, largest]]),
+               Test.equal(toList(constant(least, one, one, kind)), [[least]]),
+               Test.equal(toList(constant(largest, one, one, kind)), [[largest]]),
+               Test.equal(#(toList(scale(ones, least)), toList(scale(ones, largest))),
+                          #([[least]], [[largest]])),
                Test.faults(fn() = fromList([[0, above]], one, two, kind),
                            "the element at row 0, column 1, \{above}, is outside \{name}'s range"),
                Test.faults(fn() = fromList([[below, 0]], one, two, kind),
@@ -583,19 +836,21 @@ fn holdsRange(kind : Kind(elem, Int), least : Int, largest : Int) : Test.Result 
                Test.faults(fn() = constant(above, one, one, kind),
                            "\{above} is outside \{name}'s range"),
                Test.faults(fn() = constant(below, one, one, kind),
-                           "\{below} is outside \{name}'s range")])
+                           "\{below} is outside \{name}'s range"),
+               Test.faults(fn() = scale(ones, above), "\{above} is outside \{name}'s range"),
+               Test.faults(fn() = scale(ones, below), "\{below} is outside \{name}'s range")])
 }
 
-// design §3, §5: float32 holds a magnitude to its largest and refuses one
-// past it, and float64 holds every Float.
+// design §3, §5, §6: float32 holds a magnitude to its largest and refuses one
+// past it, as an element, a constant or a factor, and float64 holds every
+// Float.
 let holdsFloatRanges = Test.Case(name = "holds each float kind's range", run = fn() = {
     let one : Dim(One) = dim(1);
     let two : Dim(Two) = dim(2);
     passedAll([Test.equal(toList(fromList([[-3.4028234663852886e38, 3.4028234663852886e38]],
                                           one,
                                           two,
-                                          float32),
-                                 float32),
+                                          float32)),
                           [[-3.4028234663852886e38, 3.4028234663852886e38]]),
                Test.faults(fn() = fromList([[0.0, 3.402823466385289e38]], one, two, float32),
                            "the element at row 0, column 1, 3.402823466385289e38, is outside float32's range"),
@@ -603,13 +858,17 @@ let holdsFloatRanges = Test.Case(name = "holds each float kind's range", run = f
                            "the element at row 0, column 0, -3.402823466385289e38, is outside float32's range"),
                Test.faults(fn() = constant(-1.0e39, one, one, float32),
                            "-1.0e39 is outside float32's range"),
+               Test.equal(toList(scale(constant(1.0, one, one, float32), 3.4028234663852886e38)),
+                          [[3.4028234663852886e38]]),
+               Test.faults(fn() = scale(constant(1.0, one, one, float32), 1.0e39),
+                           "1.0e39 is outside float32's range"),
                Test.equal(toList(fromList([[-1.7976931348623157e308, 1.7976931348623157e308]],
                                           one,
                                           two,
-                                          float64),
-                                 float64),
+                                          float64)),
                           [[-1.7976931348623157e308, 1.7976931348623157e308]]),
-               Test.equal(toList(constant(1.0e300, one, one, float64), float64), [[1.0e300]])])
+               Test.equal(toList(constant(1.0e300, one, one, float64)), [[1.0e300]]),
+               Test.equal(toList(scale(constant(2.0, one, one, float64), 1.0e300)), [[2.0e300]])])
 })
 
 // design §3: a Float given for float32 is held as the nearest binary32 and
@@ -617,23 +876,30 @@ let holdsFloatRanges = Test.Case(name = "holds each float kind's range", run = f
 let readsTheNearestBinary32 =
     Test.Case(name = "reads a float32 element as the nearest binary32", run = fn() = {
         let one : Dim(One) = dim(1);
-        Test.equal(#(toList(fromList([[0.1]], one, one, float32), float32),
-                     toList(constant(0.1, one, one, float32), float32)),
-                   #([[0.10000000149011612]], [[0.10000000149011612]]))
+        Test.equal(#(toList(fromList([[0.1]], one, one, float32)),
+                     toList(constant(0.1, one, one, float32)),
+                     sum(constant(0.1, one, one, float32))),
+                   #([[0.10000000149011612]], [[0.10000000149011612]], 0.10000000149011612))
     })
 
-// design §3: arithmetic on an integer kind wraps modulo 2 to the power of the
-// kind's bits.
-let wrapsIntegers = Test.Case(name = "wraps integer arithmetic", run = fn() = {
+// design §3, §7: arithmetic and sum on an integer kind wrap modulo 2 to the
+// power of the kind's bits.
+let wrapsIntegers = Test.Case(name = "wraps integer arithmetic and sums", run = fn() = {
     let one : Dim(One) = dim(1);
+    let two : Dim(Two) = dim(2);
     let hundred = constant(100, one, one, int8);
     let largest = constant(9223372036854775807, one, one, int64);
-    passedAll([Test.equal(toList(hundred + hundred, int8), [[-56]]),
-               Test.equal(toList(constant(-100, one, one, int8) - hundred, int8), [[56]]),
-               Test.equal(toList(multiplyElementwise(hundred, hundred), int8), [[16]]),
-               Test.equal(toList(multiply(hundred, hundred), int8), [[16]]),
-               Test.equal(toList(largest + constant(1, one, one, int64), int64),
-                          [[-9223372036854775808]])])
+    passedAll([Test.equal(toList(hundred + hundred), [[-56]]),
+               Test.equal(toList(constant(-100, one, one, int8) - hundred), [[56]]),
+               Test.equal(toList(hundred * hundred), [[16]]),
+               Test.equal(toList(multiply(hundred, hundred)), [[16]]),
+               Test.equal(toList(scale(hundred, 2)), [[-56]]),
+               Test.equal(toList(largest + constant(1, one, one, int64)), [[-9223372036854775808]]),
+               Test.equal(sum(constant(100, one, two, int8)), -56),
+               Test.equal(sum(constant(30000, one, two, int16)), -5536),
+               Test.equal(sum(fromList([[2147483647, 1]], one, two, int32)), -2147483648),
+               Test.equal(sum(fromList([[9223372036854775807, 1]], one, two, int64)),
+                          -9223372036854775808)])
 })
 
 // design §3: an element of a float kind that is infinite or no number in the
@@ -648,30 +914,147 @@ let faultsReadingNoNumber =
         let huge = constant(1.0e308, one, one, float64);
         let toListRaised = "foreign function matrix:to_list/1 raised error:badarg";
         let formatRaised = "foreign function matrix:format/1 raised error:badarg";
-        passedAll([Test.faults(fn() = toList(infinite, float32), toListRaised),
+        passedAll([Test.faults(fn() = toList(infinite), toListRaised),
                    Test.faults(fn() = toString(infinite), formatRaised),
-                   Test.faults(fn() = toList(noNumber, float32), toListRaised),
+                   Test.faults(fn() = toList(noNumber), toListRaised),
                    Test.faults(fn() = toString(noNumber), formatRaised),
-                   Test.faults(fn() = toList(huge + huge, float64), toListRaised)])
+                   Test.faults(fn() = toList(huge + huge), toListRaised),
+                   Test.faults(fn() = toList(scale(large, 2.0)), toListRaised)])
     })
 
+// design §3: sum faults on a matrix of a float kind holding an element that
+// is infinite or no number in the host, and on one of finite elements whose
+// sum is infinite there; maximum faults where its answer is infinite, and so
+// does minimum; each cause names tonyrog/matrix's function and badarg.
+let faultsReducingNoNumber =
+    Test.Case(name = "faults on an infinite sum, greatest or least element", run = fn() = {
+        let one : Dim(One) = dim(1);
+        let two : Dim(Two) = dim(2);
+        passedAll([faultsReducing(float32, 3.0e38),
+                   faultsReducing(float64, 1.0e308),
+                   Test.faults(fn() = sum(fromList([[3.0e38, 3.0e38]], one, two, float32)),
+                               "foreign function matrix:sum/1 raised error:badarg")])
+    })
+
+// Whether sum, maximum and minimum fault over the kind's matrices of 1 by 2
+// whose second element is infinite, either way, or no number, the large
+// value being more than half the kind's largest.
+fn faultsReducing(kind : Kind(elem, Float), large : Float) : Test.Result = {
+    let one : Dim(One) = dim(1);
+    let two : Dim(Two) = dim(2);
+    let positive = doubled([[0.5, large]], one, two, kind);
+    let negative = doubled([[0.5, -large]], one, two, kind);
+    let noNumber = noNumbersAt([[false, true]], one, two, kind, large);
+    let sumRaised = "foreign function matrix:sum/1 raised error:badarg";
+    passedAll([Test.faults(fn() = sum(positive), sumRaised),
+               Test.faults(fn() = sum(negative), sumRaised),
+               Test.faults(fn() = sum(noNumber), sumRaised),
+               Test.faults(fn() = maximum(positive),
+                           "foreign function matrix:max/1 raised error:badarg"),
+               Test.faults(fn() = minimum(negative),
+                           "foreign function matrix:min/1 raised error:badarg")])
+}
+
+// design §3: argmax, argmin and argmaxByColumn answer a place inside the
+// matrix where an element of a float kind is no number in the host.
+let placesNoNumber =
+    Test.Case(name = "answers a place inside the matrix where an element is no number",
+              run = fn() =
+                  Test.equal(misplacedByNoNumber(float32, 3.0e38)
+                                 <> misplacedByNoNumber(float64, 1.0e308),
+                             []))
+
+// The names of the functions, each with its matrix, that answer a place
+// outside one of the kind's matrices holding an element that is no number,
+// at each place of 1 by 2 and of 2 by 1 and on the diagonal of 2 by 2.
+fn misplacedByNoNumber(kind : Kind(elem, Float), large : Float) : List(String) = {
+    let one : Dim(One) = dim(1);
+    let two : Dim(Two) = dim(2);
+    let name = kind.name;
+    placedOutside("\{name} 1 by 2, first",
+                  noNumbersAt([[true, false]], one, two, kind, large),
+                  1,
+                  2)
+        <> placedOutside("\{name} 1 by 2, second",
+                         noNumbersAt([[false, true]], one, two, kind, large),
+                         1,
+                         2)
+        <> placedOutside("\{name} 2 by 1, first",
+                         noNumbersAt([[true], [false]], two, one, kind, large),
+                         2,
+                         1)
+        <> placedOutside("\{name} 2 by 1, second",
+                         noNumbersAt([[false], [true]], two, one, kind, large),
+                         2,
+                         1)
+        <> placedOutside("\{name} 2 by 2, diagonal",
+                         noNumbersAt([[true, false], [false, true]], two, two, kind, large),
+                         2,
+                         2)
+}
+
+// The names of argmax, argmin and argmaxByColumn, each with the matrix's
+// name, where its answer is no place of a matrix of the counts.
+fn placedOutside(name : String,
+                 matrix : Matrix(rows, cols, elem, Float),
+                 rowCount : Int,
+                 columnCount : Int) : List(String) = {
+    let isRow = fn(row : Int) = row >= 0 && row < rowCount;
+    let isPlace =
+        fn(#(row, column) : #(Int, Int)) = isRow(row) && column >= 0 && column < columnCount;
+    let byColumn = argmaxByColumn(matrix);
+    List.filterMap([#("argmax", isPlace(argmax(matrix))),
+                    #("argmin", isPlace(argmin(matrix))),
+                    #("argmaxByColumn",
+                      List.size(byColumn) == columnCount && List.all(byColumn, isRow))],
+                   fn(#(function, inside)) =
+                       if inside then None else Some("\{function} of \{name}"))
+}
+
+// The matrix of the rows of marks, no number in the host where a mark is
+// true, an infinity less itself, and 1.0 where it is false, the large value
+// being more than half the kind's largest.
+fn noNumbersAt(marks : List(List(Bool)),
+               rows : Dim(rows),
+               cols : Dim(cols),
+               kind : Kind(elem, Float),
+               large : Float) : Matrix(rows, cols, elem, Float) = {
+    let halves = List.map(marks, fn(row) = List.map(row, fn(mark) = if mark then large else 0.5));
+    let larges = List.map(marks, fn(row) = List.map(row, fn(mark) = if mark then large else 0.0));
+    doubled(halves, rows, cols, kind) - doubled(larges, rows, cols, kind)
+}
+
+// The matrix of the list added to itself, infinite in the host where an
+// element is more than half the kind's largest.
+fn doubled(list : List(List(Float)),
+           rows : Dim(rows),
+           cols : Dim(cols),
+           kind : Kind(elem, Float)) : Matrix(rows, cols, elem, Float) = {
+    let matrix = fromList(list, rows, cols, kind);
+    matrix + matrix
+}
+
 // design §3, §7: a zero of a float kind negative in the host, as -1.0 times
-// 0.0 is, reads by toList as 0.0, and toString writes it as the host does.
+// 0.0 is, reads by toList, sum, maximum and minimum as 0.0, and toString
+// writes it as the host does.
 let readsANegativeZero =
     Test.Case(name = "reads a negative zero as 0.0 and writes it as -0.00",
               run = fn() = passedAll([readsNegativeZero(float32), readsNegativeZero(float64)]))
 
 fn readsNegativeZero(kind : Kind(elem, Float)) : Test.Result = {
     let one : Dim(One) = dim(1);
-    let product =
-        multiplyElementwise(fromList([[-1.0]], one, one, kind), fromList([[0.0]], one, one, kind));
-    let zeros = List.flatMap(toList(product, kind), fn(row) = row);
-    Test.equal(#(List.map(zeros, fn(zero) = zero == 0.0), toString(product)),
-               #([true], "|-0.00|\n"))
+    let product = fromList([[-1.0]], one, one, kind) * fromList([[0.0]], one, one, kind);
+    let scaled = scale(fromList([[0.0]], one, one, kind), -1.0);
+    let zeros = List.flatMap(toList(product) <> toList(scaled), fn(row) = row);
+    Test.equal(#(List.map(zeros <> [sum(product), maximum(product), minimum(product)],
+                          fn(zero) = zero == 0.0),
+                 toString(product),
+                 toString(scaled)),
+               #([true, true, true, true, true], "|-0.00|\n", "|-0.00|\n"))
 }
 
 // design §3, §6, §7: each kind holds its elements through each function of
-// two matrices, transpose, toList and toString.
+// two matrices, transpose, scale, toList, toString and each reduction.
 let computesInEachKind = Test.Case(name = "computes in each kind", run = fn() = {
     let left = [[1, -2], [3, 4]];
     let right = [[5, 6], [-7, 8]];
@@ -682,37 +1065,53 @@ let computesInEachKind = Test.Case(name = "computes in each kind", run = fn() = 
            [[-4, -8], [10, -4]],
            [[5, -12], [-21, 32]],
            [[19, -10], [-13, 50]],
-           [[1, 3], [-2, 4]]],
+           [[1, 3], [-2, 4]],
+           [[3, -6], [9, 12]]],
+          [6, 4, -2],
+          [#(1, 1), #(0, 1)],
+          [1, 1],
           "|1 -2|\n|3  4|\n");
     let floats =
         #([[[6.0, 4.0], [-4.0, 12.0]],
            [[-4.0, -8.0], [10.0, -4.0]],
            [[5.0, -12.0], [-21.0, 32.0]],
            [[19.0, -10.0], [-13.0, 50.0]],
-           [[1.0, 3.0], [-2.0, 4.0]]],
+           [[1.0, 3.0], [-2.0, 4.0]],
+           [[3.0, -6.0], [9.0, 12.0]]],
+          [6.0, 4.0, -2.0],
+          [#(1, 1), #(0, 1)],
+          [1, 1],
           "|1.00 -2.00|\n|3.00  4.00|\n");
-    passedAll([Test.equal(answered(int8, left, right), integers),
-               Test.equal(answered(int16, left, right), integers),
-               Test.equal(answered(int32, left, right), integers),
-               Test.equal(answered(int64, left, right), integers),
-               Test.equal(answered(float32, leftFloats, rightFloats), floats),
-               Test.equal(answered(float64, leftFloats, rightFloats), floats)])
+    passedAll([Test.equal(answered(int8, left, right, 3), integers),
+               Test.equal(answered(int16, left, right, 3), integers),
+               Test.equal(answered(int32, left, right, 3), integers),
+               Test.equal(answered(int64, left, right, 3), integers),
+               Test.equal(answered(float32, leftFloats, rightFloats, 3.0), floats),
+               Test.equal(answered(float64, leftFloats, rightFloats, 3.0), floats)])
 })
 
 // What each function answers over the two lists' matrices of the kind, 2 by
-// 2: the sum, the difference, the two products and the left's transpose, read
-// as rows, and the left written as text.
+// 2: the sum, the difference, the two products, the left's transpose and the
+// left scaled by the factor, read as rows; the left's sum, greatest and
+// least element; the places of its greatest and least elements; each
+// column's row of its greatest element; and the left written as text.
 fn answered(kind : Kind(elem, scalar),
             left : List(List(scalar)),
-            right : List(List(scalar))) : #(List(List(List(scalar))), String) = {
+            right : List(List(scalar)),
+            factor : scalar)
+    : #(List(List(List(scalar))), List(scalar), List(#(Int, Int)), List(Int), String) = {
     let two : Dim(Two) = dim(2);
     let leftMatrix = fromList(left, two, two, kind);
     let rightMatrix = fromList(right, two, two, kind);
-    #([toList(leftMatrix + rightMatrix, kind),
-       toList(leftMatrix - rightMatrix, kind),
-       toList(multiplyElementwise(leftMatrix, rightMatrix), kind),
-       toList(multiply(leftMatrix, rightMatrix), kind),
-       toList(transpose(leftMatrix), kind)],
+    #([toList(leftMatrix + rightMatrix),
+       toList(leftMatrix - rightMatrix),
+       toList(leftMatrix * rightMatrix),
+       toList(multiply(leftMatrix, rightMatrix)),
+       toList(transpose(leftMatrix)),
+       toList(scale(leftMatrix, factor))],
+      [sum(leftMatrix), maximum(leftMatrix), minimum(leftMatrix)],
+      [argmax(leftMatrix), argmin(leftMatrix)],
+      argmaxByColumn(leftMatrix),
       toString(leftMatrix))
 }
 
@@ -745,14 +1144,12 @@ let makesTheDimsSizes = Test.Case(name = "makes each matrix of its Dims' sizes",
     passedAll([Test.equal(shape(toList(fromList([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]],
                                                 two,
                                                 three,
-                                                float32),
-                                       float32)),
+                                                float32))),
                           #(2, [3, 3])),
-               Test.equal(shape(toList(constant(1.0, two, three, float32), float32)), #(2, [3, 3])),
-               Test.equal(shape(toList(identity(three, float32), float32)), #(3, [3, 3, 3])),
-               Test.equal(shape(toList(uniform(three, two, float32), float32)), #(3, [2, 2, 2])),
-               Test.equal(shape(toList(transpose(uniform(three, two, float32)), float32)),
-                          #(2, [3, 3]))])
+               Test.equal(shape(toList(constant(1.0, two, three, float32))), #(2, [3, 3])),
+               Test.equal(shape(toList(identity(three, float32))), #(3, [3, 3, 3])),
+               Test.equal(shape(toList(uniform(three, two, float32))), #(3, [2, 2, 2])),
+               Test.equal(shape(toList(transpose(uniform(three, two, float32)))), #(2, [3, 3]))])
 })
 
 // design §4, §6: two Dims of one name may hold different sizes, and a
@@ -767,7 +1164,7 @@ let faultsOnDimsApart =
                   let cause = "the matrices are 2 by 2 and 3 by 2";
                   passedAll([Test.faults(fn() = small + large, cause),
                              Test.faults(fn() = small - large, cause),
-                             Test.faults(fn() = multiplyElementwise(small, large), cause),
+                             Test.faults(fn() = small * large, cause),
                              Test.faults(fn() = multiply(small, large),
                                          "the left matrix has 2 columns where the right has 3 rows")])
               })
@@ -777,13 +1174,12 @@ let faultsOnDimsApart =
 let makesFromAList = Test.Case(name = "makes a matrix of the rows of a list", run = fn() = {
     let two : Dim(Two) = dim(2);
     let three : Dim(Three) = dim(3);
-    passedAll([Test.equal(toList(fromList([[1, -2], [3, 4], [-5, 6]], three, two, int64), int64),
+    passedAll([Test.equal(toList(fromList([[1, -2], [3, 4], [-5, 6]], three, two, int64)),
                           [[1, -2], [3, 4], [-5, 6]]),
                Test.equal(toList(fromList([[0.5, -1.25, 2.0], [3.5, 4.0, -0.75]],
                                           two,
                                           three,
-                                          float64),
-                                 float64),
+                                          float64)),
                           [[0.5, -1.25, 2.0], [3.5, 4.0, -0.75]])])
 })
 
@@ -844,8 +1240,8 @@ let checksInOrder =
 let makesAConstant = Test.Case(name = "makes a matrix of one value", run = fn() = {
     let two : Dim(Two) = dim(2);
     let three : Dim(Three) = dim(3);
-    passedAll([Test.equal(toList(constant(7, two, three, int16), int16), [[7, 7, 7], [7, 7, 7]]),
-               Test.equal(toList(constant(-2.5, three, two, float64), float64),
+    passedAll([Test.equal(toList(constant(7, two, three, int16)), [[7, 7, 7], [7, 7, 7]]),
+               Test.equal(toList(constant(-2.5, three, two, float64)),
                           [[-2.5, -2.5], [-2.5, -2.5], [-2.5, -2.5]])])
 })
 
@@ -862,8 +1258,8 @@ let faultsOnAConstant =
 // elsewhere.
 let makesTheIdentity = Test.Case(name = "makes the identity", run = fn() = {
     let three : Dim(Three) = dim(3);
-    passedAll([Test.equal(toList(identity(three, int32), int32), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]),
-               Test.equal(toList(identity(three, float64), float64),
+    passedAll([Test.equal(toList(identity(three, int32)), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]),
+               Test.equal(toList(identity(three, float64)),
                           [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]])])
 })
 
@@ -874,7 +1270,7 @@ let drawsUniformly =
 
 fn drawsFromZeroToOne(kind : Kind(elem, Float)) : Test.Result = {
     let many : Dim(Many) = dim(16);
-    let elements = List.flatMap(toList(uniform(many, many, kind), kind), fn(row) = row);
+    let elements = List.flatMap(toList(uniform(many, many, kind)), fn(row) = row);
     Test.equal(#(List.size(elements),
                  List.all(elements, isFromZeroToOne),
                  List.size(List.unique(elements)) > 1),
@@ -902,8 +1298,10 @@ let multipliesTwo = Test.Case(name = "multiplies two matrices", run = fn() = {
     let two : Dim(Two) = dim(2);
     let three : Dim(Three) = dim(3);
     passedAll([Test.equal(toList(multiply(fromList([[1, 2, 3], [4, 5, 6]], two, three, int32),
-                                          fromList([[7, 8], [9, 10], [11, 12]], three, two, int32)),
-                                 int32),
+                                          fromList([[7, 8], [9, 10], [11, 12]],
+                                                   three,
+                                                   two,
+                                                   int32))),
                           [[58, 64], [139, 154]]),
                Test.equal(toList(multiply(fromList([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]],
                                                    two,
@@ -912,8 +1310,7 @@ let multipliesTwo = Test.Case(name = "multiplies two matrices", run = fn() = {
                                           fromList([[7.0, 8.0], [9.0, 10.0], [11.0, 12.0]],
                                                    three,
                                                    two,
-                                                   float64)),
-                                 float64),
+                                                   float64))),
                           [[58.0, 64.0], [139.0, 154.0]])])
 })
 
@@ -940,21 +1337,20 @@ let faultsOnTheInner =
                                "the left matrix has 2 columns where the right has 1 row")])
     })
 
-// design §6: +, - and multiplyElementwise answer element by element.
+// design §6: +, - and * answer element by element.
 let computesElementwise =
     Test.Case(name = "adds, subtracts and multiplies element by element", run = fn() = {
         let two : Dim(Two) = dim(2);
         let three : Dim(Three) = dim(3);
         let left = fromList([[1, 2, 3], [4, 5, 6]], two, three, int32);
         let right = fromList([[10, 20, 30], [40, 50, 60]], two, three, int32);
-        passedAll([Test.equal(toList(left + right, int32), [[11, 22, 33], [44, 55, 66]]),
-                   Test.equal(toList(left - right, int32), [[-9, -18, -27], [-36, -45, -54]]),
-                   Test.equal(toList(multiplyElementwise(left, right), int32),
-                              [[10, 40, 90], [160, 250, 360]])])
+        passedAll([Test.equal(toList(left + right), [[11, 22, 33], [44, 55, 66]]),
+                   Test.equal(toList(left - right), [[-9, -18, -27], [-36, -45, -54]]),
+                   Test.equal(toList(left * right), [[10, 40, 90], [160, 250, 360]])])
     })
 
-// design §6: +, - and multiplyElementwise fault on two matrices of different
-// sizes, the sizes in the cause.
+// design §6: +, - and * fault on two matrices of different sizes, the sizes in
+// the cause.
 let faultsOnSizesApart =
     Test.Case(name = "faults on two matrices of different sizes", run = fn() = {
         let two : Dim(Two) = dim(2);
@@ -968,34 +1364,64 @@ let faultsOnSizesApart =
         let narrowerCause = "the matrices are 2 by 3 and 2 by 2";
         passedAll([Test.faults(fn() = matrix + taller, tallerCause),
                    Test.faults(fn() = matrix - taller, tallerCause),
-                   Test.faults(fn() = multiplyElementwise(matrix, taller), tallerCause),
+                   Test.faults(fn() = matrix * taller, tallerCause),
                    Test.faults(fn() = matrix + narrower, narrowerCause),
                    Test.faults(fn() = matrix - narrower, narrowerCause),
-                   Test.faults(fn() = multiplyElementwise(matrix, narrower), narrowerCause)])
+                   Test.faults(fn() = matrix * narrower, narrowerCause)])
     })
 
 // design §6: transpose answers the transpose.
 let transposes = Test.Case(name = "transposes a matrix", run = fn() = {
     let two : Dim(Two) = dim(2);
     let three : Dim(Three) = dim(3);
-    Test.equal(toList(transpose(fromList([[1, 2, 3], [4, 5, 6]], two, three, int16)), int16),
+    Test.equal(toList(transpose(fromList([[1, 2, 3], [4, 5, 6]], two, three, int16))),
                [[1, 4], [2, 5], [3, 6]])
 })
 
-// design §6: sigmoid answers each element's logistic sigmoid, and
-// sigmoidPrime its derivative.
-let appliesTheSigmoid =
-    Test.Case(name = "applies the sigmoid and its derivative",
-              run = fn() = passedAll([appliesSigmoidIn(float32), appliesSigmoidIn(float64)]))
-
-fn appliesSigmoidIn(kind : Kind(elem, Float)) : Test.Result = {
+// design §6: scale answers each element times its factor.
+let scales = Test.Case(name = "scales a matrix", run = fn() = {
     let two : Dim(Two) = dim(2);
-    let four : Dim(Four) = dim(4);
-    let rows = [[-10.0, -2.0, -0.5, 0.0], [0.5, 1.0, 2.0, 10.0]];
-    let matrix = fromList(rows, two, four, kind);
-    Test.equal(#(near(toList(sigmoid(matrix), kind), mapped(rows, sigmoidOf)),
-                 near(toList(sigmoidPrime(matrix), kind), mapped(rows, sigmoidPrimeOf))),
-               #(true, true))
+    let three : Dim(Three) = dim(3);
+    let integers = fromList([[1, -2, 3], [0, 5, -6]], two, three, int16);
+    let floats = fromList([[1.0, -2.0, 3.0], [0.0, 5.0, -6.0]], two, three, float64);
+    passedAll([Test.equal(toList(scale(integers, 3)), [[3, -6, 9], [0, 15, -18]]),
+               Test.equal(toList(scale(integers, 0)), [[0, 0, 0], [0, 0, 0]]),
+               Test.equal(toList(scale(floats, -0.5)), [[-0.5, 1.0, -1.5], [0.0, -2.5, 3.0]]),
+               Test.equal(near(toList(scale(fromList([[1.0, 2.0]], dim(1), dim(2), float32), 0.1)),
+                               [[0.1, 0.2]]),
+                          true)])
+})
+
+// design §6: scale faults on a factor outside the matrix's kind's range.
+let faultsOnAFactor =
+    Test.Case(name = "faults on a factor outside the matrix's kind's range", run = fn() = {
+        let two : Dim(Two) = dim(2);
+        passedAll([Test.faults(fn() = scale(identity(two, int8), 300),
+                               "300 is outside int8's range"),
+                   Test.faults(fn() = scale(identity(two, float32), -1.0e39),
+                               "-1.0e39 is outside float32's range")])
+    })
+
+// design §6: each activation and its derivative answer each element by its
+// formula, at 0 and on either side of it.
+let activatesByFormula =
+    Test.Case(name = "applies each activation and its derivative by its formula",
+              run = fn() =
+                  Test.equal(misappliedActivations(float32) <> misappliedActivations(float64), []))
+
+// The names of the activations whose answer over elements from -10 to 10, 0
+// among them, is not near their formula's.
+fn misappliedActivations(kind : Kind(elem, Float)) : List(String) = {
+    let two : Dim(Two) = dim(2);
+    let five : Dim(Many) = dim(5);
+    let rows = [[-10.0, -2.0, -0.5, -0.1, 0.0], [0.1, 0.5, 1.0, 2.0, 10.0]];
+    let matrix = fromList(rows, two, five, kind);
+    List.filterMap(activations(),
+                   fn(#(name, apply, reference)) =
+                       if near(toList(apply(matrix)), mapped(rows, reference)) then
+                           None
+                       else
+                           Some("\{name} in \{kind.name}"))
 }
 
 // design §7: toString writes a line for each row between | and |, each
@@ -1008,6 +1434,39 @@ let writesText = Test.Case(name = "writes a matrix as text", run = fn() = {
                Test.equal(toString(fromList([[1, -20], [300, 4]], two, two, int32)),
                           "|  1 -20|\n|300   4|\n")])
 })
+
+// design §7: sum answers the sum of the elements, maximum the greatest and
+// minimum the least, each at the matrix's kind's scalar.
+let sumsAndBounds =
+    Test.Case(name = "sums a matrix and finds its greatest and least element", run = fn() = {
+        let two : Dim(Two) = dim(2);
+        let three : Dim(Three) = dim(3);
+        let integers = fromList([[3, -7, 2], [9, 0, -1]], two, three, int32);
+        let floats = fromList([[0.5, -2.25, 4.0], [-8.5, 1.0, 3.25]], two, three, float64);
+        Test.equal(#(#(sum(integers), maximum(integers), minimum(integers)),
+                     #(sum(floats), maximum(floats), minimum(floats))),
+                   #(#(6, 9, -7), #(-2.0, 4.0, -8.5)))
+    })
+
+// design §7: argmax and argmin answer the place of the greatest and the least
+// element counted from 0, the first in row order where several are equal,
+// and argmaxByColumn each column's row of its greatest, the first where
+// several are equal.
+let findsPlaces =
+    Test.Case(name = "finds the places of the greatest and least elements", run = fn() = {
+        let two : Dim(Two) = dim(2);
+        let three : Dim(Three) = dim(3);
+        let distinct = fromList([[3, -7, 2], [9, 0, -1]], two, three, int8);
+        let tied = fromList([[1.0, 5.0, 3.0], [5.0, -2.0, -2.0]], two, three, float32);
+        let columns = fromList([[1, 7, 3], [9, 7, -1], [9, 2, 3]], three, three, int64);
+        Test.equal(#(argmax(distinct),
+                     argmin(distinct),
+                     argmax(tied),
+                     argmin(tied),
+                     argmaxByColumn(distinct),
+                     argmaxByColumn(columns)),
+                   #(#(1, 0), #(0, 1), #(0, 1), #(1, 1), [1, 1, 0], [1, 0, 0]))
+    })
 
 //
 // The tests' helpers
@@ -1029,6 +1488,22 @@ fn madeBy(kind : Kind(elem, Float)) : List(#(String, Matrix(Two, Two, elem, Floa
      #("\{name} transpose", transpose(fromList([[5.0, 6.0], [-7.0, 8.0]], two, two, kind)))]
 }
 
+// Each activation and derivative, named, with its formula for one element.
+fn activations()
+    : List(#(String,
+             (Matrix(rows, cols, elem, Float)) -> Matrix(rows, cols, elem, Float),
+             (Float) -> Float)) =
+    [#("sigmoid", sigmoid, sigmoidOf),
+     #("sigmoidPrime", sigmoidPrime, sigmoidPrimeOf),
+     #("relu", relu, fn(x) = if x > 0.0 then x else 0.0),
+     #("reluPrime", reluPrime, fn(x) = if x > 0.0 then 1.0 else 0.0),
+     #("leakyRelu", leakyRelu, fn(x) = if x > 0.0 then x else 0.1 * x),
+     #("leakyReluPrime", leakyReluPrime, fn(x) = if x > 0.0 then 1.0 else 0.1),
+     #("tanh", tanh, tanhOf),
+     #("tanhPrime", tanhPrime, fn(x) = 1.0 - tanhOf(x) * tanhOf(x)),
+     #("softplus", softplus, softplusOf),
+     #("softplusPrime", softplusPrime, sigmoidOf)]
+
 // The names of the pairs of the kind's matrices of each maker whose answer
 // under the function is not near the reference's answer over their rows,
 // each matrix as the left and as the right.
@@ -1042,9 +1517,8 @@ fn misreadPairs(kind : Kind(elem, Float),
                  fn(#(leftName, left)) =
                      List.filterMap(made,
                                     fn(#(rightName, right)) =
-                                        if near(toList(apply(left, right), kind),
-                                                reference(toList(left, kind),
-                                                          toList(right, kind))) then
+                                        if near(toList(apply(left, right)),
+                                                reference(toList(left), toList(right))) then
                                             None
                                         else
                                             Some("\{leftName} and \{rightName}")))
@@ -1057,18 +1531,22 @@ fn misreadEach(kind : Kind(elem, Float),
                reference : (List(List(Float))) -> List(List(Float))) : List(String) =
     List.filterMap(madeBy(kind),
                    fn(#(name, matrix)) =
-                       if near(toList(apply(matrix), kind), reference(toList(matrix, kind))) then
+                       if near(toList(apply(matrix)), reference(toList(matrix))) then
                            None
                        else
                            Some(name))
 
-fn sum(left : Matrix(rows, cols, elem, scalar),
-       right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) =
+fn elementSum(left : Matrix(rows, cols, elem, scalar),
+              right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) =
     left + right
 
-fn difference(left : Matrix(rows, cols, elem, scalar),
-              right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) =
+fn elementDifference(left : Matrix(rows, cols, elem, scalar),
+                     right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) =
     left - right
+
+fn elementProduct(left : Matrix(rows, cols, elem, scalar),
+                  right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) =
+    left * right
 
 // Whether the rows are of the expected's shape, each element within 1.0e-5
 // of the expected's, which float32's rounding stays within at these sizes.
@@ -1104,6 +1582,24 @@ fn transposed(rows : List(List(a))) : List(List(a)) =
                 :: transposed(List.map(rows, fn(row) = List.drop(row, 1)))
     }
 
+// The place, counted from 0, of the first element of the rows in row order
+// that is the value.
+fn firstPlaceOf(rows : List(List(Float)), value : Float) : Optional(#(Int, Int)) =
+    List.find(List.flatMap(List.indexed(rows),
+                           fn(#(rowIndex, row)) =
+                               List.map(List.indexed(row),
+                                        fn(#(columnIndex, element)) =
+                                            #(#(rowIndex, columnIndex), element))),
+              fn(#(_, element)) = element == value)
+        |> Optional.map(fn(#(place, _)) = place)
+
+// The greatest of the elements, which are not none.
+fn greatestOf(elements : List(Float)) : Float =
+    match List.maximum(elements) {
+        Some(greatest) -> greatest
+      | None -> fault("a column of a matrix holds an element")
+    }
+
 fn zipped(left : List(List(Float)),
           right : List(List(Float)),
           combine : (Float, Float) -> Float) : List(List(Float)) =
@@ -1121,6 +1617,17 @@ fn sigmoidPrimeOf(x : Float) : Float = {
     let sigma = sigmoidOf(x);
     sigma * (1.0 - sigma)
 }
+
+fn tanhOf(x : Float) : Float = {
+    let growth = Float.exp(2.0 * x);
+    (growth - 1.0) / (growth + 1.0)
+}
+
+fn softplusOf(x : Float) : Float =
+    match Float.log(1.0 + Float.exp(x)) {
+        Some(softplus) -> softplus
+      | None -> fault("1 + e^x is above 0")
+    }
 
 fn isFromZeroToOne(element : Float) : Bool =
     element >= 0.0 && element < 1.0
