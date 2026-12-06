@@ -42,15 +42,15 @@ export abstract type Kind(elem, scalar)
 
 export abstract type Dim(n)
 
-export foreign type I8
-export foreign type I16
-export foreign type I32
-export foreign type I64
-export foreign type F32
-export foreign type F64
+export abstract type I8 = I8(Never)
+export abstract type I16 = I16(Never)
+export abstract type I32 = I32(Never)
+export abstract type I64 = I64(Never)
+export abstract type F32 = F32(Never)
+export abstract type F64 = F64(Never)
 ```
 
-A `Matrix(rows, cols, elem, scalar)` is a matrix of tonyrog/matrix: `rows` and `cols` name its dimensions (§4), `elem` tags its element kind and `scalar` is the Ernest type an element reads as (§3). The four are read from the type alone: the matrix holds its sizes and its kind as tonyrog/matrix holds them, and §4 and §5 make them agree with its type. A program names a dimension with a type of its own that has no value, `foreign type Feature`, and writes a matrix's type outside the module as `Matrix.Matrix(Feature, Sample, Matrix.F32, Float)`.
+A `Matrix(rows, cols, elem, scalar)` is a matrix of tonyrog/matrix: `rows` and `cols` name its dimensions (§4), `elem` tags its element kind and `scalar` is the Ernest type an element reads as (§3). The four are read from the type alone: the matrix holds its sizes and its kind as tonyrog/matrix holds them, and §4 and §5 make them agree with its type. A program names a dimension with a type of its own that has no value, `type Feature = Feature(Never)`, and writes a matrix's type outside the module as `Matrix.Matrix(Feature, Sample, Matrix.F32, Float)`.
 
 A `Matrix` holds tonyrog/matrix's matrix, a host value, so it is bound to its node (report §3.11), and its kind (§3), whose functions make `==` on two matrices a type error (report §3.10). `Io.show` writes the record that holds the two; `toString` writes its elements (§7).
 
@@ -60,7 +60,7 @@ A matrix lives while a process of its node holds it, and the host frees its elem
 
 ## 3. Element kinds
 
-A `Kind(elem, scalar)` is the machine type of a matrix's elements. It holds tonyrog/matrix's atom for that type, its name as the table writes it, its check of an element against its range, and its read of a matrix's elements, declared at its `scalar` over `to_list/1` and checked by the boundary (report §8.4). Its `elem` is a tag, a foreign type of §2's block, which no value has, and its `scalar` the Ernest type an element reads as.
+A `Kind(elem, scalar)` is the machine type of a matrix's elements. It holds tonyrog/matrix's atom for that type, its name as the table writes it, its check of an element against its range, and its read of a matrix's elements, declared at its `scalar` over `to_list/1` and checked by the boundary (report §8.4). Its `elem` is a tag, a type of §2's block over `Never`, which no value has, and its `scalar` the Ernest type an element reads as.
 
 | Kind | Type | An element | Range |
 |---|---|---|---|
@@ -138,7 +138,7 @@ The names that recur across modules, one for each concept, in every module. A na
 - **size**: a dimension's count of rows or of columns, which a `Dim` holds.
 - **dimension name**: the type that names a dimension, declared by the program and having no value, `Feature`.
 - **kind**: an element kind, a value of `Kind(elem, scalar)`, `float32`.
-- **tag**: the foreign type a kind names in a matrix's type, `F32`.
+- **tag**: the type over `Never` a kind names in a matrix's type, `F32`.
 - **scalar**: the Ernest type an element reads as, `Int` or `Float`.
 - **inner**: the dimension two matrices share in a product, the left's columns and the right's rows.
 - **left**, **right**: the two arguments or operands of a function of two matrices, in order.
