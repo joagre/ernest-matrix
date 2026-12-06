@@ -16,4 +16,4 @@ What writing Ernest felt against the principles, a line each, carried to Ernest 
   Carried 2026-12-06 as Ernest's 69.
 - **Report §4.8 requires an operator member's two operands to be one type with the same arguments, so a matrix product whose type chains the shapes cannot be `*`.** Found by the step back of 2026-12-06.
 
-  Carried 2026-12-06 as Ernest's 70.
+  Carried 2026-12-06 as Ernest's 70. Its verdict, not taken, is agreed: an operator's two operands are tied where it stands, which inference rests on (principle 5), and `multiply` refuses shapes that do not chain as `*` would; `*` is the product element by element (`design.md` §6).

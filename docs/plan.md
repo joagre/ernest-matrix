@@ -22,7 +22,8 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 **Decided.**
 
 - A `Matrix` is abstract and holds tonyrog/matrix's matrix and its kind: `toList(matrix)` takes no kind, and `==` on a matrix is a type error. 2026-12-06 (*The step back*).
-- No line asks Ernest for type aliases (principle 2); the matrix product as `*` is asked of Ernest as its 70, and `*` stays unused until it answers. 2026-12-06 (*The step back*).
+- No line asks Ernest for type aliases (principle 2); the matrix product as `*` was asked of Ernest as its 70, not taken, and the verdict is agreed. 2026-12-07 (*The step back*).
+- `*` on two matrices is `Matrix.*`, the product element by element, in place of `multiplyElementwise`; the matrix product stays `multiply`. 2026-12-07 (*The step back*).
 - A tag, a kind's or a dimension's, is a type over `Never`, `type Hidden = Hidden(Never)`, not a `foreign type`. 2026-12-06 (*The step back*).
 - `scale(matrix, factor)` over tonyrog/matrix's `scale/2`, its factor at the matrix's scalar and checked by its kind, in place of the known issue. 2026-12-07 (*The step back*).
 - The activations `relu`, `leakyRelu`, `tanh` and `softplus` with their derivatives, and the reductions `sum`, `maximum`, `minimum`, `argmax`, `argmin` and `argmaxByColumn`; tonyrog/matrix's other families are known issues, and its defects met on the way `matrix_bugs.md` 9 to 11. 2026-12-07 (*The step back*).
@@ -31,7 +32,7 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 
 **Left.**
 
-1. **The floor raised**, once Ernest 0.14.0 is published: `package.conf` names it, design §4's sentence on an unannotated top-level `Dim` says it is refused (Ernest's 66), and the lines of 66 to 69 in `docs/language_feedback.md` go, the log citing each (*A Dim keeps its integer*, *The design read*).
+1. **The floor raised**, once Ernest 0.14.0 is published: `package.conf` names it, design §4's sentence on an unannotated top-level `Dim` says it is refused (Ernest's 66), and the lines of 66 to 70 in `docs/language_feedback.md` go, the log citing each (*A Dim keeps its integer*, *The design read*).
 
 ## Milestones
 
