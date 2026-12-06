@@ -27,6 +27,7 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 **Done.**
 
 - 2026-12-06: begun from the template, its steps done but the pictures and the repository's two settings; the design written from the decisions; tonyrog/matrix under `erl/matrix` and built; its edges tried from an Erlang shell (*Begun from the template*, *Why a typed matrix library*, *The design decided*, *tonyrog/matrix as a submodule*, *What tonyrog/matrix does at its edges*).
+- 2026-12-06: the defects of tonyrog/matrix written as reports in `docs/matrix_bugs.md`, not filed; `transpose` over `transpose_data/1`, since `copy/1` of a view stays column-major (*The transpose corrected*).
 
 ## Milestones
 

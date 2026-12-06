@@ -1,0 +1,7 @@
+# Language feedback
+
+What writing Ernest felt against the principles, a line each, carried to Ernest as `CLAUDE.md`'s *The work* says. Each says where it was found, by the review's finding or the work that met it.
+
+- **Whether a top-level binding of another module's abstract type is generalized depends on the type's hidden representation.** Report §4.6 generalizes a top-level `let` whose initializer is no value where its type, read through the fields of the declared types it names, holds no function type, foreign type, address or reply, and it reads an abstract type's fields outside its module too. In a scratch program of this library's, with `export abstract type Dim(n) = Dim(Int)` and `export fn dim(size : Int) : Dim(n)` in one module, another module's `let d = Matrix.dim(3)` is `Dim(n)` for every `n`, and one `d` fits both `Dim(Feature)` and `Dim(Sample)`. With `Dim(Foreign.Term)` the same line is refused: `the type of d, Dim(a), is not determined`.
+
+  So a module that changes an abstract type's representation changes what another module's binding means, though §4.4 shows another module the type and not its constructors. Principle 1: Standard ML generalizes no application, and OCaml none at a parameter its signature leaves invariant, so the reader predicts `d` fixed, not free. The ask: read another module's abstract type as opaque, so that such a binding is not generalized and is refused with the help to annotate it, as one holding a foreign type is. Found writing `design.md` §4, which states the hole meanwhile.

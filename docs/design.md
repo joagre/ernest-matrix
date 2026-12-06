@@ -8,7 +8,7 @@ The library is one module, `Matrix`, over tonyrog/matrix, the matrix library for
 
 A matrix's type names its two dimensions and its element kind (§2), so that a program whose matrices do not fit is refused before it runs.
 
-The library keeps no process and holds no Erlang of its own. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: an index counts from 0 where tonyrog/matrix's counts from 1 (§7); `transpose` copies where tonyrog/matrix's shares its argument's storage (§6); and the checks of §3, §4, §5 and §7, made before the call.
+The library keeps no process and holds no Erlang of its own. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: an index counts from 0 where tonyrog/matrix's counts from 1 (§7); and the checks of §3, §4, §5 and §7, made before the call. No function makes a column-major matrix, on which tonyrog/matrix's arithmetic and `row/2` read wrong (`matrix_bugs.md` 1, 2).
 
 | Function | tonyrog/matrix | What it answers |
 |---|---|---|
@@ -18,7 +18,7 @@ The library keeps no process and holds no Erlang of its own. Each function calls
 | `identity(size, kind)` | `identity/3` | the identity matrix |
 | `uniform(rows, cols, kind)` | `uniform/3` | a matrix of random elements from 0 up to 1 |
 | `multiply(left, right)` | `multiply/2` | the matrix product (§6) |
-| `transpose(matrix)` | `transpose/1`, `copy/1` | the transpose, sharing nothing with `matrix` |
+| `transpose(matrix)` | `transpose_data/1` | the transpose, sharing nothing with `matrix` |
 | `add(left, right)` | `add/2` | the sum, element by element |
 | `subtract(left, right)` | `subtract/2` | the difference, element by element |
 | `times(left, right)` | `times/2` | the product, element by element |

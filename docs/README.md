@@ -8,6 +8,7 @@ What each document of this repository is. [`README.md`](../README.md) says what 
 - **[`CHANGES.md`](../CHANGES.md)**: each release's note, newest first, the next release's written by each item's build in its commit.
 - **[`build.md`](build.md)**: how the Makefile, the launcher, the archive and the installation are arranged, the template's.
 - **[`release.md`](release.md)**: what a release runs to be ready.
+- **[`matrix_bugs.md`](matrix_bugs.md)**: the defects found in tonyrog/matrix that its pinned commit has not fixed, each a report for its tracker.
 - **[`full_review.md`](full_review.md)**: what a review of the whole repository runs, on the user's word alone.
 - **[`agents.md`](agents.md)**: how a session works with its agents: the brief, an agent's report, what is checked before and after, and the model each job gets.
 - **`proposals/`**: what is designed and not decided, a directory for each proposal, from the first one on.

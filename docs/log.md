@@ -42,6 +42,14 @@ The integer kinds are used by neither example, which decision 7 would leave out;
 
 The silent ones. `int8` 100 + 100 is −56; `from_list` of 300 and −1 for `uint8` stores 44 and 255; 2⁶³ for `int64` stores −2⁶³; a float beyond `float32`'s range is stored infinite, and reading it raises `badarg`. A float for an integer kind raises `badarg`.
 
-A transposed matrix is a view, a record whose storage is its source's read by columns. Arithmetic over it reads the wrong memory: `add(T, T)` of a 2 by 3 matrix's transpose answers −7.5e16 and 0.0 in its last row, and `row/2` of it answers 5.8e-39. `copy/1` of the view is a matrix of its own and reads right. The library never makes a view, since decision 4 copies, so it meets neither. `constant/4` answers a view too, of one element repeated, and the arithmetic of §6, `row/2` and `format/1` read it right. These two defects are tonyrog/matrix's, for its author.
+A transposed matrix is a view, a record whose storage is its source's read by columns. Arithmetic over it reads the wrong memory: `add(T, T)` of a 2 by 3 matrix's transpose answers −7.5e16 and 0.0 in its last row, and `row/2` of it answers 5.8e-39. `constant/4` answers a view too, of one element repeated, and the arithmetic of §6, `row/2` and `format/1` read it right. These two defects are tonyrog/matrix's, for its author.
+
+*Corrected the same day: `copy/1` of the view reads right by `to_list/1` alone, and arithmetic over it is as wrong (*The transpose corrected*).*
 
 An unannotated `Dim` at top level, `let d = dim(3)`, is generalized (report §4.6), and one `d` matched both `Dim(Feature)` and `Dim(Sample)` in a scratch program. Held in `Dim` as the host's integer, a `Foreign.Term`, the same binding is refused, `the type of d, Dim(a), is not determined ... help: annotate it`; in a block, an unannotated `Dim` takes the name of its first use either way. `design.md` §4 states the hole as decision 3 has `Dim`, and the plan names the choice.
+
+## The transpose corrected
+
+*2026-12-06.* The entry above had `copy/1` of a transposed view read right, from `to_list/1` alone. Tried again, one VM a case, while the defects were written as reports: `add/2` of the copy answers the same wrong last row as of the view, and for `float64` either ends the VM in a segmentation fault. The copy stays column-major, and `m_apply2` in tonyrog/matrix's NIF walks a column-major result with its strides swapped. Every function of §6 and `row/2` read fresh matrices right, in every shape tried.
+
+`transpose_data/1` answers a row-major matrix, on which `add/2`, `subtract/2`, `times/2`, `sigmoid/1`, `multiply/2` and `row/2` read right, a 64 by 33 among them, so the library's `transpose` calls it, a `foreign fn` over it exactly, and no function of the library makes a column-major matrix. Principle 1: a transpose a program makes is a matrix like any other. The defects, and the silent integer and `float32` stores, are reports in `matrix_bugs.md`, numbered 1 to 4, for tonyrog/matrix's tracker on the user's word.
