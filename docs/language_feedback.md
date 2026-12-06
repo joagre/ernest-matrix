@@ -14,3 +14,6 @@ What writing Ernest felt against the principles, a line each, carried to Ernest 
 - **Report §3.11 does not say whether a declared type holds a foreign type that is only a phantom argument.** Found by the design read of 2026-12-06.
 
   Carried 2026-12-06 as Ernest's 69.
+- **Report §4.8 requires an operator member's two operands to be one type with the same arguments, so a matrix product whose type chains the shapes cannot be `*`.** Found by the step back of 2026-12-06.
+
+  Carried 2026-12-06 as Ernest's 70.
