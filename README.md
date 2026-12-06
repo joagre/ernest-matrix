@@ -12,7 +12,7 @@ Matrix.multiply : (Matrix(m, k, e, s), Matrix(k, n, e, s)) -> Matrix(m, n, e, s)
 
 A program names each dimension once, as a type of its own with no value and a size made by `Matrix.dim`, and every function that makes a matrix checks its size against those names where it runs. No function changes a matrix: each answers a new one.
 
-Nothing is built yet. [`docs/design.md`](docs/design.md) says what the library is, function by function. Two examples will show it: a network that learns XOR by backpropagation, where the types refuse a transpose in the wrong place, and 4096 points in a cube rotating in a window, drawn with [Epx](https://github.com/joagre/ernest-epx).
+The module is built, and [`docs/design.md`](docs/design.md) says what it is, function by function. Two examples will show it: a network that learns XOR by backpropagation, where the types refuse a transpose in the wrong place, and 4096 points in a cube rotating in a window, drawn with [Epx](https://github.com/joagre/ernest-epx).
 
 ## Building
 

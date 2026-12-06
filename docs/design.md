@@ -8,7 +8,7 @@ The library is one module, `Matrix`, over tonyrog/matrix, the matrix library for
 
 A matrix's type names its two dimensions and its element kind (§2), so that a program whose matrices' dimension names or kinds do not fit is refused before it runs. Their sizes are values, checked where a matrix is made (§4, §5) and where two meet (§6).
 
-The library keeps no process and holds no Erlang of its own. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: `format/1`'s text is made a `String`, and the checks of §3 to §6 are made before the call.
+The library keeps no process and holds no Erlang of its own. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: a `Dim` is given as its size, `identity`'s twice; a matrix's elements are read at its kind's scalar (§3, §7); `format/1`'s text is made a `String`; and the checks of §3 to §6 are made before the call.
 
 No function makes a view, a matrix whose storage is another's or a single element repeated, on which tonyrog/matrix's arithmetic reads wrong (`matrix_bugs.md` 1, 6): `transpose` calls `transpose_data/1`, and `constant` copies `constant/4`'s view into a matrix of its own.
 
@@ -26,7 +26,7 @@ No function makes a view, a matrix whose storage is another's or a single elemen
 | `multiplyElementwise(left, right)` | `size/1`, `times/2` | the product, element by element |
 | `sigmoid(matrix)` | `sigmoid/1` | each element's logistic sigmoid |
 | `sigmoidPrime(matrix)` | `sigmoid/1`, `sigmoid_prime/2` | each element's sigmoid derivative |
-| `toList(matrix)` | `to_list/1` | the rows' elements as lists (§7) |
+| `toList(matrix, kind)` | `to_list/1` | the rows' elements as lists (§7) |
 | `toString(matrix)` | `format/1`, then Erlang's `unicode:characters_to_binary/1` | the matrix as text (§7) |
 
 A run puts tonyrog/matrix's `ebin` on the load path, and tonyrog/matrix finds its NIF in the `priv` beside it. Run without its `ebin`, a call faults with a cause such as `foreign function matrix:from_list/2: no module matrix on the load path`, and with its `ebin` and without a NIF that loads, with `foreign function matrix:from_list/2: matrix's on_load function failed` (report §12.3).
@@ -60,7 +60,7 @@ A matrix lives while a process of its node holds it, and the host frees its elem
 
 ## 3. Element kinds
 
-A `Kind(elem, scalar)` is the machine type of a matrix's elements. It holds tonyrog/matrix's atom for that type, its name as the table writes it, and its check of an element against its range. Its `elem` is a tag, a foreign type of §2's block, which no value has, and its `scalar` the Ernest type an element reads as.
+A `Kind(elem, scalar)` is the machine type of a matrix's elements. It holds tonyrog/matrix's atom for that type, its name as the table writes it, its check of an element against its range, and its choice between the module's two reads of a matrix's elements, one declared at `Float` and one at `Int`, each over `to_list/1` and checked by the boundary (report §8.4). Its `elem` is a tag, a foreign type of §2's block, which no value has, and its `scalar` the Ernest type an element reads as.
 
 | Kind | Type | An element | Range |
 |---|---|---|---|
@@ -73,11 +73,11 @@ A `Kind(elem, scalar)` is the machine type of a matrix's elements. It holds tony
 
 tonyrog/matrix's unsigned kinds, `uint8` to `uint64`, are not offered, since its `multiply/2` on one crashes the VM (`matrix_bugs.md` 5).
 
-An element given outside its kind's range faults where it is given, with the element and the kind's name in the cause (§5).
+An element given outside its kind's range faults where it is given, with the element and the kind's name in the cause (§5), the element as `Int.toString` or `Float.toString` writes it.
 
 A `Float` given for `float32` is held as the nearest binary32 and read as that value: 0.1 reads as 0.10000000149011612.
 
-§6's arithmetic on an integer kind wraps modulo 2 to the power of the kind's bits: 100 + 100 in `int8` is −56. On a float kind, a result beyond the kind's range is infinite in the host, and one of no number is NaN; `toList` and `toString` fault on such an element, the cause naming tonyrog/matrix's function and `badarg`. A zero of a float kind may be negative in the host, as −1.0 times 0.0 is (§7).
+§6's arithmetic on an integer kind wraps modulo 2 to the power of the kind's bits: 100 + 100 in `int8` is −56. On a float kind, a result beyond the kind's range is infinite in the host, and one of no number is NaN; `toList` and `toString` fault on such an element, the cause naming tonyrog/matrix's function and `badarg`. A zero of a float kind may be negative in the host, as −1.0 times 0.0 is: `toList` reads it as 0.0, and `toString` writes it as the host does (§7).
 
 ## 4. Dimensions
 
@@ -124,9 +124,7 @@ Each function of two matrices compares their sizes before the call, and faults w
 
 A row is at an index counted from 0, the first row at 0, and so is a column.
 
-`toList(matrix)` answers the matrix's rows as lists, from the first row, each row's elements from the first column: an `Int` each for an integer kind and a `Float` each for a float kind.
-
-A zero the host holds negative reaches the program as tonyrog/matrix answers it: a `Float` that `compare` finds equal to 0.0 and `==` does not, which report §3.1 says a program never holds (`language_feedback.md`).
+`toList(matrix, kind)` answers the matrix's rows as lists, from the first row, each row's elements from the first column, read by `kind`'s read: an `Int` each for an integer kind and a `Float` each for a float kind, a zero the host holds negative read as 0.0. `kind` is the matrix's own, which its type holds.
 
 `toString(matrix)` answers the matrix as text, a line for each row from the first, each between `|` and `|` and ended by `\n`, its elements apart by a space and each right-aligned in its column: an `Int` whole and a `Float` with two decimals, `|1.00 2.00|\n|3.00 4.00|\n`, a negative zero as `-0.00`.
 

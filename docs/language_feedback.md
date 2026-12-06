@@ -5,9 +5,9 @@ What writing Ernest felt against the principles, a line each, carried to Ernest 
 - **Whether a top-level binding of another module's abstract type is generalized depends on the type's hidden representation.** Found writing `design.md` §4, which states the hole meanwhile.
 
   Carried 2026-12-06 as Ernest's 66.
-- **A negative zero from foreign code reaches the program through a type variable, which report §3.1 says a program never holds.** Found by the design read of 2026-12-06; `design.md` §7 states it meanwhile.
+- **A negative zero from foreign code reaches the program through a type variable, which report §3.1 says a program never holds.** Found by the design read of 2026-12-06.
 
-  Carried 2026-12-06 as Ernest's 67.
+  Carried 2026-12-06 as Ernest's 67. Its verdict, not taken, is agreed: a zero from foreign code is 0.0 where a check meets it, and `toList` reads through one (`design.md` §3, §7).
 - **Report §12.3 writes a raising foreign function's cause as `foreign function m:f/n raised ...`, and does not say what follows `raised`.** Found by the design read of 2026-12-06.
 
   Carried 2026-12-06 as Ernest's 68.
