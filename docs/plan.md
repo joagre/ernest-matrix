@@ -22,6 +22,7 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 - The seven decisions of the log's *The design decided*, and the design's choices where they were silent, each the user's to overturn. 2026-12-06 (*The design decided*).
 - tonyrog/matrix as a read-only submodule under `erl/matrix`, pinned at `49bf2ce`. 2026-12-06 (*tonyrog/matrix as a submodule*).
 - A `Dim` holds its size as an `Int`, and design §4 states that an unannotated top-level `Dim` checks nothing; the finding is Ernest's 66, and if Ernest takes its ask, §4's sentence goes. 2026-12-06 (*A Dim keeps its integer*).
+- One name may hold two sizes: design §4 states it, and §6's functions of two matrices compare sizes before the call, with the library's own causes; `dim(size)` stays, the witness left. 2026-12-06 (*One name, two sizes*).
 
 **Done.**
 

@@ -8,7 +8,7 @@ The library is one module, `Matrix`, over tonyrog/matrix, the matrix library for
 
 A matrix's type names its two dimensions and its element kind (§2), so that a program whose matrices do not fit is refused before it runs.
 
-The library keeps no process and holds no Erlang of its own. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: an index counts from 0 where tonyrog/matrix's counts from 1 (§7); and the checks of §3, §4, §5 and §7, made before the call. No function makes a column-major matrix, on which tonyrog/matrix's arithmetic and `row/2` read wrong (`matrix_bugs.md` 1, 2).
+The library keeps no process and holds no Erlang of its own. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: an index counts from 0 where tonyrog/matrix's counts from 1 (§7); and the checks of §3 to §7, made before the call. No function makes a column-major matrix, on which tonyrog/matrix's arithmetic and `row/2` read wrong (`matrix_bugs.md` 1, 2).
 
 | Function | tonyrog/matrix | What it answers |
 |---|---|---|
@@ -17,11 +17,11 @@ The library keeps no process and holds no Erlang of its own. Each function calls
 | `constant(rows, cols, kind, value)` | `constant/4` | a matrix whose every element is `value` |
 | `identity(size, kind)` | `identity/3` | the identity matrix |
 | `uniform(rows, cols, kind)` | `uniform/3` | a matrix of random elements from 0 up to 1 |
-| `multiply(left, right)` | `multiply/2` | the matrix product (§6) |
+| `multiply(left, right)` | `size/1`, `multiply/2` | the matrix product (§6) |
 | `transpose(matrix)` | `transpose_data/1` | the transpose, sharing nothing with `matrix` |
-| `add(left, right)` | `add/2` | the sum, element by element |
-| `subtract(left, right)` | `subtract/2` | the difference, element by element |
-| `times(left, right)` | `times/2` | the product, element by element |
+| `add(left, right)` | `size/1`, `add/2` | the sum, element by element |
+| `subtract(left, right)` | `size/1`, `subtract/2` | the difference, element by element |
+| `times(left, right)` | `size/1`, `times/2` | the product, element by element |
 | `sigmoid(matrix)` | `sigmoid/1` | each element's logistic sigmoid |
 | `sigmoidPrime(matrix)` | `sigmoid/1`, `sigmoid_prime/2` | each element's sigmoid derivative |
 | `row(matrix, index)` | `row/2`, `to_list/1` | a row's elements as a list (§7) |
@@ -78,6 +78,8 @@ Every function that makes a matrix takes a `Dim` for each dimension, and the mat
 
 A top-level `Dim` bound without an annotation takes any name at each use (report §4.6), and checks nothing there; in a block, one bound without an annotation takes the name of its first use.
 
+A program gives each dimension name one size. Two `Dim`s of one name may hold different sizes, which the types do not refuse, and a function of §6 given two matrices whose sizes do not fit faults (§6).
+
 ## 5. Making a matrix
 
 `fromList(list, rows, cols, kind)` answers the matrix whose rows are the lists of `list`, in order, each element converted as §3 says. It faults on a `list` whose count of rows is not `rows`'s size, `the list has 3 rows where its Dim is 4`; on a row whose count of elements is not `cols`'s size, `row 2 has 3 elements where its Dim is 4`, the row by its index (§7); and on an element outside the kind's range (§3).
@@ -98,6 +100,8 @@ A top-level `Dim` bound without an annotation takes any name at each use (report
 | `sigmoid`, `sigmoidPrime` | `(Matrix(r, c, e, Float)) -> Matrix(r, c, e, Float)` |
 
 The two arguments of a function of two matrices are of one kind, which its type holds.
+
+Each function of two matrices compares their sizes before the call, and faults where they do not fit, the sizes in its cause. `add`, `subtract` and `times` fault on two matrices of different sizes, `the matrices are 100 by 4 and 50 by 4`; `multiply` faults where the left's count of columns is not the right's count of rows, `the left matrix has 100 columns where the right has 50 rows`.
 
 `transpose` answers a matrix of its own, which shares no storage with its argument.
 
