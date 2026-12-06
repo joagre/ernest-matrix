@@ -13,7 +13,9 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 **Left.**
 
 1. **The XOR example**, under `examples/`: a two-layer network that learns XOR by backpropagation over `multiply`, `transpose`, `sigmoid` and `sigmoidPrime`, its weights begun from fixed values so that a run writes the same outputs each time. The README quotes its central lines and shows the refusal of a transpose in the wrong place, with the compiler's words.
-2. **The 3D example**, under `examples/`: a port of `start()` in tonyrog/epx_demo's `epx_random_3d_plot.erl`, 4096 random points in a cube, rotated a little each frame and pulsing, drawn with Epx, ernest-epx's 0.4.0, installed beside the library by `ern install`. It reads no window event, since Epx's window reads none. The points are a `Matrix(Four, Points, F32, Float)`, the transforms `Matrix(Four, Four, F32, Float)` and the camera `Matrix(Four, One, F32, Float)`; its rows are read once a frame by `toList`, not an element at a time for each point. With `make examples`'s one argument it writes a frame; with `show` it draws in a window. The camera beside every point is the product of the camera and a row of ones made by `constant`.
+2. **The 3D example**, `demo/plot.ern`, in a directory that holds no `package.conf`, so that its root package is the installation's: a port of `start()` in tonyrog/epx_demo's `epx_random_3d_plot.erl`, 4096 random points in a cube, rotated a little each frame and pulsing, drawn with Epx, ernest-epx's 0.4.0, entered into the installation by `ern install` from its release's archive, beside the library entered by `make install`. It reads no window event, since Epx's window reads none. The points are a `Matrix(Four, Points, F32, Float)`, the transforms `Matrix(Four, Four, F32, Float)` and the camera `Matrix(Four, One, F32, Float)`; its rows are read once a frame by `toList`, not an element at a time for each point. The camera beside every point is the product of the camera and a row of ones made by `constant`.
+
+   Run with a file's name it writes a frame there; with `show` it draws in a window. `make demo`, a target the library adds, builds it inside `demo/` and runs it with `show`; `make test` does not run it. The README says how to run it, the archive checked by `sha256sum -c` before `ern install`, which checks no digest, and the runtime's `libx11-6` and `libxcb1`, and shows the demo as a picture, since its checker quotes Ernest from `src/`, `test/` and `examples/` alone.
 3. **The pictures and the social preview**: `assets/icon.png` and `assets/social.png` made from the 3D example's frame, in place of the template's; and the social preview uploaded in the repository's settings on GitHub, the user's.
 
 **Decided.**
@@ -27,6 +29,7 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 - `+` and `-` on two matrices are `Matrix`'s members, in place of `add` and `subtract`; the two products stay functions. 2026-12-06 (*Operators*).
 - A matrix is read by `toList`, every row as a list, in place of `row` and its index. 2026-12-06 (*Reading rows*).
 - `toList` takes the matrix's kind, whose read is declared at its scalar, so a read meets the boundary's check. 2026-12-06 (*A read the boundary checks*).
+- The 3D example stands under `demo/` over the installation, Matrix and Epx entered by `ern install`, run by `make demo`; the project runs Ernest 0.13.0 at a prefix of its own. 2026-12-06 (*The 3D demo's place*).
 
 **Done.**
 
