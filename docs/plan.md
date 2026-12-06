@@ -12,11 +12,16 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 
 **Left.**
 
-1. **The release 0.1.0**, as `docs/release.md` says: its archive, built on Linux x86-64 with tonyrog/matrix's NIF compiled there, its tag, and `CHANGES.md`'s section dated.
+1. **The step back's changes built**: the module, the two examples and the README brought to the design as the step back leaves it, by one agent once its decisions are all made (*The step back*).
+2. **The release 0.1.0**, as `docs/release.md` says: its archive, built on Linux x86-64 with tonyrog/matrix's NIF compiled there, its tag, and `CHANGES.md`'s section dated.
 
 **Named decision.**
 
 - **When 0.1.0 is released**: now, on Ernest 0.13.0, or after Ernest 0.14.0 is published, with Milestone 3 in it (*Milestone 1 done*).
+
+**Decided.**
+
+- A `Matrix` is abstract and holds tonyrog/matrix's matrix and its kind: `toList(matrix)` takes no kind, and `==` on a matrix is a type error. 2026-12-06 (*The step back*).
 
 ## Milestone 3: Ernest 0.14.0
 

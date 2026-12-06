@@ -139,3 +139,9 @@ A frame takes about 2.9 ms of the 33 a frame at 30 a second allows, two thirds o
 ## Milestone 1 done
 
 *2026-12-06.* The user uploaded the social preview, the milestone's last item, and the milestone closes: the module, the XOR example, the 3D demo and the pictures, all pushed. Its decisions stand in these entries; the two that wait on others stand where they act, the floor's rise and §4's sentence in Milestone 3, for Ernest 0.14.0, and the unsigned kinds in `known_issues.md`, for tonyrog/matrix's fix. The first release is Milestone 2, and when it goes, now on Ernest 0.13.0 or after 0.14.0, is the user's.
+
+## The step back
+
+*2026-12-06.* Before the first release the user asked whether the API uses Ernest's types as well as ML would, and whether it would satisfy tonyrog/matrix's author; the session's comments are decided one at a time. `Kind(elem, scalar)` is OCaml Bigarray's `('a, 'b) kind`, a value witnessing a type, and typed dimensions go beyond OCaml's Owl, which types none.
+
+A `Matrix` holds its kind, reversing decision 1's foreign type, on the session's recommendation. A Bigarray carries its kind, so its read takes none, where `toList(matrix, kind)` repeated what the type says (principle 1); and `==` on a foreign matrix was the host's identity, two matrices of equal elements unequal, where OCaml's `=` compares elements. Ernest defines `==` per type nowhere, so a type error, which the kind's functions give, is the honest answer. Wrapping a private host type also leaves the private `foreign fn`s without type variables, so a kind's read is a plain function over the host value and Ernest's selector goes. A scratch program on 0.13.0 held the form: an exported abstract type over a private foreign type and a kind, read in one argument from another module, and `==` refused, ``== is not defined on M.M(Two, Two, M.F32, Float), which contains a function``.

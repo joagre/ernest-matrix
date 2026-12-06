@@ -8,7 +8,7 @@ The library is one module, `Matrix`, over tonyrog/matrix, the matrix library for
 
 A matrix's type names its two dimensions and its element kind (§2), so that a program whose matrices' dimension names or kinds do not fit is refused before it runs. Their sizes are values, checked where a matrix is made (§4, §5) and where two meet (§6).
 
-The library keeps no process and holds no Erlang of its own. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: a `Dim` is given as its size, `identity`'s twice; a matrix's elements are read at its kind's scalar (§3, §7); `format/1`'s text is made a `String`; and the checks of §3 to §6 are made before the call.
+The library keeps no process and holds no Erlang of its own. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: a matrix holds its kind, which tonyrog/matrix's holds as an atom (§2); a `Dim` is given as its size, `identity`'s twice; a matrix's elements are read at its kind's scalar (§3, §7); `format/1`'s text is made a `String`; and the checks of §3 to §6 are made before the call.
 
 No function makes a view, a matrix whose storage is another's or a single element repeated, on which tonyrog/matrix's arithmetic reads wrong (`matrix_bugs.md` 1, 6): `transpose` calls `transpose_data/1`, and `constant` copies `constant/4`'s view into a matrix of its own.
 
@@ -26,7 +26,7 @@ No function makes a view, a matrix whose storage is another's or a single elemen
 | `multiplyElementwise(left, right)` | `size/1`, `times/2` | the product, element by element |
 | `sigmoid(matrix)` | `sigmoid/1` | each element's logistic sigmoid |
 | `sigmoidPrime(matrix)` | `sigmoid/1`, `sigmoid_prime/2` | each element's sigmoid derivative |
-| `toList(matrix, kind)` | `to_list/1` | the rows' elements as lists (§7) |
+| `toList(matrix)` | `to_list/1` | the rows' elements as lists (§7) |
 | `toString(matrix)` | `format/1`, then Erlang's `unicode:characters_to_binary/1` | the matrix as text (§7) |
 
 A run puts tonyrog/matrix's `ebin` on the load path, and tonyrog/matrix finds its NIF in the `priv` beside it. Run without its `ebin`, a call faults with a cause such as `foreign function matrix:from_list/2: no module matrix on the load path`, and with its `ebin` and without a NIF that loads, with `foreign function matrix:from_list/2: matrix's on_load function failed` (report §12.3).
@@ -36,7 +36,7 @@ A call of tonyrog/matrix runs on the scheduler of the process that makes it unti
 ## 2. The types
 
 ```
-export foreign type Matrix(rows, cols, elem, scalar)
+export abstract type Matrix(rows, cols, elem, scalar)
 
 export abstract type Kind(elem, scalar)
 
@@ -52,7 +52,7 @@ export foreign type F64
 
 A `Matrix(rows, cols, elem, scalar)` is a matrix of tonyrog/matrix: `rows` and `cols` name its dimensions (§4), `elem` tags its element kind and `scalar` is the Ernest type an element reads as (§3). The four are read from the type alone: the matrix holds its sizes and its kind as tonyrog/matrix holds them, and §4 and §5 make them agree with its type. A program names a dimension with a type of its own that has no value, `foreign type Feature`, and writes a matrix's type outside the module as `Matrix.Matrix(Feature, Sample, Matrix.F32, Float)`.
 
-`Matrix` is a foreign type, bound to its node (report §3.11). `==` on two matrices is the host's exact equality (report §3.10): a matrix is equal to itself alone, and two made from the same rows are not equal. `Io.show` writes a matrix as the host's term, a record holding a NIF resource; `toString` writes its elements (§7).
+A `Matrix` holds tonyrog/matrix's matrix, a host value, so it is bound to its node (report §3.11), and its kind (§3), whose functions make `==` on two matrices a type error (report §3.10). `Io.show` writes the record that holds the two; `toString` writes its elements (§7).
 
 No function writes a matrix: each answers a new one and leaves its arguments as they were. A matrix held by several processes of its node is read by each as it was made.
 
@@ -60,7 +60,7 @@ A matrix lives while a process of its node holds it, and the host frees its elem
 
 ## 3. Element kinds
 
-A `Kind(elem, scalar)` is the machine type of a matrix's elements. It holds tonyrog/matrix's atom for that type, its name as the table writes it, its check of an element against its range, and its choice between the module's two reads of a matrix's elements, one declared at `Float` and one at `Int`, each over `to_list/1` and checked by the boundary (report §8.4). Its `elem` is a tag, a foreign type of §2's block, which no value has, and its `scalar` the Ernest type an element reads as.
+A `Kind(elem, scalar)` is the machine type of a matrix's elements. It holds tonyrog/matrix's atom for that type, its name as the table writes it, its check of an element against its range, and its read of a matrix's elements, declared at its `scalar` over `to_list/1` and checked by the boundary (report §8.4). Its `elem` is a tag, a foreign type of §2's block, which no value has, and its `scalar` the Ernest type an element reads as.
 
 | Kind | Type | An element | Range |
 |---|---|---|---|
@@ -124,7 +124,7 @@ Each function of two matrices compares their sizes before the call, and faults w
 
 A row is at an index counted from 0, the first row at 0, and so is a column.
 
-`toList(matrix, kind)` answers the matrix's rows as lists, from the first row, each row's elements from the first column, read by `kind`'s read: an `Int` each for an integer kind and a `Float` each for a float kind, a zero the host holds negative read as 0.0. `kind` is the matrix's own, which its type holds.
+`toList(matrix)` answers the matrix's rows as lists, from the first row, each row's elements from the first column, read by the matrix's kind: an `Int` each for an integer kind and a `Float` each for a float kind, a zero the host holds negative read as 0.0.
 
 `toString(matrix)` answers the matrix as text, a line for each row from the first, each between `|` and `|` and ended by `\n`, its elements apart by a space and each right-aligned in its column: an `Int` whole and a `Float` with two decimals, `|1.00 2.00|\n|3.00 4.00|\n`, a negative zero as `-0.00`.
 
