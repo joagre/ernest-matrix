@@ -24,6 +24,7 @@ No function makes a view, a matrix whose storage is another's or a single elemen
 | `left + right` | `size/1`, `add/2` | the sum, element by element |
 | `left - right` | `size/1`, `subtract/2` | the difference, element by element |
 | `multiplyElementwise(left, right)` | `size/1`, `times/2` | the product, element by element |
+| `scale(matrix, factor)` | `scale/2` | each element times `factor` (§6) |
 | `sigmoid(matrix)` | `sigmoid/1` | each element's logistic sigmoid |
 | `sigmoidPrime(matrix)` | `sigmoid/1`, `sigmoid_prime/2` | each element's sigmoid derivative |
 | `toList(matrix)` | `to_list/1` | the rows' elements as lists (§7) |
@@ -110,6 +111,7 @@ A matrix the host cannot allocate faults, the cause naming tonyrog/matrix's func
 | `multiply` | `(Matrix(rows, inner, elem, scalar), Matrix(inner, cols, elem, scalar)) -> Matrix(rows, cols, elem, scalar)` |
 | `transpose` | `(Matrix(rows, cols, elem, scalar)) -> Matrix(cols, rows, elem, scalar)` |
 | `Matrix.+`, `Matrix.-`, `multiplyElementwise` | `(Matrix(rows, cols, elem, scalar), Matrix(rows, cols, elem, scalar)) -> Matrix(rows, cols, elem, scalar)` |
+| `scale` | `(Matrix(rows, cols, elem, scalar), scalar) -> Matrix(rows, cols, elem, scalar)` |
 | `sigmoid`, `sigmoidPrime` | `(Matrix(rows, cols, elem, Float)) -> Matrix(rows, cols, elem, Float)` |
 
 `+` and `-` on two matrices are `Matrix.+` and `Matrix.-`, members of `Matrix` (report §4.8). A function of two matrices is `multiply`, `multiplyElementwise` or one of the two members, its left and right its arguments or its operands in order, and the two are of one kind, which its type holds.
@@ -117,6 +119,8 @@ A matrix the host cannot allocate faults, the cause naming tonyrog/matrix's func
 Each function of two matrices compares their sizes before the call, and faults where they do not fit, the sizes in its cause, its nouns as §5 writes them. `+`, `-` and `multiplyElementwise` fault on two matrices of different sizes, `the matrices are 100 by 4 and 50 by 4`; `multiply` faults where the left's count of columns is not the right's count of rows, `the left matrix has 100 columns where the right has 50 rows`.
 
 `transpose` answers a matrix of its own, which shares no storage with its argument.
+
+`scale(matrix, factor)` answers each element times `factor`, and faults on a `factor` outside the matrix's kind's range, `300 is outside int8's range`.
 
 `sigmoid` answers each element x as 1 / (1 + e^(−x)), and `sigmoidPrime` each element x as σ(x)(1 − σ(x)), σ being the sigmoid. Each takes a float kind alone.
 

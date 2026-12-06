@@ -24,6 +24,7 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 - A `Matrix` is abstract and holds tonyrog/matrix's matrix and its kind: `toList(matrix)` takes no kind, and `==` on a matrix is a type error. 2026-12-06 (*The step back*).
 - No line asks Ernest for type aliases (principle 2); the matrix product as `*` is asked of Ernest as its 70, and `*` stays unused until it answers. 2026-12-06 (*The step back*).
 - A tag, a kind's or a dimension's, is a type over `Never`, `type Hidden = Hidden(Never)`, not a `foreign type`. 2026-12-06 (*The step back*).
+- `scale(matrix, factor)` over tonyrog/matrix's `scale/2`, its factor at the matrix's scalar and checked by its kind, in place of the known issue. 2026-12-07 (*The step back*).
 
 ## Milestone 3: Ernest 0.14.0
 
