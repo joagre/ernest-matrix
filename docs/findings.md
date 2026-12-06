@@ -19,7 +19,7 @@ The design read of 2026-12-06, before any code: one reader, R, on Fable, over `d
 - **R13**, nine kinds unused: decision 2 keeps the signed and float ones, and the unsigned ones went with R1.
 - **R14**, every function used: nothing to do.
 - **R15**, `times` beside `multiply`: done by the user's decision, `multiplyElementwise`.
-- **R16**, `+` and `-` as members: the user's decision, *Operators*.
+- **R16**, `+` and `-` as members: done by the user's decision, the members in place of `add` and `subtract`.
 - **R17**, `constant`'s value last: done by a sentence, `constant(value, rows, cols, kind)`.
 - **R18**, `row` faults where shape rule 4 answers `Optional`: the user's decision, *Reading rows*.
 - **R19**, §6's type variables: done by a sentence, the declaration's names and `inner`.

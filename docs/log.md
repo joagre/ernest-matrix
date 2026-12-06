@@ -83,3 +83,7 @@ Ernest takes issue 66 as its item for 0.14.0, and the library's floor stays 0.13
 ## The element-wise product's name
 
 *2026-12-06.* The design named the element-wise product `times`, tonyrog/matrix's word, beside `multiply`, the matrix product. On square matrices both type-check, so a product of two 4 by 4 transforms written with `times` is wrong without a word, and only the name tells the two apart. Shape rule 10 refuses a name that a name beside it makes mean something else, and the languages disagree: MATLAB's `times` is this product, numpy's `multiply` is. The user named it `multiplyElementwise`, on the session's recommendation: long, but a call says what it does and is not read as the matrix product, which principle 1 asks.
+
+## Operators
+
+*2026-12-06.* Report §4.8 has a type declare its own operators, and a member `Matrix.+` on the foreign type, written in Ernest, builds and runs in a scratch program, so it can check sizes before the call as the named function did. The user made `+` and `-` the members in place of `add` and `subtract`, on the session's recommendation: principle 1's reader knows Ernest first and writes `a + b` for a type with a sum, and principle 2 keeps one of the two spellings. `*` has no member. The matrix product's operands are of two types, which a member of the shape `(T, T) -> R` cannot take, and an element-wise `*` would be read as the matrix product.

@@ -25,10 +25,10 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 - One name may hold two sizes: design §4 states it, and §6's functions of two matrices compare sizes before the call, with the library's own causes; `dim(size)` stays, the witness left. 2026-12-06 (*One name, two sizes*).
 - The four unsigned kinds are left out until tonyrog/matrix fixes `multiply/2` on them (`matrix_bugs.md` 5), and come back then, one line each. 2026-12-06 (*The unsigned kinds left out*).
 - The element-wise product is `multiplyElementwise`, over tonyrog/matrix's `times/2`. 2026-12-06 (*The element-wise product's name*).
+- `+` and `-` on two matrices are `Matrix`'s members, in place of `add` and `subtract`; the two products stay functions. 2026-12-06 (*Operators*).
 
 **Named decisions, from the design read** (`findings.md`, *The design read*), each argued with the user in turn:
 
-- **Operators.** `+` and `-` as members of `Matrix`, in place of `add` and `subtract`, as Ernest's numbers have them (report §4.8).
 - **Reading rows.** `row` faults on an index outside, where shape rule 4 answers `Optional`; or `toList`, which reads every row and takes no index.
 
 **Done.**
