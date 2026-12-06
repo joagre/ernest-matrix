@@ -4,4 +4,44 @@ The dated rationale for the design and the plan, newest last, and what was rejec
 
 ## Begun from the template
 
-*<date>.* The repository was begun from `ernest-template` at its tag `v<tag>`, whose files `CLAUDE.md` calls the template's are refreshed from there, as it says. The way of working is the template's; a change to it goes to the template first.
+*2026-12-06.* The repository was begun from `ernest-template` at its tag `v0.13.5`, by *Use this template*, whose files `CLAUDE.md` calls the template's are refreshed from there, as it says. The way of working is the template's; a change to it goes to the template first. It is a library, `Matrix`, so the launcher, *Running* and `make run` went. It builds against `ern 0.13.0`, installed from Ernest's archive.
+
+Two of the template's steps are not done here. The pictures under `assets/` stay the template's until the 3D example draws a frame to make them from, and the social preview and private vulnerability reporting are settings of the repository on GitHub, which the user sets.
+
+## Why a typed matrix library
+
+*2026-12-06.* Begun on the user's word, carried by Ernest's session. Tony Rogvall, Ernest's first user, wrote tonyrog/matrix and an untyped Ernest package over it; this library shows how a typed one reads, and replaces the untyped one on that machine, with its author's agreement.
+
+At a prompt over the untyped package, on a development build before 0.13.0, one matrix took five inputs: a module not loaded, a constructor written unqualified, then with empty parentheses, and the matrix printed as `<foreign>`. Subtypes of `Int`, ranges, machine types and dimensions as numbers in the type were asked for after it. Ernest takes none of them: its types are Hindley-Milner's. Phantom parameters give the checks wanted, a matrix's element kind and its dimensions by name; the machine widths live in the data, and the SIMD stays in the NIF. Principle 5: no concept is added to the language for one library.
+
+tonyrog/matrix has no license yet. Its author has given permission to go ahead and will add one; the README says so where it names third-party code, and `THIRD_PARTY_LICENSES` comes with the license.
+
+## The design decided
+
+*2026-12-06.* Decided with the user before this repository's session began, and written into `design.md` here. What would change each is named after it.
+
+1. The type is a foreign type, `Matrix(rows, cols, elem, scalar)`: two dimension names, the element kind, and the Ernest type an element reads as. Principle 3, a rule the type decides is checked when the program is compiled; principle 5, the four parameters are Hindley-Milner's own. A type-level number in Ernest would change it, and none is planned.
+2. The element kinds are scalars: `int8` to `int64` and `uint8` to `uint64` read as `Int`, `float32` and `float64` as `Float`, each a value of an abstract `Kind(elem, scalar)` holding the host's atom, its tag a foreign type no value has. Vector elements, `int128` and `float16` wait for a program that needs them. Principle 5.
+3. A program names each dimension once, an abstract `Dim(n)` made by `dim(size)` and annotated, and every function that makes a matrix takes `Dim`s and checks its data against them where it runs. Principle 3: a size is a value, so it is checked when it is given, and its name is a type, so its use is checked when compiled.
+4. No mutation: every function answers a new matrix. tonyrog/matrix's destructive forms and its views are left out, and `transpose` copies. Principle 1: the reader of Ernest predicts values. A program that needs a `set` would bring one answering `Unit`.
+5. An index counts from 0, as Ernest's lists and strings do; the + 1 to tonyrog/matrix's stays inside the library. Principle 1.
+6. A matrix as text is a function over `matrix:format/1`, since `Io.show` writes a foreign value as the host's term, here `{matrix_t,11,#Ref<...>}`, seen from a scratch program. It is named `toString`, by shape rule 3 of Appendix E.0.
+7. The library is sized by its two examples, and holds nothing they do not use. Principle 5.
+
+Where the decisions were silent, the design took these, each the user's to overturn. Decision 3 writes `mul`; the design names it `multiply`, tonyrog/matrix's own word, since the style guide admits no abbreviation a reader must guess. An element outside its kind's range faults where it is given, since tonyrog/matrix masks it silently (*What tonyrog/matrix does at its edges*): the report's §0, a host outcome that would be silent is met by a check. §6's arithmetic on an integer kind wraps, and the design states it, since a check after each SIMD operation would cost the operation again; the kind is the machine width the program chose. `sigmoidPrime` takes the matrix alone and answers σ(x)(1 − σ(x)), since `matrix:sigmoid_prime/2` reads only its second argument, the sigmoid's output, and a second argument that must be the first's sigmoid is a mistake waiting: principle 1. `uniform` and the sigmoids take a float kind alone, by the scalar in their type.
+
+The integer kinds are used by neither example, which decision 7 would leave out; decision 2 names them, and they are in.
+
+## tonyrog/matrix as a submodule
+
+*2026-12-06.* tonyrog/matrix is a read-only submodule under `erl/matrix`, pinned at `49bf2ce`, the head of its `master`, and built by its own `make`, as ernest-epx holds epx; `ERL_DEPS` names it and `ERL_PRIV` its NIF, `matrix_nif.so`, the one file of its `priv/` it loads. Principle 2: the host's own way to bring in Erlang. Its NIF is compiled with `-msse3`, so for x86-64. Tried before being written: a scratch program declared the foreign type with its four parameters, made two matrices with `matrix:from_list/2`, multiplied them through the NIF and printed the product by `matrix:format/1`.
+
+## What tonyrog/matrix does at its edges
+
+*2026-12-06.* Run from an Erlang shell over the submodule's build, before the design was written, so that the design states each edge. A size below 1 is refused by a `function_clause`, and two matrices of different sizes by `badarg`: no broadcasting. Two kinds mixed answer the wider, `float32` and `float64` a `float64`. `sigmoid` of an integer kind rounds to an integer.
+
+The silent ones. `int8` 100 + 100 is −56; `from_list` of 300 and −1 for `uint8` stores 44 and 255; 2⁶³ for `int64` stores −2⁶³; a float beyond `float32`'s range is stored infinite, and reading it raises `badarg`. A float for an integer kind raises `badarg`.
+
+A transposed matrix is a view, a record whose storage is its source's read by columns. Arithmetic over it reads the wrong memory: `add(T, T)` of a 2 by 3 matrix's transpose answers −7.5e16 and 0.0 in its last row, and `row/2` of it answers 5.8e-39. `copy/1` of the view is a matrix of its own and reads right. The library never makes a view, since decision 4 copies, so it meets neither. `constant/4` answers a view too, of one element repeated, and the arithmetic of §6, `row/2` and `format/1` read it right. These two defects are tonyrog/matrix's, for its author.
+
+An unannotated `Dim` at top level, `let d = dim(3)`, is generalized (report §4.6), and one `d` matched both `Dim(Feature)` and `Dim(Sample)` in a scratch program. Held in `Dim` as the host's integer, a `Foreign.Term`, the same binding is refused, `the type of d, Dim(a), is not determined ... help: annotate it`; in a block, an unannotated `Dim` takes the name of its first use either way. `design.md` §4 states the hole as decision 3 has `Dim`, and the plan names the choice.

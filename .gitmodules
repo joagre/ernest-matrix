@@ -1,0 +1,3 @@
+[submodule "erl/matrix"]
+	path = erl/matrix
+	url = https://github.com/tonyrog/matrix.git

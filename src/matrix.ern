@@ -1,0 +1,7 @@
+/// Matrices whose type names their two dimensions and their element kind,
+/// over tonyrog/matrix, the matrix library for Erlang. Nothing is declared
+/// yet: `docs/design.md` states the library, and its build writes it here.
+
+// design §1, §2, §3, §4, §5, §6, §7: the library is not written yet; this
+// test goes as real tests cite each section.
+let nothingYet = Test.Case(name = "nothing yet", run = fn() = Test.equal(1 + 1, 2))
