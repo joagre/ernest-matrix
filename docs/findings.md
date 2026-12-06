@@ -29,11 +29,11 @@ The design read of 2026-12-06, before any code: one reader, R, on Fable, over `d
 - **R23**, the tags missing from §2's block: done by a sentence.
 - **R24**, §4's example mixes spellings: done by a sentence.
 - **R25**, three words for one number: done by a sentence, a dimension's size.
-- **R26**, a negative zero enters through a type variable against report §3.1: Ernest's, a line of `language_feedback.md`.
-- **R27**, no return checked at the type a variable stands for: with R26, whose line asks it.
-- **R28**, report §12.3 does not say what follows `raised`: Ernest's, a line of `language_feedback.md`.
+- **R26**, a negative zero enters through a type variable against report §3.1: Ernest's 67.
+- **R27**, no return checked at the type a variable stands for: with R26, whose issue asks it.
+- **R28**, report §12.3 does not say what follows `raised`: Ernest's 68.
 - **R29**, nothing ties a phantom to a value: dropped, Ernest's session's view and the log's *One name, two sizes*.
-- **R30**, report §3.11 silent on a phantom foreign argument: Ernest's, a line of `language_feedback.md`.
+- **R30**, report §3.11 silent on a phantom foreign argument: Ernest's 69.
 - **R31**, `Foreign` has no conversion from a character list or an atom: dropped, a `foreign fn` over the host's own conversion is the one door (report §4.7), and a kind holds its name.
 - **R32**, the refusal of a misplaced transpose reads well: nothing to do.
 
