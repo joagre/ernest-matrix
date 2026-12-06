@@ -29,10 +29,7 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 - A matrix is read by `toList`, every row as a list, in place of `row` and its index. 2026-12-06 (*Reading rows*).
 - `toList` takes the matrix's kind, whose read is declared at its scalar, so a read meets the boundary's check. 2026-12-06 (*A read the boundary checks*).
 - The 3D example stands under `demo/` over the installation, Matrix and Epx entered by `ern install`, run by `make demo`; the project runs Ernest 0.13.0 at a prefix of its own. 2026-12-06 (*The 3D demo's place*).
-
-**Named decision.**
-
-- **A product of a number and a matrix.** The XOR example learns at a rate of 1, since the library has no such product: another rate takes a `constant` matrix of each weight's shape and `multiplyElementwise`. tonyrog/matrix has `scale/2`. Whether the library gains it, the user's (*The XOR example*).
+- No product of a number and a matrix: neither example needs one, and `multiplyElementwise` with a `constant` makes it; a known issue. 2026-12-06 (*No product of a number and a matrix*).
 
 **Done.**
 
