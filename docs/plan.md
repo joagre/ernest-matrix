@@ -6,13 +6,13 @@ Read *Where we are* first, then the milestones to come, in order; the table of m
 
 ## Where we are
 
-Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on Ernest's 0.13.0. The design states the library as decided with the user, and tonyrog/matrix stands under `erl/matrix`, pinned at `49bf2ce` and built by `make lib`. The module is built, design §1 to §7 with a test for each section, and the XOR example and the 3D demo show it; the icon and the social preview are left, in the first milestone below.
+Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on Ernest's 0.13.0. The design states the library as decided with the user, and tonyrog/matrix stands under `erl/matrix`, pinned at `49bf2ce` and built by `make lib`. The module is built, design §1 to §7 with a test for each section, and the XOR example and the 3D demo show it, and its pictures are made; the social preview's upload is left, in the first milestone below.
 
 ## Milestone 1: the library and its two examples
 
 **Left.**
 
-1. **The pictures and the social preview**: `assets/icon.png` and `assets/social.png` made from the 3D example's frame, in place of the template's; and the social preview uploaded in the repository's settings on GitHub, the user's.
+1. **The social preview uploaded**: `assets/social.png` uploaded in the repository's settings on GitHub, the user's.
 
 **Decided.**
 
@@ -37,6 +37,7 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 - 2026-12-06: the module `Matrix`, design §1 to §7, each section cited by its tests, each function tried over the matrix of each maker, its lines in `CHANGES.md` (*The module built*).
 - 2026-12-06: the XOR example, `examples/xor.ern`, quoted by the README with the compiler's refusal of a misplaced transpose (*The XOR example*).
 - 2026-12-06: the 3D demo, `demo/plot.ern`, run by `make demo`, its frame in the README as `assets/plot.png` (*The 3D demo built*).
+- 2026-12-06: `assets/icon.png` and `assets/social.png` made from the 3D demo's frame, in place of the template's (*The pictures*).
 - 2026-12-06: private vulnerability reporting turned on by the user, where `SECURITY.md` sends a reporter, read back as enabled (*Begun from the template*).
 
 ## Milestones
