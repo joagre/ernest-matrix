@@ -1,6 +1,6 @@
 # Defects found in tonyrog/matrix
 
-The defects the library met in tonyrog/matrix that its pinned commit, `49bf2ce`, has not fixed, each written as a report for its tracker, https://github.com/tonyrog/matrix/issues, and numbered as first written (`docs/log.md`, *What tonyrog/matrix does at its edges*, *The transpose corrected*). The numbers are those the design and the log cite, so a gap is what tonyrog/matrix fixed. None is filed yet: each goes as an issue of its own on the user's word, its number then at the report's end.
+The defects the library met in tonyrog/matrix that its pinned commit, `49bf2ce`, has not fixed, each written as a report for its tracker, https://github.com/tonyrog/matrix/issues, and numbered as first written (`docs/log.md`, *What tonyrog/matrix does at its edges*, *The transpose corrected*). The numbers are those the design and the log cite, so a gap is what tonyrog/matrix fixed. None is filed yet: the user talks them through with tonyrog/matrix's author first, and each then goes as an issue of its own on the user's word, its number at the report's end.
 
 A report goes when the submodule moves to a commit that has its fix. None blocks a function of the library: it never makes a column-major matrix, and it refuses an element its kind cannot hold before the call.
 
