@@ -6,17 +6,16 @@ Read *Where we are* first, then the milestones to come, in order; the table of m
 
 ## Where we are
 
-Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on Ernest's 0.13.0. The design states the library as decided with the user, and tonyrog/matrix stands under `erl/matrix`, pinned at `49bf2ce` and built by `make lib`. The module is built, design §1 to §7 with a test for each section; the two examples and the pictures are left, in the first milestone below.
+Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on Ernest's 0.13.0. The design states the library as decided with the user, and tonyrog/matrix stands under `erl/matrix`, pinned at `49bf2ce` and built by `make lib`. The module is built, design §1 to §7 with a test for each section, and the XOR example shows it; the 3D example and the pictures are left, in the first milestone below.
 
 ## Milestone 1: the library and its two examples
 
 **Left.**
 
-1. **The XOR example**, under `examples/`: a two-layer network that learns XOR by backpropagation over `multiply`, `transpose`, `sigmoid` and `sigmoidPrime`, its weights begun from fixed values so that a run writes the same outputs each time. The README quotes its central lines and shows the refusal of a transpose in the wrong place, with the compiler's words.
-2. **The 3D example**, `demo/plot.ern`, in a directory that holds no `package.conf`, so that its root package is the installation's: a port of `start()` in tonyrog/epx_demo's `epx_random_3d_plot.erl`, 4096 random points in a cube, rotated a little each frame and pulsing, drawn with Epx, ernest-epx's 0.4.0, entered into the installation by `ern install` from its release's archive, beside the library entered by `make install`. It reads no window event, since Epx's window reads none. The points are a `Matrix(Four, Points, F32, Float)`, the transforms `Matrix(Four, Four, F32, Float)` and the camera `Matrix(Four, One, F32, Float)`; its rows are read once a frame by `toList`, not an element at a time for each point. The camera beside every point is the product of the camera and a row of ones made by `constant`.
+1. **The 3D example**, `demo/plot.ern`, in a directory that holds no `package.conf`, so that its root package is the installation's: a port of `start()` in tonyrog/epx_demo's `epx_random_3d_plot.erl`, 4096 random points in a cube, rotated a little each frame and pulsing, drawn with Epx, ernest-epx's 0.4.0, entered into the installation by `ern install` from its release's archive, beside the library entered by `make install`. It reads no window event, since Epx's window reads none. The points are a `Matrix(Four, Points, F32, Float)`, the transforms `Matrix(Four, Four, F32, Float)` and the camera `Matrix(Four, One, F32, Float)`; its rows are read once a frame by `toList`, not an element at a time for each point. The camera beside every point is the product of the camera and a row of ones made by `constant`.
 
    Run with a file's name it writes a frame there; with `show` it draws in a window. `make demo`, a target the library adds, builds it inside `demo/` and runs it with `show`; `make test` does not run it. The README says how to run it, the archive checked by `sha256sum -c` before `ern install`, which checks no digest, and the runtime's `libx11-6` and `libxcb1`, and shows the demo as a picture, since its checker quotes Ernest from `src/`, `test/` and `examples/` alone.
-3. **The pictures and the social preview**: `assets/icon.png` and `assets/social.png` made from the 3D example's frame, in place of the template's; and the social preview uploaded in the repository's settings on GitHub, the user's.
+2. **The pictures and the social preview**: `assets/icon.png` and `assets/social.png` made from the 3D example's frame, in place of the template's; and the social preview uploaded in the repository's settings on GitHub, the user's.
 
 **Decided.**
 
@@ -31,6 +30,10 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 - `toList` takes the matrix's kind, whose read is declared at its scalar, so a read meets the boundary's check. 2026-12-06 (*A read the boundary checks*).
 - The 3D example stands under `demo/` over the installation, Matrix and Epx entered by `ern install`, run by `make demo`; the project runs Ernest 0.13.0 at a prefix of its own. 2026-12-06 (*The 3D demo's place*).
 
+**Named decision.**
+
+- **A product of a number and a matrix.** The XOR example learns at a rate of 1, since the library has no such product: another rate takes a `constant` matrix of each weight's shape and `multiplyElementwise`. tonyrog/matrix has `scale/2`. Whether the library gains it, the user's (*The XOR example*).
+
 **Done.**
 
 - 2026-12-06: begun from the template, its steps done but the pictures and the social preview; the design written from the decisions; tonyrog/matrix under `erl/matrix` and built; its edges tried from an Erlang shell (*Begun from the template*, *Why a typed matrix library*, *The design decided*, *tonyrog/matrix as a submodule*, *What tonyrog/matrix does at its edges*).
@@ -38,6 +41,7 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 - 2026-12-06: the design read, R's 32 findings sorted; the design changed by sentences, reports 5 to 8 written, three lines for Ernest (*The design read*).
 - 2026-12-06: the design read's four decisions made with the user, the unsigned kinds left out, `multiplyElementwise`, `+` and `-` as members, and `toList`; Ernest's 67, 68 and 69 filed (*The unsigned kinds left out*, *The element-wise product's name*, *Operators*, *Reading rows*).
 - 2026-12-06: the module `Matrix`, design §1 to §7, each section cited by its tests, each function tried over the matrix of each maker, its lines in `CHANGES.md` (*The module built*).
+- 2026-12-06: the XOR example, `examples/xor.ern`, quoted by the README with the compiler's refusal of a misplaced transpose (*The XOR example*).
 - 2026-12-06: private vulnerability reporting turned on by the user, where `SECURITY.md` sends a reporter, read back as enabled (*Begun from the template*).
 
 ## Milestones

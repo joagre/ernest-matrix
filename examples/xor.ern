@@ -1,0 +1,104 @@
+/// XOR learned by a two-layer network, trained by backpropagation.
+///
+/// Each matrix's type names its two dimensions with the types below, so
+/// that a transpose in the wrong place, or a product whose inner dimensions
+/// differ, is refused when the program is compiled. Hidden and Sample are
+/// both of size 4, so a matrix whose two dimensions are swapped fits every
+/// size the library checks as the program runs, and only its type refuses
+/// it.
+///
+/// Run with a file's name, the program writes there the network's outputs
+/// for the four inputs, and ends with status 1 where an output is not
+/// within 0.1 of XOR. Its weights begin from fixed values, so every run
+/// writes the same outputs.
+
+// The two inputs and a bias, an input that is always 1.
+foreign type Input
+
+foreign type Hidden
+
+foreign type Output
+
+foreign type Sample
+
+let input : Matrix.Dim(Input) = Matrix.dim(3)
+
+let hidden : Matrix.Dim(Hidden) = Matrix.dim(4)
+
+let output : Matrix.Dim(Output) = Matrix.dim(1)
+
+let sample : Matrix.Dim(Sample) = Matrix.dim(4)
+
+export fn main() : Unit =
+    match Os.arguments {
+        [path] ->
+            learn(Path(path))
+      | _ -> {
+            Io.printlnError("usage: xor path");
+            Os.exit(2)
+        }
+    }
+
+// Trains the network, writes its outputs to the path, and ends with status 1
+// where it has not learned XOR.
+fn learn(path : Path) : Unit = {
+    let inputs =
+        Matrix.fromList([[0.0, 0.0, 1.0, 1.0], [0.0, 1.0, 0.0, 1.0], [1.0, 1.0, 1.0, 1.0]],
+                        input,
+                        sample,
+                        Matrix.float32);
+    let expected = Matrix.fromList([[0.0, 1.0, 1.0, 0.0]], output, sample, Matrix.float32);
+    let hiddenWeights =
+        Matrix.fromList([[0.5, -0.4, 0.1], [-0.3, 0.6, -0.2], [0.7, 0.2, -0.5], [-0.6, -0.7, 0.3]],
+                        hidden,
+                        input,
+                        Matrix.float32);
+    let outputWeights = Matrix.fromList([[0.4, -0.5, 0.6, -0.3]], output, hidden, Matrix.float32);
+    let prediction = trained(5000, inputs, expected, hiddenWeights, outputWeights);
+    let text = "XOR of 0 0, 0 1, 1 0 and 1 1:\n" <> Matrix.toString(prediction);
+    match Fs.write(path, String.toUtf8(text), 5000) {
+        Right(Unit) ->
+            Unit
+      | Left(error) -> {
+            let errorText = Io.errorText(error);
+            Io.printlnError("xor: cannot write \{path}: \{errorText}");
+            Os.exit(1)
+        }
+    };
+    let differences = Matrix.toList(expected - prediction, Matrix.float32);
+    if List.all(differences,
+                fn(row) = List.all(row, fn(difference) = Float.abs(difference) < 0.1)) then
+        Unit
+    else {
+        Io.printlnError("xor: the network has not learned XOR");
+        Os.exit(1)
+    }
+}
+
+// The network's outputs for the inputs once it has taken count more steps
+// of backpropagation toward the expected outputs, each step adding the
+// whole gradient, a learning rate of 1.
+fn trained(count : Int,
+           inputs : Matrix.Matrix(Input, Sample, Matrix.F32, Float),
+           expected : Matrix.Matrix(Output, Sample, Matrix.F32, Float),
+           hiddenWeights : Matrix.Matrix(Hidden, Input, Matrix.F32, Float),
+           outputWeights : Matrix.Matrix(Output, Hidden, Matrix.F32, Float))
+    : Matrix.Matrix(Output, Sample, Matrix.F32, Float) = {
+    let hiddenSum = Matrix.multiply(hiddenWeights, inputs);
+    let hiddenActivation = Matrix.sigmoid(hiddenSum);
+    let outputSum = Matrix.multiply(outputWeights, hiddenActivation);
+    let prediction = Matrix.sigmoid(outputSum);
+    if count == 0 then
+        prediction
+    else {
+        let outputDelta =
+            Matrix.multiplyElementwise(expected - prediction, Matrix.sigmoidPrime(outputSum));
+        let hiddenError = Matrix.multiply(Matrix.transpose(outputWeights), outputDelta);
+        let hiddenDelta = Matrix.multiplyElementwise(hiddenError, Matrix.sigmoidPrime(hiddenSum));
+        trained(count - 1,
+                inputs,
+                expected,
+                hiddenWeights + Matrix.multiply(hiddenDelta, Matrix.transpose(inputs)),
+                outputWeights + Matrix.multiply(outputDelta, Matrix.transpose(hiddenActivation)))
+    }
+}

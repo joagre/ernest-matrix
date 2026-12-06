@@ -56,7 +56,7 @@ ERL_DEPS    = matrix
 ERL_PRIV    = matrix_nif.so
 # What each program of examples/ writes, named by make examples: the suffix of
 # the one path it is given.
-EXAMPLE_SUFFIX =
+EXAMPLE_SUFFIX = .txt
 # What the build writes under examples/, each directory: examples/build and
 # any the program's own targets write, which git ignores, make clean removes
 # and the documents leave out.

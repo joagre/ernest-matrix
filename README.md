@@ -12,7 +12,56 @@ Matrix.multiply : (Matrix(m, k, e, s), Matrix(k, n, e, s)) -> Matrix(m, n, e, s)
 
 A program names each dimension once, as a type of its own with no value and a size made by `Matrix.dim`, and every function that makes a matrix checks its size against those names where it runs. No function changes a matrix: each answers a new one.
 
-The module is built, and [`docs/design.md`](docs/design.md) says what it is, function by function. Two examples will show it: a network that learns XOR by backpropagation, where the types refuse a transpose in the wrong place, and 4096 points in a cube rotating in a window, drawn with [Epx](https://github.com/joagre/ernest-epx).
+The module is built, and [`docs/design.md`](docs/design.md) says what it is, function by function. A network that learns XOR shows it below, where the types refuse a transpose in the wrong place, and a second example will show 4096 points in a cube rotating in a window, drawn with [Epx](https://github.com/joagre/ernest-epx).
+
+## Learning XOR
+
+[`examples/xor.ern`](examples/xor.ern) is a network of two layers that learns XOR by backpropagation. Its inputs are a `Matrix(Input, Sample, F32, Float)`, two inputs and a bias for each of the four samples, and its weights begin from fixed values, so every run writes the same outputs. Its forward pass and its backward step, each matrix's type naming its dimensions:
+
+```ernest
+fn trained(count : Int,
+           inputs : Matrix.Matrix(Input, Sample, Matrix.F32, Float),
+           expected : Matrix.Matrix(Output, Sample, Matrix.F32, Float),
+           hiddenWeights : Matrix.Matrix(Hidden, Input, Matrix.F32, Float),
+           outputWeights : Matrix.Matrix(Output, Hidden, Matrix.F32, Float))
+    : Matrix.Matrix(Output, Sample, Matrix.F32, Float) = {
+    let hiddenSum = Matrix.multiply(hiddenWeights, inputs);
+    let hiddenActivation = Matrix.sigmoid(hiddenSum);
+    let outputSum = Matrix.multiply(outputWeights, hiddenActivation);
+    let prediction = Matrix.sigmoid(outputSum);
+    if count == 0 then
+        prediction
+    else {
+        let outputDelta =
+            Matrix.multiplyElementwise(expected - prediction, Matrix.sigmoidPrime(outputSum));
+        let hiddenError = Matrix.multiply(Matrix.transpose(outputWeights), outputDelta);
+        let hiddenDelta = Matrix.multiplyElementwise(hiddenError, Matrix.sigmoidPrime(hiddenSum));
+        trained(count - 1,
+                inputs,
+                expected,
+                hiddenWeights + Matrix.multiply(hiddenDelta, Matrix.transpose(inputs)),
+                outputWeights + Matrix.multiply(outputDelta, Matrix.transpose(hiddenActivation)))
+    }
+}
+```
+
+Moving the transpose that carries the output's error back through its weights, `Matrix.multiply(Matrix.transpose(outputDelta), outputWeights)` in place of `Matrix.multiply(Matrix.transpose(outputWeights), outputDelta)`, makes a `Matrix(Sample, Hidden, ...)` where a `Matrix(Hidden, Sample, ...)` belongs. `Hidden` and `Sample` are both of size 4, so no size checked as the program runs would refuse it; its type does, when the program is compiled:
+
+```text
+examples/xor.ern:97:67: the argument does not fit Matrix.multiplyElementwise: expected Matrix.Matrix(Sample, Hidden, Matrix.F32, Float), found Matrix.Matrix(Hidden, Sample, Matrix.F32, Float)
+96 |         let hiddenError = Matrix.multiply(Matrix.transpose(outputDelta), outputWeights);
+97 |         let hiddenDelta = Matrix.multiplyElementwise(hiddenError, Matrix.sigmoidPrime(hiddenSum));
+   |                           -------------------------- Matrix.multiplyElementwise : (Matrix.Matrix(rows, cols, elem, scalar), Matrix.Matrix(rows, cols, elem, scalar)) -> Matrix.Matrix(rows, cols, elem, scalar)
+   |                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   | = help: the types differ at Sample and Hidden
+```
+
+`make examples` builds it and runs it, and it writes `build/examples/xor.txt`, ending with status 1 where an output is not within 0.1 of XOR:
+
+```text
+XOR of 0 0, 0 1, 1 0 and 1 1:
+|0.02 0.99 0.99 0.02|
+```
 
 ## Building
 
