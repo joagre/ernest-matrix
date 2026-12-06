@@ -79,3 +79,7 @@ Ernest takes issue 66 as its item for 0.14.0, and the library's floor stays 0.13
 ## The unsigned kinds left out
 
 *2026-12-06.* tonyrog/matrix's `multiply/2` on `uint8` to `uint64` calls a null pointer and ends the VM (`matrix_bugs.md` 5), though its other functions are right on them. Kept, the four would make `multiply` type-check on kinds where every call must fault; refused before the call, the types would still accept them. The user left them out of decision 2 until tonyrog/matrix's fix, on the session's recommendation: what the types accept then works, which principle 1 asks, and neither example uses them. Each comes back as a line of §3's table and a tag. Ernest's own issues 67, 68 and 69 were filed the same day from the design read, each with its program run on 0.13.0.
+
+## The element-wise product's name
+
+*2026-12-06.* The design named the element-wise product `times`, tonyrog/matrix's word, beside `multiply`, the matrix product. On square matrices both type-check, so a product of two 4 by 4 transforms written with `times` is wrong without a word, and only the name tells the two apart. Shape rule 10 refuses a name that a name beside it makes mean something else, and the languages disagree: MATLAB's `times` is this product, numpy's `multiply` is. The user named it `multiplyElementwise`, on the session's recommendation: long, but a call says what it does and is not read as the matrix product, which principle 1 asks.

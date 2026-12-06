@@ -24,10 +24,10 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 - A `Dim` holds its size as an `Int`, and design §4 states that an unannotated top-level `Dim` checks nothing. Ernest takes 66 for 0.14.0; the floor stays 0.13.0, and the first release after 0.14.0 is published raises it and changes §4's sentence to the refusal. A development archive of Ernest's checks the verdict, and no test holds the refusal before then. 2026-12-06 (*A Dim keeps its integer*, *The design read*).
 - One name may hold two sizes: design §4 states it, and §6's functions of two matrices compare sizes before the call, with the library's own causes; `dim(size)` stays, the witness left. 2026-12-06 (*One name, two sizes*).
 - The four unsigned kinds are left out until tonyrog/matrix fixes `multiply/2` on them (`matrix_bugs.md` 5), and come back then, one line each. 2026-12-06 (*The unsigned kinds left out*).
+- The element-wise product is `multiplyElementwise`, over tonyrog/matrix's `times/2`. 2026-12-06 (*The element-wise product's name*).
 
 **Named decisions, from the design read** (`findings.md`, *The design read*), each argued with the user in turn:
 
-- **The element-wise product's name.** `times` and `multiply` both type-check on square matrices, and only the name tells them apart.
 - **Operators.** `+` and `-` as members of `Matrix`, in place of `add` and `subtract`, as Ernest's numbers have them (report §4.8).
 - **Reading rows.** `row` faults on an index outside, where shape rule 4 answers `Optional`; or `toList`, which reads every row and takes no index.
 

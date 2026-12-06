@@ -18,7 +18,7 @@ The design read of 2026-12-06, before any code: one reader, R, on Fable, over `d
 - **R12**, the camera beside every point: dropped, the product by a row of ones, sound once R2 is done, writes it, and the 3D item says so.
 - **R13**, nine kinds unused: decision 2 keeps the signed and float ones, and the unsigned ones went with R1.
 - **R14**, every function used: nothing to do.
-- **R15**, `times` beside `multiply`: the user's decision, *The element-wise product's name*.
+- **R15**, `times` beside `multiply`: done by the user's decision, `multiplyElementwise`.
 - **R16**, `+` and `-` as members: the user's decision, *Operators*.
 - **R17**, `constant`'s value last: done by a sentence, `constant(value, rows, cols, kind)`.
 - **R18**, `row` faults where shape rule 4 answers `Optional`: the user's decision, *Reading rows*.

@@ -23,7 +23,7 @@ No function makes a view, a matrix whose storage is another's or a single elemen
 | `transpose(matrix)` | `transpose_data/1` | the transpose, sharing nothing with `matrix` |
 | `add(left, right)` | `size/1`, `add/2` | the sum, element by element |
 | `subtract(left, right)` | `size/1`, `subtract/2` | the difference, element by element |
-| `times(left, right)` | `size/1`, `times/2` | the product, element by element |
+| `multiplyElementwise(left, right)` | `size/1`, `times/2` | the product, element by element |
 | `sigmoid(matrix)` | `sigmoid/1` | each element's logistic sigmoid |
 | `sigmoidPrime(matrix)` | `sigmoid/1`, `sigmoid_prime/2` | each element's sigmoid derivative |
 | `row(matrix, index)` | `size/1`, `row/2`, `to_list/1` | a row's elements as a list (§7) |
@@ -109,12 +109,12 @@ A matrix the host cannot allocate faults, the cause naming tonyrog/matrix's func
 |---|---|
 | `multiply` | `(Matrix(rows, inner, elem, scalar), Matrix(inner, cols, elem, scalar)) -> Matrix(rows, cols, elem, scalar)` |
 | `transpose` | `(Matrix(rows, cols, elem, scalar)) -> Matrix(cols, rows, elem, scalar)` |
-| `add`, `subtract`, `times` | `(Matrix(rows, cols, elem, scalar), Matrix(rows, cols, elem, scalar)) -> Matrix(rows, cols, elem, scalar)` |
+| `add`, `subtract`, `multiplyElementwise` | `(Matrix(rows, cols, elem, scalar), Matrix(rows, cols, elem, scalar)) -> Matrix(rows, cols, elem, scalar)` |
 | `sigmoid`, `sigmoidPrime` | `(Matrix(rows, cols, elem, Float)) -> Matrix(rows, cols, elem, Float)` |
 
 The two arguments of a function of two matrices are of one kind, which its type holds.
 
-Each function of two matrices compares their sizes before the call, and faults where they do not fit, the sizes in its cause, its nouns as §5 writes them. `add`, `subtract` and `times` fault on two matrices of different sizes, `the matrices are 100 by 4 and 50 by 4`; `multiply` faults where the left's count of columns is not the right's count of rows, `the left matrix has 100 columns where the right has 50 rows`.
+Each function of two matrices compares their sizes before the call, and faults where they do not fit, the sizes in its cause, its nouns as §5 writes them. `add`, `subtract` and `multiplyElementwise` fault on two matrices of different sizes, `the matrices are 100 by 4 and 50 by 4`; `multiply` faults where the left's count of columns is not the right's count of rows, `the left matrix has 100 columns where the right has 50 rows`.
 
 `transpose` answers a matrix of its own, which shares no storage with its argument.
 
