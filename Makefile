@@ -521,3 +521,29 @@ clean:
 	    done; \
 	done
 	rm -f lib/.unpack
+
+# This library's own target. demo/plot.ern built inside demo/, which holds no
+# package.conf, so that its root package is the installation's and Matrix and
+# Epx are those ern install entered there (report §11.9), and then run there
+# with show, which writes its last frame to build/demo/plot.ppm once Enter is
+# pressed. It installs neither library: where one is not installed, ern's
+# refusal names the module it does not find, and the README says what to
+# install. Its format is checked first, since make test's check does not reach
+# demo/, and make test does not run it. It builds in a directory of mktemp's
+# removed however the step ends, since ern test reads every module under
+# build/, and runs in a checkout alone, since an archive carries no demo/.
+.PHONY: demo
+
+# The ern the demo's jobs run, by its absolute path where ERN names a path,
+# since they start in demo/.
+DEMO_ERN = $(if $(findstring /,$(ERN)),$(abspath $(ERN)),$(ERN))
+
+demo:
+	@test -d demo || \
+	    { echo "make demo runs in a checkout of the repository; this directory has no demo/"; exit 1; }
+	$(ERN) format --check demo
+	@mkdir -p build/demo
+	@built=$$(mktemp -d) || exit 1; \
+	trap 'rm -rf "$$built"' EXIT; trap 'exit 1' HUP INT TERM; \
+	cd demo && $(DEMO_ERN) build --build-root "$$built" plot.ern && \
+	$(DEMO_ERN) run "$$built/plot.erc" ../build/demo/plot.ppm show

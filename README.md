@@ -12,7 +12,7 @@ Matrix.multiply : (Matrix(m, k, e, s), Matrix(k, n, e, s)) -> Matrix(m, n, e, s)
 
 A program names each dimension once, as a type of its own with no value and a size made by `Matrix.dim`, and every function that makes a matrix checks its size against those names where it runs. No function changes a matrix: each answers a new one.
 
-The module is built, and [`docs/design.md`](docs/design.md) says what it is, function by function. A network that learns XOR shows it below, where the types refuse a transpose in the wrong place, and a second example will show 4096 points in a cube rotating in a window, drawn with [Epx](https://github.com/joagre/ernest-epx).
+The module is built, and [`docs/design.md`](docs/design.md) says what it is, function by function. Two programs show it below: a network that learns XOR, where the types refuse a transpose in the wrong place, and 4096 points in a cube turning in a window, drawn with [Epx](https://github.com/joagre/ernest-epx).
 
 ## Learning XOR
 
@@ -63,6 +63,25 @@ XOR of 0 0, 0 1, 1 0 and 1 1:
 |0.02 0.99 0.99 0.02|
 ```
 
+## Points in a cube
+
+[`demo/plot.ern`](demo/plot.ern) draws 4096 random points in a cube, turning a little each frame and pulsing, in perspective: a port of `start()` in Tony Rogvall's `epx_random_3d_plot.erl`, from [tonyrog/epx_demo](https://github.com/tonyrog/epx_demo). The points are a `Matrix(Four, Points, F32, Float)`, a column of x, y, z and w for each, drawn by `Matrix.uniform` and centered on the origin by subtracting a `Matrix.constant`. The turn, the pulse and the eye's projection are each a `Matrix(Four, Four, F32, Float)`, and the camera's place a `Matrix(Four, One, F32, Float)`. Multiplied by a row of ones, a `Matrix(One, Points, F32, Float)` made by `Matrix.constant`, the camera stands beside every point, a `Matrix(Four, Points, F32, Float)` to subtract. Each frame takes four products and a difference, reads the projected points' rows once by `Matrix.toList`, and draws each point as a small square, the nearer the brighter.
+
+One frame, as the program writes it when given only a file's name:
+
+![4096 green points filling a cube seen from near a corner, in perspective, on black](assets/plot.png)
+
+It runs in a directory with no `package.conf`, so that Ernest builds it against the installation's packages, into which you enter both libraries. `make install` enters Matrix. Epx's release archive, `epx-0.4.0.tar.gz`, and its checksum, `epx-0.4.0.tar.gz.sha256`, are on [its release page](https://github.com/joagre/ernest-epx/releases/tag/v0.4.0); check the archive first, since `ern install` checks no digest. Where only root may write the installation, each install runs under `sudo env PATH="$PATH"`, as *Building* says.
+
+```
+make install                          # enters Matrix into the installation of the ern that runs
+sha256sum -c epx-0.4.0.tar.gz.sha256  # checks epx's archive, where you saved the two files
+ern install epx-0.4.0.tar.gz          # enters Epx into the same installation
+make demo                             # builds demo/plot.ern and runs it in a window
+```
+
+Epx's NIF needs X11 at run time, on Debian the packages `libx11-6` and `libxcb1`. The window is 1280 by 960 pixels and reads no event, its close button among them, so it closes when the program ends: press Enter in the terminal `make demo` runs in, and the program writes its last frame to `build/demo/plot.ppm` and ends.
+
 ## Building
 
 It needs [Ernest](https://ernest-lang.org) on your `PATH`, of the release `package.conf` names or a later one, `ern 0.13.0`, and, in a checkout, git; `make release` needs `sha256sum` too. Before Ernest's 1.0 a later release may refuse the library, and the library is then brought to that release. Where an earlier release is found, `ern build` names both; an `ern` before 0.11.0 stops `make` sooner, at `ern unpack`, with `ern: no job unpack`. `ERN=path/to/ern make` names another `ern`: its directory stands first on `PATH` for everything the build starts, so whatever names `ern` by its name, a test or an example's shell, runs that one too. A file not called `ern` is not reached this way.
@@ -83,6 +102,7 @@ make release    # with a release of ern and each file it carries committed: the
                 # archive, build/matrix-<version>.tar.gz, and its checksum beside it
 make install    # builds, then enters the library into the installation of the ern that runs, by ern install
 make uninstall  # takes the library out of that installation, by ern uninstall
+make demo       # in a checkout: demo/plot.ern built against the installation and run in a window
 ```
 
 Clone with `--recursive`: tonyrog/matrix is a git submodule under `erl/`, which `make lib` builds there by its own `make`, its NIF among it, with its `ebin` and `priv`, which the tests and the examples take by `--libs-dir erl`. Its NIF needs a C compiler and the Erlang headers, and is compiled for x86-64 with SSE3. `lib/` holds the packages `package.conf` names, and it names none.

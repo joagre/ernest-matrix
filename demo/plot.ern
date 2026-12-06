@@ -1,0 +1,280 @@
+/// Points in a cube, turning and pulsing in perspective, over Matrix and
+/// Epx: a port of `start()` in tonyrog/epx_demo's `epx_random_3d_plot.erl`.
+///
+/// 4096 points drawn at random in a cube are the columns of a matrix of
+/// four rows, x, y, z and w, and the program names each dimension with a
+/// type of its own and sizes it once. Each frame turns the points about two
+/// axes a little further than the frame before and scales them by a factor
+/// that swells and shrinks, one product of transforms of four rows and four
+/// columns; takes the camera's place from each point, the camera beside
+/// every point being the product of the camera's column and a row of ones;
+/// and projects them through the eye's matrix. It reads the rows once, and
+/// draws each point as a small square, the nearer the brighter.
+///
+/// Run with a file's name, it writes one frame there as a PPM image, which
+/// an image viewer opens. With the word `show` after the file, it opens a
+/// window and draws 30 frames a second in it until Enter is pressed in the
+/// terminal it runs in, since the window reads no event; it then writes the
+/// last frame to the file and closes the window. Each run draws its points
+/// afresh, so no two runs draw the same frame.
+
+// A point's four rows, x, y, z and w, and a transform's rows and columns.
+foreign type Four
+
+// The points, a column each.
+foreign type Points
+
+// The camera's one column.
+foreign type One
+
+// What the reader process tells the animation: Enter was pressed.
+type PlotMsg = EnterPressed
+
+// What every frame is drawn from: the points, the camera beside each of
+// them, and the eye's projection.
+type Scene =
+    Scene(cube : Matrix.Matrix(Four, Points, Matrix.F32, Float),
+          cameras : Matrix.Matrix(Four, Points, Matrix.F32, Float),
+          eye : Matrix.Matrix(Four, Four, Matrix.F32, Float))
+
+let four : Matrix.Dim(Four) = Matrix.dim(4)
+
+let points : Matrix.Dim(Points) = Matrix.dim(4096)
+
+let one : Matrix.Dim(One) = Matrix.dim(1)
+
+// The picture's width and height in pixels, which the window, the pixmaps
+// and the frame written all take: the Erlang's 640 by 480 doubled, the
+// largest size its window allowed.
+let width : Int = 1280
+
+let height : Int = 960
+
+// The picture's center, half the height being the pixels of one unit of the
+// projection, so that the cube fills the picture whatever its size.
+let halfWidth : Float = Int.toFloat(width) / 2.0
+
+let halfHeight : Float = Int.toFloat(height) / 2.0
+
+// A point's side in pixels, one for each 480 rows, so that a point covers as
+// much of the picture as the Erlang's pixel covers of its 640 by 480.
+let pointSide : Int = Int.max(1, height / 480)
+
+// The frames shown a second where there is a window, and the frame written
+// where there is none, at which the cube stands turned about both axes.
+let framesPerSecond : Int = 30
+
+let stillFrame : Int = 135
+
+// How far the points turn each frame, in radians: a degree about the y axis,
+// and two fifths of one about the x axis.
+let yTurn : Float = Float.pi / 180.0
+
+let xTurn : Float = 0.4 * Float.pi / 180.0
+
+// How far the pulse scales the points either way, and its length in frames.
+let pulseDepth : Float = 0.2
+
+let pulseFrames : Int = 60
+
+// The camera's distance from the cube's center along z, and the eye's
+// distance from the camera, which sets how wide the camera sees.
+let cameraDistance : Float = 4.0
+
+let eyeDistance : Float = 2.0
+
+let black : Epx.Color = Epx.rgb(0, 0, 0)
+
+export fn main() : Unit receiving PlotMsg =
+    match Os.arguments {
+        [name] -> {
+            let pixmap = Epx.create(width, height, Epx.Rgb);
+            draw(pixmap, randomScene(), stillFrame);
+            write(name, pixmap)
+        }
+      | [name, "show"] -> {
+            let window = Epx.Window.open(0, 0, width, height);
+            let me = self();
+            let _ = spawn(fn() = reader(me));
+            Io.println("press Enter to close");
+            animate(window,
+                    name,
+                    randomScene(),
+                    Epx.create(width, height, Epx.Rgb),
+                    Epx.create(width, height, Epx.Rgb),
+                    Clock.monotonic(),
+                    0)
+        }
+      | _ -> {
+            Io.printlnError("usage: plot file.ppm [show]");
+            Os.exit(2)
+        }
+    }
+
+// The scene a run draws: the points drawn uniformly from the cube of side 1
+// about the origin, each with w 0, as the Erlang's other points have it; the
+// camera on the z axis, beside each point; and the eye's projection, whose w
+// grows with the distance from the camera.
+fn randomScene() : Scene = {
+    let unitCube =
+        Matrix.uniform(four, points, Matrix.float32)
+            - Matrix.constant(0.5, four, points, Matrix.float32);
+    let withoutW =
+        Matrix.fromList([[1.0, 0.0, 0.0, 0.0],
+                         [0.0, 1.0, 0.0, 0.0],
+                         [0.0, 0.0, 1.0, 0.0],
+                         [0.0, 0.0, 0.0, 0.0]],
+                        four,
+                        four,
+                        Matrix.float32);
+    let camera =
+        Matrix.fromList([[0.0], [0.0], [cameraDistance], [0.0]], four, one, Matrix.float32);
+    let eye =
+        Matrix.fromList([[1.0, 0.0, 0.0, 0.0],
+                         [0.0, 1.0, 0.0, 0.0],
+                         [0.0, 0.0, 1.0, 0.0],
+                         [0.0, 0.0, -1.0 / eyeDistance, 1.0]],
+                        four,
+                        four,
+                        Matrix.float32);
+    Scene(cube = Matrix.multiply(withoutW, unitCube),
+          cameras = Matrix.multiply(camera, Matrix.constant(1.0, one, points, Matrix.float32)),
+          =eye)
+}
+
+// The frame written to the file, or why it could not be, on standard error.
+fn write(name : String, pixmap : Epx.Pixmap) : Unit =
+    match Fs.write(Path(name), Epx.toPpm(pixmap), 5000) {
+        Right(_) ->
+            Unit
+      | Left(error) -> {
+            let errorText = Io.errorText(error);
+            Io.printlnError("plot: \{name}: \{errorText}");
+            Os.exit(1)
+        }
+    }
+
+// The frame drawn into `back` and shown, then the next drawn into the other
+// pixmap once it is due, until `EnterPressed` comes; then the last frame is
+// written to the file and the window closed. Two pixmaps are shown in turn
+// since the backend reads a pixmap's pixels as it draws them (`Epx.Window`'s
+// *Shown later*), which keeps a frame whole while the backend keeps up.
+fn animate(window : Epx.Window,
+           name : String,
+           scene : Scene,
+           front : Epx.Pixmap,
+           back : Epx.Pixmap,
+           startTime : Int,
+           frame : Int) : Unit receiving PlotMsg = {
+    draw(back, scene, frame);
+    Epx.Window.show(window, back);
+    receive {
+        EnterPressed -> {
+            write(name, back);
+            Epx.Window.close(window)
+        }
+      | after dueTime(startTime, frame + 1) - Clock.monotonic() ->
+            animate(window, name, scene, back, front, startTime, frame + 1)
+    }
+}
+
+// The time the frame is due, counted from the first frame's time, so that a
+// late frame moves no frame after it; a late frame's delay is below 0, which
+// is none.
+fn dueTime(startTime : Int, frame : Int) : Int =
+    startTime + frame * 1000 / framesPerSecond
+
+// A line, or the end of standard input, read and told to the animation.
+fn reader(to : Address(PlotMsg)) : Unit = {
+    let _ = Io.readLine();
+    send(to, EnterPressed)
+}
+
+// The frame of that count drawn into the pixmap over black: the points
+// moved as `motion` says, the camera's place taken from each, projected
+// through the eye, and the rows read once.
+fn draw(pixmap : Epx.Pixmap, scene : Scene, frame : Int) : Unit = {
+    let moved = Matrix.multiply(motion(frame), scene.cube);
+    let seen = Matrix.multiply(scene.eye, moved - scene.cameras);
+    Epx.fill(pixmap, black);
+    match Matrix.toList(seen, Matrix.float32) {
+        [xRow, yRow, zRow, wRow] -> plot(pixmap, xRow, yRow, zRow, wRow)
+      | _ -> fault("a matrix of four rows reads as four lists")
+    }
+}
+
+// The transform of the frame of that count: the points turned that many
+// turns about the x axis and then about the y axis, and scaled by the pulse.
+fn motion(frame : Int) : Matrix.Matrix(Four, Four, Matrix.F32, Float) = {
+    let count = Int.toFloat(frame);
+    let pulse = 1.0 + pulseDepth * Float.sin(2.0 * Float.pi * count / Int.toFloat(pulseFrames));
+    Matrix.multiply(scaling(pulse),
+                    Matrix.multiply(yRotation(count * yTurn), xRotation(count * xTurn)))
+}
+
+// The rotation by the angle, in radians, about the y axis.
+fn yRotation(angle : Float) : Matrix.Matrix(Four, Four, Matrix.F32, Float) = {
+    let cosine = Float.cos(angle);
+    let sine = Float.sin(angle);
+    Matrix.fromList([[cosine, 0.0, sine, 0.0],
+                     [0.0, 1.0, 0.0, 0.0],
+                     [-sine, 0.0, cosine, 0.0],
+                     [0.0, 0.0, 0.0, 1.0]],
+                    four,
+                    four,
+                    Matrix.float32)
+}
+
+// The rotation by the angle, in radians, about the x axis.
+fn xRotation(angle : Float) : Matrix.Matrix(Four, Four, Matrix.F32, Float) = {
+    let cosine = Float.cos(angle);
+    let sine = Float.sin(angle);
+    Matrix.fromList([[1.0, 0.0, 0.0, 0.0],
+                     [0.0, cosine, -sine, 0.0],
+                     [0.0, sine, cosine, 0.0],
+                     [0.0, 0.0, 0.0, 1.0]],
+                    four,
+                    four,
+                    Matrix.float32)
+}
+
+// The scaling by the factor along x, y and z.
+fn scaling(factor : Float) : Matrix.Matrix(Four, Four, Matrix.F32, Float) =
+    Matrix.fromList([[factor, 0.0, 0.0, 0.0],
+                     [0.0, factor, 0.0, 0.0],
+                     [0.0, 0.0, factor, 0.0],
+                     [0.0, 0.0, 0.0, 1.0]],
+                    four,
+                    four,
+                    Matrix.float32)
+
+// Each point drawn, its coordinates the four rows' elements at one index.
+fn plot(pixmap : Epx.Pixmap,
+        xRow : List(Float),
+        yRow : List(Float),
+        zRow : List(Float),
+        wRow : List(Float)) : Unit =
+    match #(xRow, yRow, zRow, wRow) {
+        #(x :: xRow, y :: yRow, z :: zRow, w :: wRow) -> {
+            plotPoint(pixmap, x, y, z, w);
+            plot(pixmap, xRow, yRow, zRow, wRow)
+        }
+      | #([], [], [], []) ->
+            Unit
+      | _ ->
+            fault("the rows of a matrix are of one length")
+    }
+
+// The point as a square where the eye sees it, its x and y divided by its w,
+// which stays above 1 for every point of the cube. Its green grows as the
+// Erlang's does with its z before the camera's was taken, from none half a
+// unit behind the cube's center to full half a unit before it.
+fn plotPoint(pixmap : Epx.Pixmap, x : Float, y : Float, z : Float, w : Float) : Unit = {
+    let green = Int.max(0, Int.min(255, Float.truncate(255.0 * (z + cameraDistance + 0.5))));
+    Epx.fillArea(pixmap,
+                 Float.round(halfWidth + halfHeight * x / w),
+                 Float.round(halfHeight + halfHeight * y / w),
+                 pointSide,
+                 pointSide,
+                 Epx.rgb(0, green, 0))
+}
