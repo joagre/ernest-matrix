@@ -4,7 +4,7 @@ The design read of 2026-12-06, before any code: one reader, R, on Fable, over `d
 
 ## The lines
 
-- **R1**, `multiply` on an unsigned kind crashes the VM: the user's decision, *The unsigned kinds*.
+- **R1**, `multiply` on an unsigned kind crashes the VM: done by the user's decision, the four unsigned kinds left out until tonyrog/matrix fixes report 5 (§3).
 - **R2**, `multiply` over `constant/4`'s view reads outside its storage: done by a sentence, `constant` over `constant/4` and `copy/1`; report 6.
 - **R3**, a range check cannot be written over a kind that holds only the atom: done by a sentence, a kind holds its atom, its name and its check of an element (§3).
 - **R4**, `row` answers the host's negative zero: done by a sentence, §7 states the zero as it reaches the program, since reading each kind at its own type would need the kind at `row` and would write around Ernest's defect, R26.
@@ -16,7 +16,7 @@ The design read of 2026-12-06, before any code: one reader, R, on Fable, over `d
 - **R10**, the NIFs run on a normal scheduler: done by a sentence.
 - **R11**, the range cause names no element nor place: done by a sentence.
 - **R12**, the camera beside every point: dropped, the product by a row of ones, sound once R2 is done, writes it, and the 3D item says so.
-- **R13**, nine kinds unused: decision 2 keeps them, and the unsigned ones go with R1.
+- **R13**, nine kinds unused: decision 2 keeps the signed and float ones, and the unsigned ones went with R1.
 - **R14**, every function used: nothing to do.
 - **R15**, `times` beside `multiply`: the user's decision, *The element-wise product's name*.
 - **R16**, `+` and `-` as members: the user's decision, *Operators*.

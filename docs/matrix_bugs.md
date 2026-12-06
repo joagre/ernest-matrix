@@ -2,13 +2,13 @@
 
 The defects the library met in tonyrog/matrix that its pinned commit, `49bf2ce`, has not fixed, each written as a report for its tracker, https://github.com/tonyrog/matrix/issues, and numbered as first written (`docs/log.md`, *What tonyrog/matrix does at its edges*, *The transpose corrected*, *The design read*). The numbers are those the design and the log cite, so a gap is what tonyrog/matrix fixed. None is filed yet: the user talks them through with tonyrog/matrix's author first, and each then goes as an issue of its own on the user's word, its number at the report's end.
 
-A report goes when the submodule moves to a commit that has its fix. The library never makes a view, refuses an element its kind cannot hold and a size above 4,294,967,295 before the call, and so meets none but 5, which crashes the VM through its `multiply` on an unsigned kind, and 8, a corner the known issues hold.
+A report goes when the submodule moves to a commit that has its fix. The library never makes a view, refuses an element its kind cannot hold and a size above 4,294,967,295 before the call, and offers no unsigned kind, and so meets none but 8, a corner the known issues hold.
 
 ## Reports
 
 Most serious first: 5, 8 and 1 crash the VM, 6 and 1 read outside a matrix's storage, 2 reads the wrong elements, and 7, 3 and 4 store what was not given, without a word.
 
-**5. `multiply/2` on an unsigned kind calls a null pointer and crashes the VM.** The function tables of `c_src/matrix_multiply.i` hold the signed and float kinds alone, so `matrix:multiply(A, A)` with `A = matrix:from_list([[2]], uint8)` ends the VM in a segmentation fault, and so for `uint16`, `uint32` and `uint64`. `add/2`, `subtract/2`, `times/2`, `transpose_data/1`, `row/2` and `format/1` are right on them. Found 2026-12-06 at 49bf2ce.
+**5. `multiply/2` on an unsigned kind calls a null pointer and crashes the VM.** The function tables of `c_src/matrix_multiply.i` hold the signed and float kinds alone, so `matrix:multiply(A, A)` with `A = matrix:from_list([[2]], uint8)` ends the VM in a segmentation fault, and so for `uint16`, `uint32` and `uint64`. `add/2`, `subtract/2`, `times/2`, `transpose_data/1`, `row/2` and `format/1` are right on them. The library offers no unsigned kind until it is fixed (design §3). Found 2026-12-06 at 49bf2ce.
 
 **8. A matrix whose byte count overflows crashes the VM.** `matrix:identity(2147483648, 2147483648, float64)` ends the VM in a segmentation fault, its byte count overflowing in `alloc_matrix_resource` (`c_src/matrix_nif.c`); one beyond 2^32 − 1 rows or columns raises `badarg` in `create_/5`. The library bounds a size to 4,294,967,295, and the corner is a known issue. Found 2026-12-06 at 49bf2ce.
 

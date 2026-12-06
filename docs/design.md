@@ -46,10 +46,6 @@ export foreign type I8
 export foreign type I16
 export foreign type I32
 export foreign type I64
-export foreign type U8
-export foreign type U16
-export foreign type U32
-export foreign type U64
 export foreign type F32
 export foreign type F64
 ```
@@ -72,12 +68,10 @@ A `Kind(elem, scalar)` is the machine type of a matrix's elements. It holds tony
 | `int16` | `Kind(I16, Int)` | a signed integer of 16 bits | −32,768 to 32,767 |
 | `int32` | `Kind(I32, Int)` | a signed integer of 32 bits | −2³¹ to 2³¹ − 1 |
 | `int64` | `Kind(I64, Int)` | a signed integer of 64 bits | −2⁶³ to 2⁶³ − 1 |
-| `uint8` | `Kind(U8, Int)` | an unsigned integer of 8 bits | 0 to 255 |
-| `uint16` | `Kind(U16, Int)` | an unsigned integer of 16 bits | 0 to 65,535 |
-| `uint32` | `Kind(U32, Int)` | an unsigned integer of 32 bits | 0 to 2³² − 1 |
-| `uint64` | `Kind(U64, Int)` | an unsigned integer of 64 bits | 0 to 2⁶⁴ − 1 |
 | `float32` | `Kind(F32, Float)` | an IEEE 754 binary32 | magnitude to 3.4028234663852886e38 |
 | `float64` | `Kind(F64, Float)` | an IEEE 754 binary64 | every `Float` |
+
+tonyrog/matrix's unsigned kinds, `uint8` to `uint64`, are not offered, since its `multiply/2` on one crashes the VM (`matrix_bugs.md` 5).
 
 An element given outside its kind's range faults where it is given, with the element and the kind's name in the cause (§5).
 
@@ -99,9 +93,9 @@ A program gives each dimension name one size. Two `Dim`s of one name may hold di
 
 A cause that counts writes its noun in the singular for 1: `the list has 1 row where its Dim is 4`.
 
-`fromList(list, rows, cols, kind)` answers the matrix whose rows are the lists of `list`, in order, each element converted as §3 says. It checks `list` in this order and faults at the first that does not hold: its count of rows against `rows`'s size, `the list has 3 rows where its Dim is 4`; each row's count of elements against `cols`'s size, from the first row, `row 2 has 3 elements where its Dim is 4`; and each element against the kind's range, row by row from the first, `the element at row 2, column 5, 300, is outside uint8's range`. A row and a column are named by their indexes (§7).
+`fromList(list, rows, cols, kind)` answers the matrix whose rows are the lists of `list`, in order, each element converted as §3 says. It checks `list` in this order and faults at the first that does not hold: its count of rows against `rows`'s size, `the list has 3 rows where its Dim is 4`; each row's count of elements against `cols`'s size, from the first row, `row 2 has 3 elements where its Dim is 4`; and each element against the kind's range, row by row from the first, `the element at row 2, column 5, 300, is outside int8's range`. A row and a column are named by their indexes (§7).
 
-`constant(value, rows, cols, kind)` answers the matrix whose every element is `value`, a matrix of its own, and faults on a `value` outside the kind's range, `300 is outside uint8's range`.
+`constant(value, rows, cols, kind)` answers the matrix whose every element is `value`, a matrix of its own, and faults on a `value` outside the kind's range, `300 is outside int8's range`.
 
 `identity(dimension, kind)` answers the square matrix of the dimension's size, 1 on its diagonal and 0 elsewhere, a `Matrix(n, n, elem, scalar)` for a `Dim(n)`.
 
