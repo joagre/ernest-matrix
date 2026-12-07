@@ -18,7 +18,7 @@ type Hidden = Hidden
 let hidden = Matrix.dim(4, Hidden)
 ```
 
-Every function that makes a matrix checks it against those sizes where it runs. A name is the value's type, so two sizes named by strings, `Matrix.dim(4, "hidden")`, are of one name, and the types refuse nothing between them. Two `Dim`s of one name may hold two sizes, so a product of two matrices whose sizes do not fit faults when it runs. No function changes a matrix: each answers a new one.
+Every function that makes a matrix checks it against those sizes where it runs. Two `Dim`s of one name may still hold two sizes, so a product of two matrices whose sizes do not fit faults when it runs. No function changes a matrix: each answers a new one.
 
 Beside the matrix product and the transpose, two matrices of one shape are added, subtracted and multiplied element by element with `+`, `-` and `*`, and a matrix is multiplied by a number with `Matrix.scale`. Each activation a network takes, `sigmoid`, `relu`, `leakyRelu`, `tanh` and `softplus`, comes with its derivative. A matrix reads back as its rows, by `Matrix.toList`, as text, and as its size, its `Dim`s, its kind, its sum, its greatest and least elements and their places.
 
@@ -80,7 +80,7 @@ XOR of 0 0, 0 1, 1 0 and 1 1:
 
 ## Points in a cube
 
-[`demo/plot.ern`](https://github.com/joagre/ernest-matrix/blob/main/demo/plot.ern), in the repository, draws 4096 random points in a cube, turning a little each frame and pulsing, in perspective: a port of `start()` in Tony Rogvall's `epx_random_3d_plot.erl`, from [tonyrog/epx_demo](https://github.com/tonyrog/epx_demo). The points are a `Matrix(Four, Points, F32, Float)`, a column of x, y, z and w for each, drawn by `Matrix.uniform` and centered on the origin by subtracting a `Matrix.constant`. The turn, the pulse and the eye's projection are each a `Matrix(Four, Four, F32, Float)`, and the camera's place a `Matrix(Four, One, F32, Float)`. Multiplied by a row of ones, a `Matrix(One, Points, F32, Float)` made by `Matrix.constant`, the camera stands beside every point, a `Matrix(Four, Points, F32, Float)` to subtract. Each frame takes four products and a difference, reads the projected points' rows once by `Matrix.toList`, and draws each point as a small square, the nearer the brighter.
+[`demo/plot.ern`](https://github.com/joagre/ernest-matrix/blob/main/demo/plot.ern), in the repository, draws 4096 random points in a cube, turning a little each frame and pulsing, in perspective: a port of `start()` in Tony Rogvall's `epx_random_3d_plot.erl`, from [tonyrog/epx_demo](https://github.com/tonyrog/epx_demo). The points are a `Matrix(Four, Points, F32, Float)`, a column of x, y, z and w for each, and each frame turns, pulses and projects them by products with a `Matrix(Four, Four, F32, Float)`, reads their rows once by `Matrix.toList`, and draws each point as a small square, the nearer the brighter.
 
 One frame, as the program writes it when given only a file's name:
 
