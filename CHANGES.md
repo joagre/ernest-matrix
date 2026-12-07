@@ -4,6 +4,7 @@ Each release's note, newest first, from the first release on. Between releases t
 
 ## 0.2.0, unreleased
 
+- `dim` takes the dimension's name as a value, `Matrix.dim(100, Feature)`, and a dimension name is a type of one value, `type Feature = Feature`, so that a `Dim` takes its name at the call, with no annotation to forget. A program of 0.1.0 writes each `Matrix.dim(size)` as `Matrix.dim(size, Name)`, drops its annotation, and declares each dimension name `type Name = Name` in place of `type Name = Name(Never)` (design §2, §4).
 - `dimensions`, a matrix's `Dim`s of its rows and of its columns, of the names its type gives them, so that a function generic in a matrix's dimensions makes a matrix of them whose two `Dim`s, swapped, are refused when the program is compiled (design §4, §7).
 - `kind`, the kind a matrix holds, so that a function generic in a matrix's kind makes a matrix of it (design §7).
 

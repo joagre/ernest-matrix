@@ -19,13 +19,13 @@
 /// afresh, so no two runs draw the same frame.
 
 // A point's four rows, x, y, z and w, and a transform's rows and columns.
-type Four = Four(Never)
+type Four = Four
 
 // The points, a column each.
-type Points = Points(Never)
+type Points = Points
 
 // The camera's one column.
-type One = One(Never)
+type One = One
 
 // What the reader process tells the animation: Enter was pressed.
 type PlotMsg = EnterPressed
@@ -37,11 +37,11 @@ type Scene =
           cameras : Matrix.Matrix(Four, Points, Matrix.F32, Float),
           eye : Matrix.Matrix(Four, Four, Matrix.F32, Float))
 
-let four : Matrix.Dim(Four) = Matrix.dim(4)
+let four = Matrix.dim(4, Four)
 
-let points : Matrix.Dim(Points) = Matrix.dim(4096)
+let points = Matrix.dim(4096, Points)
 
-let one : Matrix.Dim(One) = Matrix.dim(1)
+let one = Matrix.dim(1, One)
 
 // The picture's width and height in pixels, which the window, the pixmaps
 // and the frame written all take: the Erlang's 640 by 480 doubled, the

@@ -13,21 +13,21 @@
 /// writes the same outputs.
 
 // The two inputs and a bias, an input that is always 1.
-type Input = Input(Never)
+type Input = Input
 
-type Hidden = Hidden(Never)
+type Hidden = Hidden
 
-type Output = Output(Never)
+type Output = Output
 
-type Sample = Sample(Never)
+type Sample = Sample
 
-let input : Matrix.Dim(Input) = Matrix.dim(3)
+let input = Matrix.dim(3, Input)
 
-let hidden : Matrix.Dim(Hidden) = Matrix.dim(4)
+let hidden = Matrix.dim(4, Hidden)
 
-let output : Matrix.Dim(Output) = Matrix.dim(1)
+let output = Matrix.dim(1, Output)
 
-let sample : Matrix.Dim(Sample) = Matrix.dim(4)
+let sample = Matrix.dim(4, Sample)
 
 // The learning rate, the share of the gradient each step adds to the weights.
 let rate : Float = 0.1

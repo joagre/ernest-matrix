@@ -2,7 +2,7 @@
 
 *The Importance of Being Ernest, a Trivial Comedy for Serious People*
 
-Matrix is a typed matrix library for [Ernest](https://ernest-lang.org): a matrix's type names its two dimensions and its element kind, so that a program that multiplies two matrices that do not fit, where it annotates each dimension's size with its name, or that mixes two element kinds, is refused before it runs. It stands over [tonyrog/matrix](https://github.com/tonyrog/matrix), Tony Rogvall's matrix library for Erlang, whose NIF computes with SIMD kernels.
+Matrix is a typed matrix library for [Ernest](https://ernest-lang.org): a matrix's type names its two dimensions and its element kind, so that a program that multiplies two matrices whose dimensions' names do not fit, or that mixes two element kinds, is refused before it runs. It stands over [tonyrog/matrix](https://github.com/tonyrog/matrix), Tony Rogvall's matrix library for Erlang, whose NIF computes with SIMD kernels.
 
 A matrix of features by samples, of 32-bit floats, is a `Matrix.Matrix(Feature, Sample, Matrix.F32, Float)`, `F32` the element kind's tag and `Float` the type an element reads as, and the matrix product reads as its type:
 
@@ -10,15 +10,15 @@ A matrix of features by samples, of 32-bit floats, is a `Matrix.Matrix(Feature, 
 Matrix.multiply : (Matrix(m, k, e, s), Matrix(k, n, e, s)) -> Matrix(m, n, e, s)
 ```
 
-A program names each dimension as a type of its own with no value, and gives its size by `Matrix.dim`, annotated with that name, as the XOR example does:
+A program names each dimension as a type of its own of one value, and gives its size by `Matrix.dim` with that value, as the XOR example does:
 
 ```ernest
-type Hidden = Hidden(Never)
+type Hidden = Hidden
 
-let hidden : Matrix.Dim(Hidden) = Matrix.dim(4)
+let hidden = Matrix.dim(4, Hidden)
 ```
 
-Every function that makes a matrix checks its size against those names where it runs. A size without its annotation takes any name, and the types then refuse nothing of it: a product that does not fit faults when it runs. No function changes a matrix: each answers a new one.
+Every function that makes a matrix checks it against those sizes where it runs. A name is the value's type, so two sizes named by strings, `Matrix.dim(4, "hidden")`, are of one name, and the types refuse nothing between them. Two `Dim`s of one name may hold two sizes, so a product of two matrices whose sizes do not fit faults when it runs. No function changes a matrix: each answers a new one.
 
 Beside the matrix product and the transpose, two matrices of one shape are added, subtracted and multiplied element by element with `+`, `-` and `*`, and a matrix is multiplied by a number with `Matrix.scale`. Each activation a network takes, `sigmoid`, `relu`, `leakyRelu`, `tanh` and `softplus`, comes with its derivative. A matrix reads back as its rows, by `Matrix.toList`, as text, and as its size, its `Dim`s, its kind, its sum, its greatest and least elements and their places.
 
