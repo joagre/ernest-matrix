@@ -14,12 +14,9 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 
 1. **The release 0.1.0**, as `docs/release.md` says: its archive, built on Linux x86-64 with tonyrog/matrix's NIF compiled there, its tag, and `CHANGES.md`'s section dated.
 
-**Named decision.**
-
-- **When 0.1.0 is released**: now, on Ernest 0.13.0, or after Ernest 0.14.0 is published, with Milestone 3 in it (*Milestone 1 done*).
-
 **Decided.**
 
+- 0.1.0 is released now, on Ernest 0.13.0, and Milestone 3 follows Ernest 0.14.0. 2026-12-07 (*The release 0.1.0*).
 - A `Matrix` is abstract and holds tonyrog/matrix's matrix and its kind: `toList(matrix)` takes no kind, and `==` on a matrix is a type error. 2026-12-06 (*The step back*).
 - No line asks Ernest for type aliases (principle 2); the matrix product as `*` was asked of Ernest as its 70, not taken, and the verdict is agreed. 2026-12-07 (*The step back*).
 - `*` on two matrices is `Matrix.*`, the product element by element, in place of `multiplyElementwise`; the matrix product stays `multiply`. 2026-12-07 (*The step back*).
