@@ -218,3 +218,7 @@ Built by an agent on Opus 5.5 at the lesser effort from a settled brief, and rea
 
 *2026-12-07.* The README's own half is trimmed by the session, on the user's word: the demo's paragraph keeps the points' type and a frame's work and leaves each matrix of the frame to the source, and the intro leaves design §4's `Dim(String)` sentence to the module page, keeping the check where two matrices meet. *Building* and *The documents*, some 740 of its words, stay as the template has them, since `CLAUDE.md` points at *Building* and a change there is the template's.
 
+## The template's 0.13.6
+
+*2026-12-07.* `ernest-template` `v0.13.6`, signed on `6e1f4b8`, is taken on the user's word, before the release that would take it, so that every `make test` until then runs on it. It answers `ernest-template`'s 31, which this library filed: the archive and the installation carry no name that begins with a dot, so 0.1.0's `ebin/.gitignore` is gone. Its message asks of a copy the Makefile but for its variables and its own targets, and `docs/build.md`, both whole; the Makefile was the template's 0.13.5 with the four variables and `demo` beside it, so the same difference was laid on 0.13.6. `ERL_PRIV` names `matrix_nif.so`, no name with a dot first, so nothing is renamed.
+
