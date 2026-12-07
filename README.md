@@ -2,7 +2,7 @@
 
 *The Importance of Being Ernest, a Trivial Comedy for Serious People*
 
-Matrix is a typed matrix library for [Ernest](https://ernest-lang.org): a matrix's type names its two dimensions and its element kind, so that a program that multiplies two matrices that do not fit, or mixes two element kinds, is refused before it runs, where the program annotates each dimension's size with its name. It stands over [tonyrog/matrix](https://github.com/tonyrog/matrix), Tony Rogvall's matrix library for Erlang, whose NIF computes with SIMD kernels.
+Matrix is a typed matrix library for [Ernest](https://ernest-lang.org): a matrix's type names its two dimensions and its element kind, so that a program that multiplies two matrices that do not fit, where it annotates each dimension's size with its name, or that mixes two element kinds, is refused before it runs. It stands over [tonyrog/matrix](https://github.com/tonyrog/matrix), Tony Rogvall's matrix library for Erlang, whose NIF computes with SIMD kernels.
 
 A matrix of features by samples, of 32-bit floats, is a `Matrix.Matrix(Feature, Sample, Matrix.F32, Float)`, `F32` the element kind's tag and `Float` the type an element reads as, and the matrix product reads as its type:
 
@@ -20,13 +20,13 @@ let hidden : Matrix.Dim(Hidden) = Matrix.dim(4)
 
 Every function that makes a matrix checks its size against those names where it runs. A size without its annotation takes any name, and the types then refuse nothing of it: a product that does not fit faults when it runs. No function changes a matrix: each answers a new one.
 
-Beside the matrix product and the transpose, two matrices of one shape are added, subtracted and multiplied element by element with `+`, `-` and `*`, and a matrix is multiplied by a number with `Matrix.scale`. Each activation a network takes, `sigmoid`, `relu`, `leakyRelu`, `tanh` and `softplus`, comes with its derivative. A matrix reads back as its rows, by `Matrix.toList`, as text, and as its sum, its greatest and least elements and their places.
+Beside the matrix product and the transpose, two matrices of one shape are added, subtracted and multiplied element by element with `+`, `-` and `*`, and a matrix is multiplied by a number with `Matrix.scale`. Each activation a network takes, `sigmoid`, `relu`, `leakyRelu`, `tanh` and `softplus`, comes with its derivative. A matrix reads back as its rows, by `Matrix.toList`, as text, and as its size, its sum, its greatest and least elements and their places.
 
 The module page says what each function does: `make doc` writes it under `build/doc/`, and the release archive carries it under `docs/modules/`. Two programs show it below: a network that learns XOR, where the types refuse a transpose in the wrong place, and 4096 points in a cube turning in a window, drawn with [Epx](https://github.com/joagre/ernest-epx).
 
 ## Using the library
 
-`make install` in a checkout, or `ern install matrix-<version>.tar.gz` with an archive from the [releases](https://github.com/joagre/ernest-matrix/releases), enters Matrix into the installation of the `ern` that runs, where a program started outside a package finds it. A project names it in its `package.conf` instead, by the archive's URL and the digest its `.sha256` holds, and `ern unpack` puts it under `lib/` (Ernest's guide §9.6). Either way a program calls it as `Matrix` and needs nothing more: tonyrog/matrix's code and NIF come in the package. The archive's NIF is a binary for Linux on x86-64, built for the release, and loads nowhere else; a checkout compiles it with SSE3, for x86-64 alone.
+`make install` in a checkout, or `ern install matrix-<version>.tar.gz` with an archive from the [releases](https://github.com/joagre/ernest-matrix/releases), enters Matrix into the installation of the `ern` that runs, where a program started outside a package finds it. A project names it in its `package.conf` instead, by the archive's URL and the digest its `.sha256` holds, and `ern unpack` puts it under `lib/` from the archive saved there as `lib/matrix-<version>.tar.gz` (Ernest's guide §9.6). Either way a program calls it as `Matrix` and needs nothing more: tonyrog/matrix's code and NIF come in the package. The archive's NIF is a binary for Linux on x86-64, built for the release, and loads nowhere else; a checkout compiles it with SSE3, for x86-64 alone.
 
 ## Learning XOR
 
@@ -80,7 +80,7 @@ XOR of 0 0, 0 1, 1 0 and 1 1:
 
 ## Points in a cube
 
-[`demo/plot.ern`](https://github.com/joagre/ernest-matrix/blob/main/demo/plot.ern) draws 4096 random points in a cube, turning a little each frame and pulsing, in perspective: a port of `start()` in Tony Rogvall's `epx_random_3d_plot.erl`, from [tonyrog/epx_demo](https://github.com/tonyrog/epx_demo). The points are a `Matrix(Four, Points, F32, Float)`, a column of x, y, z and w for each, drawn by `Matrix.uniform` and centered on the origin by subtracting a `Matrix.constant`. The turn, the pulse and the eye's projection are each a `Matrix(Four, Four, F32, Float)`, and the camera's place a `Matrix(Four, One, F32, Float)`. Multiplied by a row of ones, a `Matrix(One, Points, F32, Float)` made by `Matrix.constant`, the camera stands beside every point, a `Matrix(Four, Points, F32, Float)` to subtract. Each frame takes four products and a difference, reads the projected points' rows once by `Matrix.toList`, and draws each point as a small square, the nearer the brighter.
+[`demo/plot.ern`](https://github.com/joagre/ernest-matrix/blob/main/demo/plot.ern), in the repository, draws 4096 random points in a cube, turning a little each frame and pulsing, in perspective: a port of `start()` in Tony Rogvall's `epx_random_3d_plot.erl`, from [tonyrog/epx_demo](https://github.com/tonyrog/epx_demo). The points are a `Matrix(Four, Points, F32, Float)`, a column of x, y, z and w for each, drawn by `Matrix.uniform` and centered on the origin by subtracting a `Matrix.constant`. The turn, the pulse and the eye's projection are each a `Matrix(Four, Four, F32, Float)`, and the camera's place a `Matrix(Four, One, F32, Float)`. Multiplied by a row of ones, a `Matrix(One, Points, F32, Float)` made by `Matrix.constant`, the camera stands beside every point, a `Matrix(Four, Points, F32, Float)` to subtract. Each frame takes four products and a difference, reads the projected points' rows once by `Matrix.toList`, and draws each point as a small square, the nearer the brighter.
 
 One frame, as the program writes it when given only a file's name:
 
