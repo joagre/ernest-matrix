@@ -2,7 +2,7 @@
 
 What writing Ernest felt against the principles, a line each, carried to Ernest as `CLAUDE.md`'s *The work* says. Each says where it was found, by the review's finding or the work that met it.
 
-- **Whether a top-level binding of another module's abstract type is generalized depends on the type's hidden representation.** Found writing `design.md` §4, which states the hole meanwhile.
+- **Whether a top-level binding of another module's abstract type is generalized depends on the type's hidden representation.** Found writing `design.md` §4, which no longer meets it since `dim` takes the name as a value (`docs/log.md`, *A dimension named by a value*).
 
   Carried 2026-12-06 as Ernest's 66.
 - **A negative zero from foreign code reaches the program through a type variable, which report §3.1 says a program never holds.** Found by the design read of 2026-12-06.

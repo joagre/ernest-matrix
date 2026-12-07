@@ -14,7 +14,7 @@ No function makes a view, a matrix whose storage is another's or a single elemen
 
 | Function | tonyrog/matrix | What it answers |
 |---|---|---|
-| `dim(size)` | none | a `Dim` of the size (§4) |
+| `dim(size, name)` | none | a `Dim` of the size, named by `name`'s type (§4) |
 | `fromList(list, rows, cols, kind)` | `from_list/2` | the matrix of the rows of `list` (§5) |
 | `constant(value, rows, cols, kind)` | `constant/4`, `copy/1` | a matrix whose every element is `value` |
 | `identity(dimension, kind)` | `identity/3` | the identity matrix |
@@ -62,7 +62,7 @@ export abstract type F32 = F32(Never)
 export abstract type F64 = F64(Never)
 ```
 
-A `Matrix(rows, cols, elem, scalar)` is a matrix of tonyrog/matrix: `rows` and `cols` name its dimensions (§4), `elem` tags its element kind and `scalar` is the Ernest type an element reads as (§3). The four are read from the type alone: the matrix holds its sizes and its kind as tonyrog/matrix holds them, and §4 and §5 make them agree with its type. A program names a dimension with a type of its own that has no value, `type Feature = Feature(Never)`, and writes a matrix's type outside the module as `Matrix.Matrix(Feature, Sample, Matrix.F32, Float)`.
+A `Matrix(rows, cols, elem, scalar)` is a matrix of tonyrog/matrix: `rows` and `cols` name its dimensions (§4), `elem` tags its element kind and `scalar` is the Ernest type an element reads as (§3). The four are read from the type alone: the matrix holds its sizes and its kind as tonyrog/matrix holds them, and §4 and §5 make them agree with its type. A program names a dimension with a type of its own of one value, `type Feature = Feature`, and writes a matrix's type outside the module as `Matrix.Matrix(Feature, Sample, Matrix.F32, Float)`.
 
 A `Matrix` holds tonyrog/matrix's matrix, a host value, so it is bound to its node (report §3.11), and its kind (§3), whose functions make `==` on two matrices a type error (report §3.10). `Io.show` writes a matrix as `<abstract>` outside the module (report §4.4); `toString` writes its elements (§7).
 
@@ -93,11 +93,11 @@ A `Float` given for `float32` is held as the nearest binary32 and read as that v
 
 ## 4. Dimensions
 
-A `Dim(n)` holds a dimension's size, its count of rows or of columns, made by `dim(size)`, and `n` is the name the program gives it by annotation: `let feature : Matrix.Dim(Feature) = Matrix.dim(100)`. A size is from 1 to 4,294,967,295: `dim` given less faults with the cause `a dimension's size is below 1`, and given more with `a dimension's size is beyond 4294967295`.
+A `Dim(n)` holds a dimension's size, its count of rows or of columns, made by `dim(size, name)`, and `n` is the type of `name`, the dimension name: `let feature = Matrix.dim(100, Feature)`. A size is from 1 to 4,294,967,295: `dim` given less faults with the cause `a dimension's size is below 1`, and given more with `a dimension's size is beyond 4294967295`.
 
 Every function that makes a matrix takes a `Dim` for each of its two dimensions, or one for both, `identity`'s, and the matrix's type names them: `uniform(feature, sample, Matrix.float32)` is a `Matrix.Matrix(Feature, Sample, Matrix.F32, Float)`. A matrix's size matches its type's names from when it is made, and §6's functions keep it so.
 
-A top-level `Dim` bound without an annotation takes any name at each use (report §4.6), and checks nothing there; in a block, one bound without an annotation takes the name of its first use. A `Dim` that `dimensions` reads from a matrix (§7) holds the matrix's size and is of the name its type gives that dimension.
+A value of any type names a `Dim` by its type, so `dim(100, "features")` and `dim(4, "samples")` are both a `Dim(String)`, of one name. A `Dim` that `dimensions` reads from a matrix (§7) holds the matrix's size and is of the name its type gives that dimension.
 
 A program gives each dimension name one size. Two `Dim`s of one name may hold different sizes, which the types do not refuse, and a function of §6 given two matrices whose sizes do not fit faults (§6).
 
@@ -159,7 +159,7 @@ The names that recur across modules, one for each concept, in every module. A na
 - **matrix**: a value of `Matrix(rows, cols, elem, scalar)`, and the subject of a function of one.
 - **dimension**: a matrix's rows or its columns, named in its type.
 - **size**: a dimension's count of rows or of columns, which a `Dim` holds.
-- **dimension name**: the type that names a dimension, declared by the program and having no value, `Feature`.
+- **dimension name**: the type that names a dimension, declared by the program with one value, `Feature`, which `dim` takes.
 - **kind**: an element kind, a value of `Kind(elem, scalar)`, `float32`.
 - **tag**: the type over `Never` a kind names in a matrix's type, `F32`.
 - **scalar**: the Ernest type an element reads as, `Int` or `Float`.
