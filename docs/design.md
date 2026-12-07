@@ -8,7 +8,7 @@ The library is one module, `Matrix`, over tonyrog/matrix, the matrix library for
 
 A matrix's type names its two dimensions and its element kind (§2), so that a program whose matrices' dimension names or kinds do not fit is refused before it runs. Their sizes are values, checked where a matrix is made (§4, §5) and where two meet (§6).
 
-The library keeps no process and holds no Erlang of its own. Each call runs to its end on its caller's scheduler, so a long one holds that scheduler from the other processes it would run. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: a matrix holds its kind, which tonyrog/matrix's holds as an atom (§2); a `Dim` is given as its size, `identity`'s twice; a matrix's elements are read at its kind's scalar (§3, §7); `format/1`'s text is made a `String`; and the checks of §3 to §6 are made before the call.
+The library keeps no process and holds no Erlang of its own. Each call runs to its end on its caller's scheduler, so a long one holds that scheduler from the other processes it would run. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: a matrix holds its kind, which tonyrog/matrix's holds as an atom (§2); a `Dim` is given as its size, `identity`'s twice, and `dimensions` answers `size/1`'s two sizes as `Dim`s; a matrix's elements are read at its kind's scalar (§3, §7); `format/1`'s text is made a `String`; and the checks of §3 to §6 are made before the call.
 
 No function makes a view, a matrix whose storage is another's or a single element repeated, on which tonyrog/matrix's arithmetic reads wrong (`matrix_bugs.md` 1, 6): `transpose` calls `transpose_data/1`, and `constant` copies `constant/4`'s view into a matrix of its own.
 
@@ -37,6 +37,8 @@ No function makes a view, a matrix whose storage is another's or a single elemen
 | `argmaxByColumn(matrix)` | `argmax/2` | each column's row of its greatest element (§7) |
 | `toList(matrix)` | `to_list/1` | the rows' elements as lists (§7) |
 | `size(matrix)` | `size/1` | the counts of rows and of columns (§7) |
+| `dimensions(matrix)` | `size/1` | the `Dim`s of its rows and of its columns (§7) |
+| `kind(matrix)` | none | its kind (§7) |
 | `toString(matrix)` | `format/1`, then Erlang's `unicode:characters_to_binary/1` | the matrix as text (§7) |
 
 A run puts tonyrog/matrix's `ebin` on the load path, and tonyrog/matrix finds its NIF in the `priv` beside it. Run without its `ebin`, a call faults with a cause such as `foreign function matrix:from_list/2: no module matrix on the load path`, and with its `ebin` and without a NIF that loads, with `foreign function matrix:from_list/2: matrix's on_load function failed` (report §12.3).
@@ -95,7 +97,7 @@ A `Dim(n)` holds a dimension's size, its count of rows or of columns, made by `d
 
 Every function that makes a matrix takes a `Dim` for each of its two dimensions, or one for both, `identity`'s, and the matrix's type names them: `uniform(feature, sample, Matrix.float32)` is a `Matrix.Matrix(Feature, Sample, Matrix.F32, Float)`. A matrix's size matches its type's names from when it is made, and §6's functions keep it so.
 
-A top-level `Dim` bound without an annotation takes any name at each use (report §4.6), and checks nothing there; in a block, one bound without an annotation takes the name of its first use.
+A top-level `Dim` bound without an annotation takes any name at each use (report §4.6), and checks nothing there; in a block, one bound without an annotation takes the name of its first use. A `Dim` that `dimensions` reads from a matrix (§7) holds the matrix's size and is of the name its type gives that dimension.
 
 A program gives each dimension name one size. Two `Dim`s of one name may hold different sizes, which the types do not refuse, and a function of §6 given two matrices whose sizes do not fit faults (§6).
 
@@ -146,6 +148,8 @@ A row is at an index counted from 0, the first row at 0, and so is a column.
 `argmax(matrix)` and `argmin(matrix)` answer the place of the greatest and of the least element, `#(row, column)`, each counted from 0, the first in row order where several are equal. `argmaxByColumn(matrix)` answers, for each column from the first, the row of its greatest element, counted from 0, the first where several are equal.
 
 `size(matrix)` answers the matrix's count of rows and its count of columns, `#(rows, columns)`.
+
+`dimensions(matrix)` answers the `Dim`s of the matrix's rows and of its columns, `#(Dim(rows), Dim(cols))` for a `Matrix(rows, cols, elem, scalar)`, each holding its size. `kind(matrix)` answers the matrix's kind, a `Kind(elem, scalar)`.
 
 ## Glossary
 
