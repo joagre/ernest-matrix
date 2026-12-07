@@ -12,13 +12,21 @@
 /// is made and where two matrices meet. No function writes a matrix: each
 /// answers a new one.
 ///
+/// Each call runs to its end on its caller's scheduler, so a long one, a
+/// large `multiply`, holds that scheduler from the other processes it would
+/// run.
+///
 /// A run puts tonyrog/matrix's `ebin` on the load path, and its NIF stands
-/// in the `priv` beside it.
+/// in the `priv` beside it. A program that takes Matrix installed, or as a
+/// package its `package.conf` names, needs nothing more: the package brings
+/// both.
 
 /// A matrix of tonyrog/matrix: `rows` and `cols` name its dimensions,
 /// `elem` tags its element kind, and `scalar` is the type an element reads
 /// as, `Int` or `Float`. It holds its kind, whose functions make `==` on two
-/// matrices a type error.
+/// matrices a type error; two matrices are compared by their `toList`.
+/// `Io.show` writes a matrix as `<abstract>`, and `toString` writes its
+/// elements.
 export abstract type Matrix(rows, cols, elem, scalar) =
     Matrix(host : HostMatrix, kind : Kind(elem, scalar))
 
@@ -267,11 +275,12 @@ foreign fn rawUniform(rowCount : Int, columnCount : Int, kind : Foreign.Term) : 
 
 /// The matrix product. It faults where the left's count of columns is not
 /// the right's count of rows, which two `Dim`s of one name holding
-/// different sizes allow. `*` is the product element by element.
+/// different sizes allow. On an integer kind it wraps, as `+`, `-` and `*`
+/// do. `*` is the product element by element.
 export fn multiply(left : Matrix(rows, inner, elem, scalar),
                    right : Matrix(inner, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) = {
-    let #(_, leftColumns) = size(left.host);
-    let #(rightRows, _) = size(right.host);
+    let #(_, leftColumns) = size(left);
+    let #(rightRows, _) = size(right);
     if leftColumns == rightRows then
         Matrix(host = rawMultiply(left.host, right.host), kind = left.kind)
     else {
@@ -283,10 +292,6 @@ export fn multiply(left : Matrix(rows, inner, elem, scalar),
 
 foreign fn rawMultiply(left : HostMatrix, right : HostMatrix) : HostMatrix =
     "matrix:multiply/2"
-
-// The matrix's count of rows and count of columns.
-foreign fn size(host : HostMatrix) : #(Int, Int) =
-    "matrix:size/1"
 
 /// The transpose, a matrix of its own that shares no storage with `matrix`.
 export fn transpose(matrix : Matrix(rows, cols, elem, scalar)) : Matrix(cols, rows, elem, scalar) =
@@ -336,8 +341,8 @@ foreign fn times(left : HostMatrix, right : HostMatrix) : HostMatrix =
 // holding different sizes allow.
 fn checkSameSize(left : Matrix(rows, cols, elem, scalar),
                  right : Matrix(rows, cols, elem, scalar)) : Unit = {
-    let #(leftRows, leftColumns) = size(left.host);
-    let #(rightRows, rightColumns) = size(right.host);
+    let #(leftRows, leftColumns) = size(left);
+    let #(rightRows, rightColumns) = size(right);
     if leftRows == rightRows && leftColumns == rightColumns then
         Unit
     else
@@ -424,7 +429,9 @@ export fn tanhPrime(matrix : Matrix(rows, cols, elem, Float)) : Matrix(rows, col
 foreign fn rawTanhPrime(host : HostMatrix, tanh : HostMatrix) : HostMatrix =
     "matrix:tanh_prime/2"
 
-/// Each element x's softplus, ln(1 + e^x). It takes a float kind alone.
+/// Each element x's softplus, ln(1 + e^x), infinite for an x above about
+/// 709.78, so that reading the answer faults, as `toList` says. It takes a
+/// float kind alone.
 export fn softplus(matrix : Matrix(rows, cols, elem, Float)) : Matrix(rows, cols, elem, Float) =
     Matrix(host = rawSoftplus(matrix.host), kind = matrix.kind)
 
@@ -454,7 +461,10 @@ export fn toList(matrix : Matrix(rows, cols, elem, scalar)) : List(List(scalar))
 
 /// The matrix as text, a line for each row between `|` and `|`, its
 /// elements apart by a space and right-aligned in their columns: an `Int`
-/// whole and a `Float` with two decimals, `|1.00 2.00|\n|3.00 4.00|\n`.
+/// whole and a `Float` with two decimals, `|1.00 2.00|\n|3.00 4.00|\n`. A
+/// zero the host holds negative is written `-0.00`, where `toList` reads
+/// 0.0. An element of a float kind that is infinite or no number in the host
+/// faults, as `toList` does.
 export fn toString(matrix : Matrix(rows, cols, elem, scalar)) : String =
     charactersToBinary(format(matrix.host))
 
@@ -511,6 +521,13 @@ export fn argmaxByColumn(matrix : Matrix(rows, cols, elem, scalar)) : List(Int) 
 // as a matrix of one row of int32.
 foreign fn argmaxAlong(host : HostMatrix, axis : Int) : HostMatrix =
     "matrix:argmax/2"
+
+/// The matrix's count of rows and its count of columns, `#(rows, columns)`.
+export fn size(matrix : Matrix(rows, cols, elem, scalar)) : #(Int, Int) =
+    rawSize(matrix.host)
+
+foreign fn rawSize(host : HostMatrix) : #(Int, Int) =
+    "matrix:size/1"
 
 //
 // Tests
@@ -1466,6 +1483,23 @@ let findsPlaces =
                      argmaxByColumn(distinct),
                      argmaxByColumn(columns)),
                    #(#(1, 0), #(0, 1), #(0, 1), #(1, 1), [1, 1, 0], [1, 0, 0]))
+    })
+
+// design §7: size answers the count of rows, then the count of columns, of
+// the matrix of each maker.
+let answersTheSize =
+    Test.Case(name = "answers a matrix's count of rows and its count of columns", run = fn() = {
+        let two : Dim(Two) = dim(2);
+        let three : Dim(Three) = dim(3);
+        Test.equal([size(fromList([[1, 2, 3], [4, 5, 6]], two, three, int32)),
+                    size(constant(1.5, two, three, float64)),
+                    size(identity(three, int8)),
+                    size(uniform(three, two, float32)),
+                    size(transpose(fromList([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]],
+                                            two,
+                                            three,
+                                            float32)))],
+                   [#(2, 3), #(2, 3), #(3, 3), #(3, 2), #(3, 2)])
     })
 
 //

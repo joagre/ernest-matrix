@@ -12,5 +12,5 @@ Each release's note, newest first, from the first release on. Between releases t
 - `multiply`, `transpose`, and `+`, `-` and `*` element by element, each answering a new matrix; a function of two matrices faults on two whose sizes do not fit, the sizes in its cause (design §6).
 - `scale`, each element times a number of the matrix's kind, which faults on a factor outside the kind's range (design §6).
 - The activations `sigmoid`, `relu`, `leakyRelu`, `tanh` and `softplus`, each with its derivative, on a float kind (design §6).
-- `toList`, a matrix's rows as lists, read by the matrix's kind, and `toString`, the matrix as text (design §7).
+- `toList`, a matrix's rows as lists, read by the matrix's kind, `toString`, the matrix as text, and `size`, its counts of rows and columns (design §7).
 - `sum`, `maximum` and `minimum`, read by the matrix's kind; `argmax` and `argmin`, a place counted from 0; and `argmaxByColumn`, each column's row of its greatest element (design §7).
