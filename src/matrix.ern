@@ -531,6 +531,17 @@ export fn size(matrix : Matrix(rows, cols, elem, scalar)) : #(Int, Int) =
 foreign fn rawSize(host : HostMatrix) : #(Int, Int) =
     "matrix:size/1"
 
+/// The `Dim`s of the matrix's rows and of its columns, each holding its
+/// size.
+export fn dimensions(matrix : Matrix(rows, cols, elem, scalar)) : #(Dim(rows), Dim(cols)) = {
+    let #(rowCount, columnCount) = size(matrix);
+    #(Dim(rowCount), Dim(columnCount))
+}
+
+/// The matrix's kind.
+export fn kind(matrix : Matrix(rows, cols, elem, scalar)) : Kind(elem, scalar) =
+    matrix.kind
+
 //
 // Tests
 //
@@ -614,8 +625,8 @@ let addsEachMaker = Test.Case(name = "adds the matrices of each maker", run = fn
     let reference =
         fn(left : List(List(Float)), right : List(List(Float))) =
             zipped(left, right, fn(a, b) = a + b);
-    Test.equal(misreadPairs(float32, elementSum, reference)
-                   <> misreadPairs(float64, elementSum, reference),
+    Test.equal(misreadPairs(float32, fn(left, right) = left + right, reference)
+                   <> misreadPairs(float64, fn(left, right) = left + right, reference),
                [])
 })
 
@@ -624,8 +635,8 @@ let subtractsEachMaker = Test.Case(name = "subtracts the matrices of each maker"
     let reference =
         fn(left : List(List(Float)), right : List(List(Float))) =
             zipped(left, right, fn(a, b) = a - b);
-    Test.equal(misreadPairs(float32, elementDifference, reference)
-                   <> misreadPairs(float64, elementDifference, reference),
+    Test.equal(misreadPairs(float32, fn(left, right) = left - right, reference)
+                   <> misreadPairs(float64, fn(left, right) = left - right, reference),
                [])
 })
 
@@ -635,8 +646,8 @@ let multipliesElementwiseEachMaker =
         let reference =
             fn(left : List(List(Float)), right : List(List(Float))) =
                 zipped(left, right, fn(a, b) = a * b);
-        Test.equal(misreadPairs(float32, elementProduct, reference)
-                       <> misreadPairs(float64, elementProduct, reference),
+        Test.equal(misreadPairs(float32, fn(left, right) = left * right, reference)
+                       <> misreadPairs(float64, fn(left, right) = left * right, reference),
                    [])
     })
 
@@ -1504,6 +1515,51 @@ let answersTheSize =
                    [#(2, 3), #(2, 3), #(3, 3), #(3, 2), #(3, 2)])
     })
 
+// design §4, §7: dimensions answers the Dims of the rows and of the columns of
+// the matrix of each maker, each holding its size, so that a matrix made of
+// them and of its kind is of its size.
+let answersTheDimensions =
+    Test.Case(name = "answers the Dims of a matrix's rows and of its columns", run = fn() = {
+        let two : Dim(Two) = dim(2);
+        let three : Dim(Three) = dim(3);
+        passedAll([remadeOfItsSize(fromList([[1, 2, 3], [4, 5, 6]], two, three, int32), 0),
+                   remadeOfItsSize(constant(1.5, two, three, float64), 0.0),
+                   remadeOfItsSize(identity(three, int8), 0),
+                   remadeOfItsSize(uniform(three, two, float32), 0.0),
+                   remadeOfItsSize(transpose(fromList([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]],
+                                                      two,
+                                                      three,
+                                                      float32)),
+                                   0.0)])
+    })
+
+// Whether the constant of the value made of the matrix's Dims and its kind is
+// of the matrix's size.
+fn remadeOfItsSize(matrix : Matrix(rows, cols, elem, scalar), value : scalar) : Test.Result = {
+    let #(rowDim, columnDim) = dimensions(matrix);
+    Test.equal(size(constant(value, rowDim, columnDim, kind(matrix))), size(matrix))
+}
+
+// design §3, §5, §7: kind answers the matrix's kind, so that a matrix made
+// with it holds 0.1 as float32 or float64 holds it, wraps as int8 does, and
+// faults on a value outside its kind's range, naming the kind.
+let answersTheKind = Test.Case(name = "answers a matrix's kind", run = fn() = {
+    let one : Dim(One) = dim(1);
+    let float32Kind = kind(constant(1.0, one, one, float32));
+    let float64Kind = kind(constant(1.0, one, one, float64));
+    let int8Kind = kind(constant(1, one, one, int8));
+    let int16Kind = kind(constant(1, one, one, int16));
+    passedAll([Test.equal(toList(constant(0.1, one, one, float32Kind)), [[0.10000000149011612]]),
+               Test.equal(toList(constant(0.1, one, one, float64Kind)), [[0.1]]),
+               Test.equal(toList(constant(100, one, one, int8Kind)
+                                     + constant(100, one, one, int8Kind)),
+                          [[-56]]),
+               Test.faults(fn() = constant(300, one, one, int8Kind), "300 is outside int8's range"),
+               Test.equal(toList(constant(300, one, one, int16Kind)), [[300]]),
+               Test.faults(fn() = constant(40000, one, one, int16Kind),
+                           "40000 is outside int16's range")])
+})
+
 //
 // The tests' helpers
 //
@@ -1571,18 +1627,6 @@ fn misreadEach(kind : Kind(elem, Float),
                            None
                        else
                            Some(name))
-
-fn elementSum(left : Matrix(rows, cols, elem, scalar),
-              right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) =
-    left + right
-
-fn elementDifference(left : Matrix(rows, cols, elem, scalar),
-                     right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) =
-    left - right
-
-fn elementProduct(left : Matrix(rows, cols, elem, scalar),
-                  right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) =
-    left * right
 
 // Whether the rows are of the expected's shape, each element within 1.0e-5
 // of the expected's, which float32's rounding stays within at these sizes.

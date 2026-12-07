@@ -2,6 +2,11 @@
 
 Each release's note, newest first, from the first release on. Between releases the next release's section stands first, headed `## x.y.z, unreleased`, and each change writes its lines there in its commit; the release step dates the heading before its tag and copies the section to the release on GitHub, so that the note is written once (`docs/release.md`). In the repository, `docs/release.md` says what a section holds.
 
+## 0.2.0, unreleased
+
+- `dimensions`, a matrix's `Dim`s of its rows and of its columns, of the names its type gives them, so that a function generic in a matrix's dimensions makes a matrix of them whose two `Dim`s, swapped, are refused when the program is compiled (design §4, §7).
+- `kind`, the kind a matrix holds, so that a function generic in a matrix's kind makes a matrix of it (design §7).
+
 ## 0.1.0, 2026-12-07
 
 The first release, built with `ern 0.13.0`, from Ernest's archive `ern-0.13.0.tar.gz`: a typed face over tonyrog/matrix, pinned at `49bf2ce`, whose NIF the archive carries built for Linux on x86-64.

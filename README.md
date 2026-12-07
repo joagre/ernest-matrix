@@ -20,7 +20,7 @@ let hidden : Matrix.Dim(Hidden) = Matrix.dim(4)
 
 Every function that makes a matrix checks its size against those names where it runs. A size without its annotation takes any name, and the types then refuse nothing of it: a product that does not fit faults when it runs. No function changes a matrix: each answers a new one.
 
-Beside the matrix product and the transpose, two matrices of one shape are added, subtracted and multiplied element by element with `+`, `-` and `*`, and a matrix is multiplied by a number with `Matrix.scale`. Each activation a network takes, `sigmoid`, `relu`, `leakyRelu`, `tanh` and `softplus`, comes with its derivative. A matrix reads back as its rows, by `Matrix.toList`, as text, and as its size, its sum, its greatest and least elements and their places.
+Beside the matrix product and the transpose, two matrices of one shape are added, subtracted and multiplied element by element with `+`, `-` and `*`, and a matrix is multiplied by a number with `Matrix.scale`. Each activation a network takes, `sigmoid`, `relu`, `leakyRelu`, `tanh` and `softplus`, comes with its derivative. A matrix reads back as its rows, by `Matrix.toList`, as text, and as its size, its `Dim`s, its kind, its sum, its greatest and least elements and their places.
 
 The module page says what each function does: `make doc` writes it under `build/doc/`, and the release archive carries it under `docs/modules/`. Two programs show it below: a network that learns XOR, where the types refuse a transpose in the wrong place, and 4096 points in a cube turning in a window, drawn with [Epx](https://github.com/joagre/ernest-epx).
 
