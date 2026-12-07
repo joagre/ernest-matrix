@@ -4,27 +4,9 @@ The release review of 0.1.0, on `6f9a289`: K, the cold reader, alone, as `full_r
 
 ## The lines
 
-- K1. An unannotated `Dim` lets a product that does not fit build and fault at run time, where the README promises it is refused.
-- K2. A long host call holds its scheduler: other processes stall and the run answers no SIGTERM until it ends.
-- K3. Sizes whose byte count reaches 2^63 crash the VM or make a false matrix, below the known issue's bound of 2^64.
 - K4. `softplus` of an element from 710 up is infinite, and the module page does not say so.
 - K5. The module page's `toString` does not say it faults on an infinite element.
-- K6. `VERSION` is 0.0.0 on the commit that decides the release.
-- K7. The archive carries `ebin/.gitignore`, and its README links `demo/plot.ern`, which it does not carry.
-- K8. The README never says how a program of one's own takes the library.
-- K9. The README sends a user to the design for the functions, not to the module page.
-- K10. The README writes `Matrix.F32, Float` without saying why a kind is written twice.
-- K11. The README says a program names each dimension once and shows only the type, not the annotated `let`.
-- K12. The README gives `--libs-dir erl` but not the whole line that runs an example by hand.
-- K13. The README does not say what a machine other than x86-64 meets, or that the archive's NIF is a Linux x86-64 binary.
-- K14. The README's paragraph on what `make test` refuses in comments is the maintainer's, in the user's page.
-- K15. A host's `badarg` on an infinite element or a matrix it cannot allocate reads as Erlang to a user of Ernest.
 - K16. The module page is silent on `multiply` wrapping, `toString`'s `-0.00`, `Io.show`'s `<abstract>` and how to compare two matrices; and wants: a `Dim`'s size, an element, a row or column, broadcasting a column, joining, `-a`, a seed, and more.
-- K17. Ernest's: a module's top-level `let` of a `Dim` builds polymorphic where the shell refuses it.
-- K18. Ernest's: no type alias; the whole matrix type is written 5 to 10 times a program.
-- K19. Ernest's: a name with no value takes a constructor over `Never` and an annotated `let`.
-- K20. Ernest's: `ern run` writes nothing when the VM dies of a signal, and does not end on SIGTERM during a foreign call.
-- K21. Ernest's: a fault's trace shows the host's frames as Erlang names them, and a foreign raise reads `raised error:badarg`.
 
 ## K's list
 

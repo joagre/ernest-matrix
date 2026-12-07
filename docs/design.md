@@ -8,7 +8,7 @@ The library is one module, `Matrix`, over tonyrog/matrix, the matrix library for
 
 A matrix's type names its two dimensions and its element kind (§2), so that a program whose matrices' dimension names or kinds do not fit is refused before it runs. Their sizes are values, checked where a matrix is made (§4, §5) and where two meet (§6).
 
-The library keeps no process and holds no Erlang of its own. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: a matrix holds its kind, which tonyrog/matrix's holds as an atom (§2); a `Dim` is given as its size, `identity`'s twice; a matrix's elements are read at its kind's scalar (§3, §7); `format/1`'s text is made a `String`; and the checks of §3 to §6 are made before the call.
+The library keeps no process and holds no Erlang of its own. Each call runs to its end on its caller's scheduler, so a long one holds that scheduler from the other processes it would run. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: a matrix holds its kind, which tonyrog/matrix's holds as an atom (§2); a `Dim` is given as its size, `identity`'s twice; a matrix's elements are read at its kind's scalar (§3, §7); `format/1`'s text is made a `String`; and the checks of §3 to §6 are made before the call.
 
 No function makes a view, a matrix whose storage is another's or a single element repeated, on which tonyrog/matrix's arithmetic reads wrong (`matrix_bugs.md` 1, 6): `transpose` calls `transpose_data/1`, and `constant` copies `constant/4`'s view into a matrix of its own.
 
@@ -36,6 +36,7 @@ No function makes a view, a matrix whose storage is another's or a single elemen
 | `argmax(matrix)`, `argmin(matrix)` | `argmax/1`, `argmin/1` | the place of the greatest and of the least element (§7) |
 | `argmaxByColumn(matrix)` | `argmax/2` | each column's row of its greatest element (§7) |
 | `toList(matrix)` | `to_list/1` | the rows' elements as lists (§7) |
+| `size(matrix)` | `size/1` | the counts of rows and of columns (§7) |
 | `toString(matrix)` | `format/1`, then Erlang's `unicode:characters_to_binary/1` | the matrix as text (§7) |
 
 A run puts tonyrog/matrix's `ebin` on the load path, and tonyrog/matrix finds its NIF in the `priv` beside it. Run without its `ebin`, a call faults with a cause such as `foreign function matrix:from_list/2: no module matrix on the load path`, and with its `ebin` and without a NIF that loads, with `foreign function matrix:from_list/2: matrix's on_load function failed` (report §12.3).
@@ -130,7 +131,7 @@ Each function of two matrices compares their sizes before the call, and faults w
 
 `scale(matrix, factor)` answers each element times `factor`, and faults on a `factor` outside the matrix's kind's range, `300 is outside int8's range`.
 
-Each function of the table's last row takes a float kind alone and answers for each element x: `sigmoid` σ(x) = 1 / (1 + e^(−x)), and `sigmoidPrime` σ(x)(1 − σ(x)); `relu` x where x > 0 and 0 elsewhere, and `reluPrime` 1 where x > 0 and 0 elsewhere; `leakyRelu` x where x > 0 and 0.1x elsewhere, and `leakyReluPrime` 1 where x > 0 and 0.1 elsewhere; `tanh` tanh(x), and `tanhPrime` 1 − tanh²(x); `softplus` ln(1 + e^x), and `softplusPrime` σ(x).
+Each function of the table's last row takes a float kind alone and answers for each element x: `sigmoid` σ(x) = 1 / (1 + e^(−x)), and `sigmoidPrime` σ(x)(1 − σ(x)); `relu` x where x > 0 and 0 elsewhere, and `reluPrime` 1 where x > 0 and 0 elsewhere; `leakyRelu` x where x > 0 and 0.1x elsewhere, and `leakyReluPrime` 1 where x > 0 and 0.1 elsewhere; `tanh` tanh(x), and `tanhPrime` 1 − tanh²(x); `softplus` ln(1 + e^x), infinite for an x above about 709.78 (§3), and `softplusPrime` σ(x).
 
 ## 7. Reading a matrix
 
@@ -143,6 +144,8 @@ A row is at an index counted from 0, the first row at 0, and so is a column.
 `sum(matrix)` answers the sum of the matrix's elements, `maximum(matrix)` its greatest element and `minimum(matrix)` its least, each read by the matrix's kind, as `toList` reads an element.
 
 `argmax(matrix)` and `argmin(matrix)` answer the place of the greatest and of the least element, `#(row, column)`, each counted from 0, the first in row order where several are equal. `argmaxByColumn(matrix)` answers, for each column from the first, the row of its greatest element, counted from 0, the first where several are equal.
+
+`size(matrix)` answers the matrix's count of rows and its count of columns, `#(rows, columns)`.
 
 ## Glossary
 
