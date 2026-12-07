@@ -2,7 +2,9 @@
 
 Each release's note, newest first, from the first release on. Between releases the next release's section stands first, headed `## x.y.z, unreleased`, and each change writes its lines there in its commit; the release step dates the heading before its tag and copies the section to the release on GitHub, so that the note is written once (`docs/release.md`). In the repository, `docs/release.md` says what a section holds.
 
-## 0.1.0, unreleased
+## 0.1.0, 2026-12-07
+
+The first release, built with `ern 0.13.0`, from Ernest's archive `ern-0.13.0.tar.gz`: a typed face over tonyrog/matrix, pinned at `49bf2ce`, whose NIF the archive carries built for Linux on x86-64.
 
 - The module `Matrix`, over tonyrog/matrix, a matrix library for Erlang whose NIF computes with SIMD kernels; a run puts tonyrog/matrix's `ebin` on the load path (design §1).
 - `Matrix.Matrix(rows, cols, elem, scalar)`, a matrix whose type names its two dimensions, its element kind and the type an element reads as, so that a product whose inner dimensions differ, or two kinds mixed, is refused when the program is compiled; a matrix holds its kind, so `==` on two matrices is refused too, and no function writes a matrix (design §2).
