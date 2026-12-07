@@ -12,7 +12,7 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 
 **Left.**
 
-1. **The release 0.1.0**, as `docs/release.md` says: its archive, built on Linux x86-64 with tonyrog/matrix's NIF compiled there, its tag, and `CHANGES.md`'s section dated.
+1. **The release 0.1.0 published**: the signed tag `v0.1.0` pushed, and the archive and its checksum published beside it on GitHub, on the user's word (`docs/release.md`, step 7).
 
 **Decided.**
 
@@ -26,6 +26,7 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 
 **Done.**
 
+- 2026-12-07: the release review, K alone, its 21 findings sorted and the round's four made; `CHANGES.md` dated, `VERSION` 0.1.0, the tag and the archive made (*The release 0.1.0*).
 - 2026-12-07: the step back built, the module, its tests, the XOR example, the demo and the README brought to the design; `softplus`'s overflow written as `matrix_bugs.md` 12 (*The step back built*).
 
 ## Milestone 3: Ernest 0.14.0

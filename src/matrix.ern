@@ -20,6 +20,8 @@
 /// in the `priv` beside it. A program that takes Matrix installed, or as a
 /// package its `package.conf` names, needs nothing more: the package brings
 /// both.
+///
+/// since 0.1.0
 
 /// A matrix of tonyrog/matrix: `rows` and `cols` name its dimensions,
 /// `elem` tags its element kind, and `scalar` is the type an element reads
