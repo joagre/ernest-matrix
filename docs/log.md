@@ -226,3 +226,7 @@ Built by an agent on Opus 5.5 at the lesser effort from a settled brief, and rea
 
 *2026-12-07.* `ernest-template` `v0.13.7`, signed on `cc3bdad`, is taken on the user's word: an application's `make install` copies its documents file by file, so that under `sudo` they are root's and one that does not copy fails the install (the template's 32). A library meets none of it. Its message asks of a copy the Makefile but for its variables and its own targets, and `docs/build.md`, both whole, and the same difference as at 0.13.6 was laid on it.
 
+## The template's 0.13.8 to 0.13.10
+
+*2026-12-09.* `ernest-template` `v0.13.8` (`8e450ba`), `v0.13.9` (`243526e`) and `v0.13.10` (`261e3cb`), each signed, are taken on the user's word. `CLAUDE.md` makes a new file known with `git add -N` before the check, `docs/release.md` runs a reader at a patch only where the patch changed what it reads and has the session read every known issue against the code, and `docs/agents.md` carries a family's known issues in a build's brief; the three come whole, `CLAUDE.md` but for its title and the sentence under it. As 0.13.10's message asks, `docs/known_issues.md` takes the template's two opening paragraphs and stands its lines under four families by what meets them: the repository's tests and tools, where tonyrog/matrix is wrong, what is left out while it is, and what the library's size leaves out. The last family's five lines say one thing and are one, `sort` and `linear` joining it from the line of `topk`, which stays with tonyrog/matrix's.
+
