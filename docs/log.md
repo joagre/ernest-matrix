@@ -238,3 +238,7 @@ Built by an agent on Opus 5.5 at the lesser effort from a settled brief, and rea
 
 *2026-12-09.* `ernest-template` `v0.13.12` (`5ce91c0`, signed) carries only `docs/README.md`'s line for the known issues, a line each under its family's heading until it leaves by its kind, which `deceec8` took word for word from the template's commit before the tag; so nothing more changes.
 
+## The template's 0.13.13
+
+*2026-12-09.* `ernest-template` `v0.13.13` (`3473c0f`, signed) is taken: `docs/release.md`, whole, has *The release* close each open issue the release answers once the tag is pushed, with a comment naming the release and the design's section where its answer is read.
+
