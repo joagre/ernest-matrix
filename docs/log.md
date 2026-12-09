@@ -234,3 +234,7 @@ Built by an agent on Opus 5.5 at the lesser effort from a settled brief, and rea
 
 *2026-12-09.* `ernest-template` `v0.13.11` (`d0db6e2`, signed) is taken with 0.13.10, as its message asks: the known issues' opening names `docs/release.md`'s step by its title, *The readers*, and `docs/release.md`, whole, names *The release* where each said a step's number, since a copy that adds a step numbers them otherwise.
 
+## The template's 0.13.12
+
+*2026-12-09.* `ernest-template` `v0.13.12` (`5ce91c0`, signed) carries only `docs/README.md`'s line for the known issues, a line each under its family's heading until it leaves by its kind, which `deceec8` took word for word from the template's commit before the tag; so nothing more changes.
+
