@@ -230,3 +230,7 @@ Built by an agent on Opus 5.5 at the lesser effort from a settled brief, and rea
 
 *2026-12-09.* `ernest-template` `v0.13.8` (`8e450ba`), `v0.13.9` (`243526e`) and `v0.13.10` (`261e3cb`), each signed, are taken on the user's word. `CLAUDE.md` makes a new file known with `git add -N` before the check, `docs/release.md` runs a reader at a patch only where the patch changed what it reads and has the session read every known issue against the code, and `docs/agents.md` carries a family's known issues in a build's brief; the three come whole, `CLAUDE.md` but for its title and the sentence under it. As 0.13.10's message asks, `docs/known_issues.md` takes the template's two opening paragraphs and stands its lines under four families by what meets them: the repository's tests and tools, where tonyrog/matrix is wrong, what is left out while it is, and what the library's size leaves out. The last family's five lines say one thing and are one, `sort` and `linear` joining it from the line of `topk`, which stays with tonyrog/matrix's.
 
+## The template's 0.13.11
+
+*2026-12-09.* `ernest-template` `v0.13.11` (`d0db6e2`, signed) is taken with 0.13.10, as its message asks: the known issues' opening names `docs/release.md`'s step by its title, *The readers*, and `docs/release.md`, whole, names *The release* where each said a step's number, since a copy that adds a step numbers them otherwise.
+
