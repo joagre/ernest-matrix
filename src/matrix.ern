@@ -226,13 +226,13 @@ fn checkCount(index : Int, row : List(scalar), columnCount : Int) : Unit = {
 }
 
 fn checkElements(rowIndex : Int, row : List(scalar), kind : Kind(elem, scalar)) : Unit =
-    List.forEach(List.indexed(row), fn(#(columnIndex, element)) = match kind.check(element) {
-        Some(text) ->
-            fault("the element at row \{rowIndex}, column \{columnIndex}, \{text}, is outside "
-                      <> "\{kind.name}'s range")
-      | None ->
-            Unit
-    })
+    List.forEach(List.indexed(row),
+                 fn(#(columnIndex, element)) =
+                     Option.forEach(kind.check(element),
+                                    fn(text) =
+                                        fault("the element at row \{rowIndex}, column "
+                                                  <> "\{columnIndex}, \{text}, is outside "
+                                                  <> "\{kind.name}'s range")))
 
 // The count with its noun, in the singular for 1.
 fn counted(count : Int, noun : String) : String =
@@ -261,10 +261,7 @@ foreign fn copy(host : HostMatrix) : HostMatrix =
 
 // Faults on a value outside the kind's range, which constant and scale take.
 fn checkValue(value : scalar, kind : Kind(elem, scalar)) : Unit =
-    match kind.check(value) {
-        Some(text) -> fault("\{text} is outside \{kind.name}'s range")
-      | None -> Unit
-    }
+    Option.forEach(kind.check(value), fn(text) = fault("\{text} is outside \{kind.name}'s range"))
 
 /// The square identity matrix of the dimension's size, 1 on its diagonal
 /// and 0 elsewhere.

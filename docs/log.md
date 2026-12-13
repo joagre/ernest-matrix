@@ -263,3 +263,27 @@ The dimension names keep their one constructor, `type Feature = Feature`, since 
 One alias is taken, the demo's `Transform`, for `Matrix.Matrix(Four, Four, Matrix.F32, Float)`, which `demo/plot.ern` writes whole at five sites: the eye's field and the four functions that make a frame's motion. The demo's comments already call each a transform. The two fields of `Matrix(Four, Points, ...)` stand side by side in one record, and stay whole. `examples/xor.ern`'s `trained` writes five matrix types, no two alike but the result's and `expected`'s, and the README quotes it for those types: an alias over their shared kind and scalar would hide what the example shows (principle 1). The module's tests write `Matrix(Two, Two, elem, Float)` in three functions, a short type in its own module, which a name would say less than.
 
 Built by an agent on Opus 5.5 at the lesser effort from a settled brief, and read back by the session: the six tags are `export type I8` to `export type F64`, the doc blocks of `Matrix`, `Kind` and `Dim` say that each derives no equality, and the demo writes `Transform` at its five sites. `make doc` writes each tag as `type F32`. A scratch dependent that annotates a `Matrix.Matrix(Two, Two, Matrix.F32, Float)` built, and one that writes `Matrix.F32(...)` as a value was refused, ``unknown constructor Matrix.F32``, with the help ``Matrix.F32 is a type with no constructor, and has no value``. The demo built against Matrix and Epx 0.5.0 installed at the project's prefix, and, given a file's name alone, wrote a frame of 1280 by 960. `make test` passed, 54 cases.
+
+## The rest of issue #1
+
+*2026-12-13.* The rest of this repository's issue #1, with Ernest's comment on it and Ernest's `CHANGES.md` under 0.14.0, was read against the tree, line by line.
+
+- `Optional` is `Option`: taken with the template's 0.14.1, since nothing built without it.
+- A top-level `let` that holds another module's abstract type and is no value is not generalized: each such `let` of the tree is of a type its initializer fixes, `let input = Matrix.dim(3, Input)` among them, and every module built with no annotation added.
+- `Test.until` is gone: the tree has none.
+- `Regex.replace` takes text: only `tools/docs.ern` called it, and the template's 0.14.0 mended it.
+- A compiled interface of a new format: `make` built every module again.
+- `ern test` kills a case's processes as it ends: no case starts a process another case uses.
+- A restart ends what its run opened: the library starts no process.
+- The library gains `Option.forEach`, `Either.forEach`, `Process.runEach` and `Uri`'s two: `checkElements` and `checkValue` each matched on a kind's check with `Unit` for `None`, which is `Option.forEach`, so both call it (principle 2). No site takes the other four. The report gives `Option.forEach` its type alone, and its page, `man Ernest.Option`, says that `f` is called with a `Some`'s value and not for `None`, so nothing goes to Ernest.
+- Five of the library's types derive equality: the tree compares none of them.
+- Every job that reads `package.conf` refuses an older `ern`: the README's *Building* says so, from the template.
+- `ern unpack` and `ern install` of an archive take nothing under its `build/`: the release's archive is read for it when it is made.
+- A word that begins a declaration after an expression, and a `.` that ends a line, are refused: `ern format` lays out every module, and each built.
+- Nodes of 0.13.0 and 0.14.0 do not connect: the library makes no node.
+- `ern install` enters a package's manual pages: the README's *Using the library* now names `man Ernest.Matrix`, which reads the page `make install` entered at the project's prefix.
+
+The demo's README names Epx 0.5.0, released on Ernest 0.14.0, in place of 0.4.0, which was built on 0.13.0; the demo built against it at the project's prefix (*The tree in 0.14.0's forms*). The five lines of `docs/language_feedback.md` go, since 0.14.0 closed each issue: Ernest's 66, the generalization of another module's abstract type (report §4.4, §4.6); 67, the negative zero, whose verdict was agreed (*A read the boundary checks*); 68, which §12.3 answers with `raised error:badarg`, the text the tests already held; 69, which §3.11 answers; and 70, closed on 2026-12-06 as not taken, whose verdict was agreed (*The step back*). The design changes nothing: its causes read as §12.3 now states them.
+
+Built by an agent on Opus 5.5 at the lesser effort from a settled brief, and read back by the session: `checkElements` and `checkValue` call `Option.forEach`, each cause word for word as it was. Seven cases hold those causes, and in a scratch copy where `checkValue` never faulted, five of them failed. `make test` passed, 54 cases.
+

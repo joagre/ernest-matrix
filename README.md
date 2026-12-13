@@ -26,7 +26,7 @@ The module page says what each function does: `make doc` writes it under `build/
 
 ## Using the library
 
-`make install` in a checkout, or `ern install matrix-<version>.tar.gz` with an archive from the [releases](https://github.com/joagre/ernest-matrix/releases), enters Matrix into the installation of the `ern` that runs, where a program started outside a package finds it. A project names it in its `package.conf` instead, by the archive's URL and the digest its `.sha256` holds, and `ern unpack` puts it under `lib/` from the archive saved there as `lib/matrix-<version>.tar.gz` (Ernest's guide §9.6). Either way a program calls it as `Matrix` and needs nothing more: tonyrog/matrix's code and NIF come in the package. The archive's NIF is a binary for Linux on x86-64, built for the release, and loads nowhere else; a checkout compiles it with SSE3, for x86-64 alone.
+`make install` in a checkout, or `ern install matrix-<version>.tar.gz` with an archive from the [releases](https://github.com/joagre/ernest-matrix/releases), enters Matrix into the installation of the `ern` that runs, where a program started outside a package finds it. Each also enters the module's manual page, which `man Ernest.Matrix` reads. A project names it in its `package.conf` instead, by the archive's URL and the digest its `.sha256` holds, and `ern unpack` puts it under `lib/` from the archive saved there as `lib/matrix-<version>.tar.gz` (Ernest's guide §9.6). Either way a program calls it as `Matrix` and needs nothing more: tonyrog/matrix's code and NIF come in the package. The archive's NIF is a binary for Linux on x86-64, built for the release, and loads nowhere else; a checkout compiles it with SSE3, for x86-64 alone.
 
 ## Learning XOR
 
@@ -86,12 +86,12 @@ One frame, as the program writes it when given only a file's name:
 
 ![4096 green points filling a cube seen from near a corner, in perspective, on black](assets/plot.png)
 
-It runs in a directory with no `package.conf`, so that Ernest builds it against the installation's packages, into which you enter both libraries. `make install` enters Matrix. Epx's release archive, `epx-0.4.0.tar.gz`, and its checksum, `epx-0.4.0.tar.gz.sha256`, are on [its release page](https://github.com/joagre/ernest-epx/releases/tag/v0.4.0); check the archive first, since `ern install` checks no digest. Where only root may write the installation, each install runs under `sudo env PATH="$PATH"`, as *Building* says.
+It runs in a directory with no `package.conf`, so that Ernest builds it against the installation's packages, into which you enter both libraries. `make install` enters Matrix. Epx's release archive, `epx-0.5.0.tar.gz`, and its checksum, `epx-0.5.0.tar.gz.sha256`, are on [its release page](https://github.com/joagre/ernest-epx/releases/tag/v0.5.0); check the archive first, since `ern install` checks no digest. Where only root may write the installation, each install runs under `sudo env PATH="$PATH"`, as *Building* says.
 
 ```
 make install                          # enters Matrix into the installation of the ern that runs
-sha256sum -c epx-0.4.0.tar.gz.sha256  # checks epx's archive, where you saved the two files
-ern install epx-0.4.0.tar.gz          # enters Epx into the same installation
+sha256sum -c epx-0.5.0.tar.gz.sha256  # checks epx's archive, where you saved the two files
+ern install epx-0.5.0.tar.gz          # enters Epx into the same installation
 make demo                             # builds demo/plot.ern and runs it in a window
 ```
 
