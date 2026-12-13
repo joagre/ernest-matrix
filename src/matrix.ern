@@ -12,11 +12,12 @@
 /// and where two matrices meet. No function writes a matrix: each answers a
 /// new one.
 ///
-/// Each call runs to its end on its caller's scheduler. A long one, a large
-/// `multiply`, may hold other processes of the node until it returns, one
-/// waiting on a timer among them, and the node's answer to SIGTERM. A matrix
-/// the host cannot allocate faults, the cause naming tonyrog/matrix's
-/// function and `badarg`.
+/// Each call runs to its end on its caller's scheduler. Until a long one
+/// returns, a large `multiply` say, other processes of the node may stall,
+/// one waiting on a timer among them, and the node does not answer SIGTERM.
+/// A matrix the host cannot allocate faults, the cause naming
+/// tonyrog/matrix's function and `badarg`. At some sizes from 2^61 bytes on,
+/// the node ends in a segmentation fault instead.
 ///
 /// A program that takes Matrix installed, or as a package its `package.conf`
 /// names, needs nothing more: the package brings tonyrog/matrix and its NIF,
@@ -40,7 +41,8 @@ export abstract type Matrix(rows, cols, elem, scalar) =
 /// The machine type of a matrix's elements: `int8`, `int16`, `int32`,
 /// `int64`, `float32` or `float64`. `elem` is its tag and `scalar` the type
 /// an element reads as. It derives no equality, so `==` on two kinds is a
-/// type error outside the module.
+/// type error outside the module. A kind is bound to its node, as a matrix
+/// is; a `Dim` is not.
 export abstract type Kind(elem, scalar) =
     Kind(atom : Foreign.Term,
          name : String,
@@ -164,9 +166,9 @@ foreign fn integerMinimum(host : HostMatrix) : Int =
 //
 
 /// A dimension's size, its count of rows or of columns. The type of `name`
-/// names the dimension: `let feature = Matrix.dim(100, Feature)` is a
-/// `Dim(Feature)`. A size is from 1 to 4,294,967,295: one below faults with
-/// the cause `a dimension's size is below 1`, and one beyond with
+/// names the dimension: `Matrix.dim(100, Feature)` is a `Dim(Feature)`. A
+/// size is from 1 to 4,294,967,295: one below faults with the cause
+/// `a dimension's size is below 1`, and one beyond with
 /// `a dimension's size is beyond 4294967295`.
 ///
 /// A value of any type names a `Dim` by its type, so `dim(100, "features")`
@@ -190,12 +192,12 @@ export fn dim(size : Int, name : n) : Dim(n) =
 /// in order, and faults at the first that does not hold, with the cause
 /// shown:
 ///
-/// - the count of rows against `rows`'s size,
+/// - the count of rows against `rows`'s size:
 ///   `the list has 3 rows where its Dim is 4`;
-/// - each row's count of elements against `cols`'s size, from the first row,
+/// - each row's count of elements against `cols`'s size, from the first row:
 ///   `row 2 has 3 elements where its Dim is 4`;
-/// - each element against the kind's range, row by row,
-///   `the element at row 2, column 5, 300, is outside int8's range`.
+/// - each element against the kind's range, row by row:
+///   `the element at row 2, column 3, 300, is outside int8's range`.
 ///
 /// A row and a column are counted from 0.
 export fn fromList(list : List(List(scalar)),
@@ -250,7 +252,8 @@ fn counted(count : Int, noun : String) : String =
     if count == 1 then "1 \{noun}" else "\{count} \{noun}s"
 
 /// The matrix whose every element is `value`. A `value` outside the kind's
-/// range faults: `300 is outside int8's range`.
+/// range faults: `300 is outside int8's range`. A matrix too large for the
+/// host faults, the cause naming `matrix:copy/1`.
 export fn constant(value : scalar,
                    Dim(rowCount) as rows : Dim(rows),
                    Dim(columnCount) as cols : Dim(cols),
@@ -283,10 +286,10 @@ export fn identity(Dim(size) as dimension : Dim(n),
 foreign fn rawIdentity(rowCount : Int, columnCount : Int, kind : Foreign.Term) : HostMatrix =
     "matrix:identity/3"
 
-/// A matrix whose elements are drawn uniformly from 0 up to 1, 1 left out, by
-/// tonyrog/matrix's own generator, which no program seeds. A `float32`
-/// element is a `float64` draw rounded to binary32, so it may be 1. It takes
-/// a float kind alone.
+/// A matrix whose elements are drawn uniformly from 0 up to 1 by
+/// tonyrog/matrix's own generator, which no program seeds. A `float64`
+/// element is below 1; a `float32` element is a `float64` draw rounded to
+/// binary32, and may be 1. It takes a float kind alone.
 export fn uniform(Dim(rowCount) as rows : Dim(rows),
                   Dim(columnCount) as cols : Dim(cols),
                   kind : Kind(elem, Float)) : Matrix(rows, cols, elem, Float) =
@@ -459,8 +462,8 @@ foreign fn rawTanhPrime(host : HostMatrix, tanh : HostMatrix) : HostMatrix =
     "matrix:tanh_prime/2"
 
 /// Each element x's softplus, ln(1 + e^x). Of an x above about 709.78 it is
-/// infinite, and `toList` and `toString` fault on such an element. It takes a
-/// float kind alone.
+/// infinite, and a read of such an element faults, as `toList` says. It
+/// takes a float kind alone.
 export fn softplus(matrix : Matrix(rows, cols, elem, Float)) : Matrix(rows, cols, elem, Float) =
     Matrix(host = rawSoftplus(matrix.host), kind = matrix.kind)
 
@@ -484,7 +487,8 @@ foreign fn rawSoftplusPrime(host : HostMatrix, softplus : HostMatrix) : HostMatr
 /// the first column. Each element is read by the matrix's kind: an `Int` for
 /// an integer kind and a `Float` for a float kind. A zero the host holds
 /// negative reads as 0.0. An element of a float kind that is infinite or no
-/// number in the host faults.
+/// number in the host faults, the cause naming tonyrog/matrix's function and
+/// `badarg`.
 export fn toList(matrix : Matrix(rows, cols, elem, scalar)) : List(List(scalar)) =
     matrix.kind.elements(matrix.host)
 

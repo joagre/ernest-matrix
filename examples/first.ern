@@ -1,6 +1,6 @@
 /// A 2 by 3 matrix multiplied by a 3 by 2, the product written as text.
 ///
-/// Run with a file's name, the program writes the product there.
+/// Given a file's name, the program writes the product there.
 
 type Row = Row
 
