@@ -72,7 +72,7 @@ A matrix lives while a process of its node holds it, and the host frees its elem
 
 ## 3. Element kinds
 
-A `Kind(elem, scalar)` is the machine type of a matrix's elements. It holds tonyrog/matrix's atom for that type, its name as the table writes it, its check of an element against its range, and its reads of a matrix, each declared at its `scalar` and checked by the boundary (report §8.4): of its elements over `to_list/1`, and of its sum, greatest and least element over `sum/1`, `max/1` and `min/1`. Its `elem` is a tag, a type of §2's block with no constructor, which no value has, and its `scalar` the Ernest type an element reads as.
+A `Kind(elem, scalar)` is the machine type of a matrix's elements. It holds tonyrog/matrix's atom for that type, its name as the table writes it, its check of an element against its range, and its reads of a matrix, each declared at its `scalar` and checked by the boundary (report §8.4): of its elements over `to_list/1`, and of its sum, greatest and least element over `sum/1`, `max/1` and `min/1`. It is bound to its node, since the atom it holds is a foreign term (report §3.11); a `Dim` is not. Its `elem` is a tag, a type of §2's block with no constructor, which no value has, and its `scalar` the Ernest type an element reads as.
 
 | Kind | Type | An element | Range |
 |---|---|---|---|
@@ -105,7 +105,7 @@ A program gives each dimension name one size. Two `Dim`s of one name may hold di
 
 A cause that counts writes its noun in the singular for 1: `the list has 1 row where its Dim is 4`.
 
-`fromList(list, rows, cols, kind)` answers the matrix whose rows are the lists of `list`, in order, each element converted as §3 says. It checks `list` in this order and faults at the first that does not hold: its count of rows against `rows`'s size, `the list has 3 rows where its Dim is 4`; each row's count of elements against `cols`'s size, from the first row, `row 2 has 3 elements where its Dim is 4`; and each element against the kind's range, row by row from the first, `the element at row 2, column 5, 300, is outside int8's range`. A row and a column are named by their indexes (§7).
+`fromList(list, rows, cols, kind)` answers the matrix whose rows are the lists of `list`, in order, each element converted as §3 says. It checks `list` in this order and faults at the first that does not hold: its count of rows against `rows`'s size, `the list has 3 rows where its Dim is 4`; each row's count of elements against `cols`'s size, from the first row, `row 2 has 3 elements where its Dim is 4`; and each element against the kind's range, row by row from the first, `the element at row 2, column 3, 300, is outside int8's range`. A row and a column are named by their indexes (§7).
 
 `constant(value, rows, cols, kind)` answers the matrix whose every element is `value`, a matrix of its own, and faults on a `value` outside the kind's range, `300 is outside int8's range`.
 
@@ -113,7 +113,7 @@ A cause that counts writes its noun in the singular for 1: `the list has 1 row w
 
 `uniform(rows, cols, kind)` answers a matrix whose elements are drawn uniformly from 0 up to 1, 1 left out, by tonyrog/matrix's own generator, which no program seeds. A `float32` element is a `float64` draw rounded to binary32, so it may be 1. It takes a float kind alone, a `Kind(elem, Float)`.
 
-A matrix the host cannot allocate faults, the cause naming tonyrog/matrix's function and `badarg`.
+A matrix the host cannot allocate faults, the cause naming tonyrog/matrix's function and `badarg`, `copy/1` for `constant`. At some sizes from 2^61 bytes on, the node ends in a segmentation fault instead (`matrix_bugs.md` 8).
 
 ## 6. Arithmetic
 
