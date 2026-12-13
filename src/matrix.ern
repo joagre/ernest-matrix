@@ -25,16 +25,17 @@
 
 /// A matrix of tonyrog/matrix: `rows` and `cols` name its dimensions,
 /// `elem` tags its element kind, and `scalar` is the type an element reads
-/// as, `Int` or `Float`. It holds its kind, whose functions make `==` on two
-/// matrices a type error; two matrices are compared by their `toList`.
-/// `Io.show` writes a matrix as `<abstract>`, and `toString` writes its
-/// elements.
+/// as, `Int` or `Float`. It derives no equality, so `==` on two matrices is
+/// a type error outside the module; two matrices are compared by their
+/// `toList`. `Io.show` writes a matrix as `<abstract>`, and `toString`
+/// writes its elements.
 export abstract type Matrix(rows, cols, elem, scalar) =
     Matrix(host : HostMatrix, kind : Kind(elem, scalar))
 
 /// The machine type of a matrix's elements: `int8`, `int16`, `int32`,
 /// `int64`, `float32` or `float64`. `elem` is its tag and `scalar` the type
-/// an element reads as.
+/// an element reads as. It derives no equality, so `==` on two kinds is a
+/// type error outside the module.
 export abstract type Kind(elem, scalar) =
     Kind(atom : Foreign.Term,
          name : String,
@@ -45,26 +46,28 @@ export abstract type Kind(elem, scalar) =
          minimum : (HostMatrix) -> scalar)
 
 /// A dimension's size, its count of rows or of columns, made by `dim`; `n`
-/// is the dimension's name, the type of the value `dim` is given.
+/// is the dimension's name, the type of the value `dim` is given. It derives
+/// no equality, so `==` on two `Dim`s is a type error outside the module;
+/// `size` answers a matrix's counts, which compare.
 export abstract type Dim(n) = Dim(Int)
 
 /// The tag of `int8`.
-export abstract type I8 = I8(Never)
+export type I8
 
 /// The tag of `int16`.
-export abstract type I16 = I16(Never)
+export type I16
 
 /// The tag of `int32`.
-export abstract type I32 = I32(Never)
+export type I32
 
 /// The tag of `int64`.
-export abstract type I64 = I64(Never)
+export type I64
 
 /// The tag of `float32`.
-export abstract type F32 = F32(Never)
+export type F32
 
 /// The tag of `float64`.
-export abstract type F64 = F64(Never)
+export type F64
 
 // A matrix as tonyrog/matrix holds it, a record holding a NIF resource, made
 // and read by its functions alone.

@@ -27,6 +27,9 @@ type Points = Points
 // The camera's one column.
 type One = One
 
+// A transform of the points, four rows by four columns of 32-bit floats.
+type alias Transform = Matrix.Matrix(Four, Four, Matrix.F32, Float)
+
 // What the reader process tells the animation: Enter was pressed.
 type PlotMsg = EnterPressed
 
@@ -35,7 +38,7 @@ type PlotMsg = EnterPressed
 type Scene =
     Scene(cube : Matrix.Matrix(Four, Points, Matrix.F32, Float),
           cameras : Matrix.Matrix(Four, Points, Matrix.F32, Float),
-          eye : Matrix.Matrix(Four, Four, Matrix.F32, Float))
+          eye : Transform)
 
 let four = Matrix.dim(4, Four)
 
@@ -205,7 +208,7 @@ fn draw(pixmap : Epx.Pixmap, scene : Scene, frame : Int) : Unit = {
 
 // The transform of the frame of that count: the points turned that many
 // turns about the x axis and then about the y axis, and scaled by the pulse.
-fn motion(frame : Int) : Matrix.Matrix(Four, Four, Matrix.F32, Float) = {
+fn motion(frame : Int) : Transform = {
     let count = Int.toFloat(frame);
     let pulse = 1.0 + pulseDepth * Float.sin(2.0 * Float.pi * count / Int.toFloat(pulseFrames));
     Matrix.multiply(scaling(pulse),
@@ -213,7 +216,7 @@ fn motion(frame : Int) : Matrix.Matrix(Four, Four, Matrix.F32, Float) = {
 }
 
 // The rotation by the angle, in radians, about the y axis.
-fn yRotation(angle : Float) : Matrix.Matrix(Four, Four, Matrix.F32, Float) = {
+fn yRotation(angle : Float) : Transform = {
     let cosine = Float.cos(angle);
     let sine = Float.sin(angle);
     Matrix.fromList([[cosine, 0.0, sine, 0.0],
@@ -226,7 +229,7 @@ fn yRotation(angle : Float) : Matrix.Matrix(Four, Four, Matrix.F32, Float) = {
 }
 
 // The rotation by the angle, in radians, about the x axis.
-fn xRotation(angle : Float) : Matrix.Matrix(Four, Four, Matrix.F32, Float) = {
+fn xRotation(angle : Float) : Transform = {
     let cosine = Float.cos(angle);
     let sine = Float.sin(angle);
     Matrix.fromList([[1.0, 0.0, 0.0, 0.0],
@@ -239,7 +242,7 @@ fn xRotation(angle : Float) : Matrix.Matrix(Four, Four, Matrix.F32, Float) = {
 }
 
 // The scaling by the factor along x, y and z.
-fn scaling(factor : Float) : Matrix.Matrix(Four, Four, Matrix.F32, Float) =
+fn scaling(factor : Float) : Transform =
     Matrix.fromList([[factor, 0.0, 0.0, 0.0],
                      [0.0, factor, 0.0, 0.0],
                      [0.0, 0.0, factor, 0.0],
