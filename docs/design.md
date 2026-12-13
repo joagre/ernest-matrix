@@ -105,7 +105,7 @@ A program gives each dimension name one size. Two `Dim`s of one name may hold di
 
 A cause that counts writes its noun in the singular for 1: `the list has 1 row where its Dim is 4`.
 
-`fromList(list, rows, cols, kind)` answers the matrix whose rows are the lists of `list`, in order, each element converted as §3 says. It checks `list` in this order and faults at the first that does not hold: its count of rows against `rows`'s size, `the list has 3 rows where its Dim is 4`; each row's count of elements against `cols`'s size, from the first row, `row 2 has 3 elements where its Dim is 4`; and each element against the kind's range, row by row from the first, `the element at row 2, column 3, 300, is outside int8's range`. A row and a column are named by their indexes (§7).
+`fromList(list, rows, cols, kind)` answers the matrix whose rows are the lists of `list`, in order, each element converted as §3 says. It checks `list` in this order and faults at the first that does not hold: its count of rows against `rows`'s size, `the list has 3 rows where its Dim is 4`; each row's count of elements against `cols`'s size, from the first row, `row 2 has 3 elements where its Dim is 4`; and each element against the kind's range, row by row from the first, `the element 300 at row 2, column 3 is outside int8's range`. A row and a column are named by their indexes (§7).
 
 `constant(value, rows, cols, kind)` answers the matrix whose every element is `value`, a matrix of its own, and faults on a `value` outside the kind's range, `300 is outside int8's range`.
 
