@@ -569,12 +569,16 @@ foreign fn rawSize(host : HostMatrix) : #(Int, Int) =
 
 /// The `Dim`s of the matrix's rows and of its columns, each holding its
 /// size.
+///
+/// since 0.2.0
 export fn dimensions(matrix : Matrix(rows, cols, elem, scalar)) : #(Dim(rows), Dim(cols)) = {
     let #(rowCount, columnCount) = size(matrix);
     #(Dim(rowCount), Dim(columnCount))
 }
 
 /// The matrix's kind.
+///
+/// since 0.2.0
 export fn kind(matrix : Matrix(rows, cols, elem, scalar)) : Kind(elem, scalar) =
     matrix.kind
 
