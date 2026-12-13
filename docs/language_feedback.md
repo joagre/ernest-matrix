@@ -12,3 +12,9 @@ What writing Ernest felt against the principles, a line each, carried to Ernest 
 - **A refusal of a bound value names the foreign type that binds it, which may be private to another module and on no page.** Found by the round of the release review of 0.2.0: a matrix captured by `Peer.compute` is refused as holding `Matrix.HostMatrix`.
 
   Carried 2026-12-13 as Ernest's 91.
+- **No page says what a foreign function over a long native call holds: report §12 names schedulers for the host's long native calls, and not that an ordinary one runs on its caller's scheduler and may hold other processes and a termination.** Found by the release review of 0.2.0 (`docs/log.md`, *The release 0.2.0's review*, K2), and asked of Ernest on the user's word.
+
+  Carried 2026-12-13 as Ernest's 92.
+- **Guide §9.6 says `man Ernest.Leaf` shows an installed package's page, which holds only where that installation's `bin` is on `PATH`.** Found by the release review of 0.2.0 (K12), and asked of Ernest on the user's word.
+
+  Carried 2026-12-13 as Ernest's 93.
