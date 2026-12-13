@@ -18,3 +18,6 @@ What writing Ernest felt against the principles, a line each, carried to Ernest 
 - **Guide §9.6 says `man Ernest.Leaf` shows an installed package's page, which holds only where that installation's `bin` is on `PATH`.** Found by the release review of 0.2.0 (K12), and asked of Ernest on the user's word.
 
   Carried 2026-12-13 as Ernest's 93.
+- **A type whose field names an unknown type is dropped whole, so each use of it is refused with an error that contradicts its declaration: "Kind has no field name", "unknown constructor Kind".** Found moving to 0.14.0, where `Optional` became `Option` (`docs/log.md`, *The template's 0.13.14 to 0.14.1*).
+
+  Carried 2026-12-13 as Ernest's 94.
