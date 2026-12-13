@@ -4,32 +4,12 @@ The release review of 0.2.0, on `5d37d52`: K, the cold reader, alone, as `full_r
 
 ## The lines
 
-- K1. Sizes within `dim`'s bound whose byte count overflows crash the VM or make a matrix no read ends. Dropped: the known issue, kept so in *The release 0.1.0* (its K3).
-- K2. A long call stalls more than the module page's "that scheduler" says, and holds a termination. Design §1, the module page, the known issue and report 13 say that a long call may hold other processes of its node.
-- K3. `uniform` in `float32` draws 1.0, about once in 16 million, where the page leaves 1 out. tonyrog/matrix draws a `float64` and rounds it: design §5 and the page state it, with report 14 and a known issue.
-- K4. An infinite or NaN element, and a matrix the host cannot allocate, fault with the host's `badarg` and no cause in words. Dropped for the cause: the library cannot catch a host's raise, which report §12.3 words (*The release 0.1.0*, its K15). The page gains design §5's sentence on allocation.
-- K5. `VERSION` is 0.1.0, and the page's `since 0.1.0` stands over `dim(size, name)`. Dropped: the release sets `VERSION`, and a changed type keeps its name's `since` (report Appendix E.0).
-- K6. `argmax` and `argmin` answer a place where every element is NaN, where `maximum` faults, and the page is silent. The page states design §3's sentence.
-- K7. The page gives no fault's cause but `dim`'s. The page gives each, as design §5 and §6 state them.
-- K8. The README shows no `package.conf` entry. It shows one.
 - K9. No smallest complete program between `Matrix.dim` and the XOR example. The user's decision.
-- K10. The README's frame "as the program writes it when given only a file's name" gives no command. It gives one.
-- K11. The README's by-hand line fails in the archive, which has no `erl/`. It says the line is a checkout's, and gives the archive's.
-- K12. `man Ernest.Matrix` finds the page only with that `ern`'s `bin` on `PATH`. The README says so.
-- K13. A `Dim` and a `Kind` cannot be read back. Dropped: `size` answers the counts (*The release 0.1.0*), and nothing a user does needs a kind's name.
-- K14. Wants: an element, a row or column, a join, a number added to every element, negation, division, sums by column, `softmax`, a seed, and whether a matrix goes to a peer. Dropped as the known issues' lines; the page states design §2's binding to the node.
-- K15. Sentences of the README read twice. The library's own are rewritten. Lines 102, 108 to 114 and 132 are the template's, and go to its tracker. Line 136's license is stated, and stays.
-- K16. Sentences of the module page read twice. Rewritten. The causes' "where its Dim is" is the user's decision.
-- K17. Ernest's: `ern run` does not end at SIGTERM during a foreign call. Dropped, as *The release 0.1.0*'s K20: tonyrog/matrix's call holds the scheduler (report 13).
-- K18. Ernest's: `-a` on a matrix is refused as "`-` is not defined", where `a - b` is defined, naming neither negation nor `negate`. A line of `language_feedback.md`.
-- K19. Ernest's: `ern install: matrix 0.1.0 does not build, and matrix 0.1.0 stays` reads as a contradiction where the installed version is the one refused. A line of `language_feedback.md`.
-- K20. Ernest's: `ern format --check` prints only the file's name. Dropped: guide §9.1 says what it prints.
-- K21. Ernest's: guide §6.3 has running out of memory end the program, where a foreign allocation faults. Dropped: the guide speaks of the runtime's memory, and a foreign function that fails raises, which report §12.3 words; the scheduler is K17's.
-- K22. Ernest's: what the language made harder. Dropped, each a decision: the kind's two parameters (*The step back*), a dimension's two declarations (*A dimension named by a value*), the kind as a value (*A read the boundary checks*), no operator for the product (Ernest's 70, *The step back*), no equality (*The tree in 0.14.0's forms*), and a hole that holds a name (report §2.5).
+- K15. The README's sentences that are the template's, lines 102, 108 to 114, 126 and 132, go to its tracker.
 
 ## K's list
 
-Cold read of Matrix at 5d37d52, with `ern` 0.14.0 from `/home/jocke/opt/ernest-0.14.0-matrix`, in a clone of its own, with programs of its own and a project naming the archive.
+Cold read of Matrix at 5d37d52, with `ern` 0.14.0 at the project's own prefix, in a clone of its own, with programs of its own and a project naming the archive.
 
 **What ran as the page says.** `make`, `make doc`, `make examples`, `make test` (54 + 55 cases), `make release`, `make install`, `make uninstall`, `make format`, `make clean` and `make demo` all did what the README says; the demo opened a 1280 by 960 window and wrote `build/demo/plot.ppm` at Enter and at end of input.
 

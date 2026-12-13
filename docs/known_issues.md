@@ -12,7 +12,8 @@ The lines stand under headings by what meets them, and a new line goes in its fa
 
 - **A matrix whose byte count overflows crashes the VM or is false.** Two sizes within the library's bound whose product times the element's bytes reaches 2^63, `uniform` of 1,073,741,824 by 1,073,741,824 in `float64`, end the VM in tonyrog/matrix's allocation, and `constant` of such sizes answers a matrix the host never allocated, whose `sum` runs without end (`matrix_bugs.md` 8), where a matrix only too large for the machine faults with `badarg` (design §5). It must be built on purpose: no matrix a machine holds comes near it.
 - **`softplus` is infinite for an element above about 709.78**, so reading the answer faults (design §3), where ln(1 + e^x) is about x (`matrix_bugs.md` 12).
-- **A long call holds its scheduler**: a product of large matrices stalls the processes that share its scheduler and the VM's answer to SIGTERM until it ends (design §1, `matrix_bugs.md` 13).
+- **`uniform` in `float32` may draw 1**, since tonyrog/matrix draws a `float64` and rounds it to binary32: ten matrices of 4000 by 4000 held ten such elements (design §5, `matrix_bugs.md` 14).
+- **A long call holds its scheduler**: a product of large matrices may stall other processes of its node, one waiting on a timer among them, and the VM's answer to SIGTERM until it ends (design §1, `matrix_bugs.md` 13).
 
 ## Left out while tonyrog/matrix is wrong
 

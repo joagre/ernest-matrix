@@ -8,7 +8,7 @@ The library is one module, `Matrix`, over tonyrog/matrix, the matrix library for
 
 A matrix's type names its two dimensions and its element kind (§2), so that a program whose matrices' dimension names or kinds do not fit is refused before it runs. Their sizes are values, checked where a matrix is made (§4, §5) and where two meet (§6).
 
-The library keeps no process and holds no Erlang of its own. Each call runs to its end on its caller's scheduler, so a long one holds that scheduler from the other processes it would run. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: a matrix holds its kind, which tonyrog/matrix's holds as an atom (§2); a `Dim` is given as its size, `identity`'s twice, and `dimensions` answers `size/1`'s two sizes as `Dim`s; a matrix's elements are read at its kind's scalar (§3, §7); `format/1`'s text is made a `String`; and the checks of §3 to §6 are made before the call.
+The library keeps no process and holds no Erlang of its own. Each call runs to its end on its caller's scheduler, as the last paragraph of this section says. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: a matrix holds its kind, which tonyrog/matrix's holds as an atom (§2); a `Dim` is given as its size, `identity`'s twice, and `dimensions` answers `size/1`'s two sizes as `Dim`s; a matrix's elements are read at its kind's scalar (§3, §7); `format/1`'s text is made a `String`; and the checks of §3 to §6 are made before the call.
 
 No function makes a view, a matrix whose storage is another's or a single element repeated, on which tonyrog/matrix's arithmetic reads wrong (`matrix_bugs.md` 1, 6): `transpose` calls `transpose_data/1`, and `constant` copies `constant/4`'s view into a matrix of its own.
 
@@ -43,7 +43,7 @@ No function makes a view, a matrix whose storage is another's or a single elemen
 
 A run puts tonyrog/matrix's `ebin` on the load path, and tonyrog/matrix finds its NIF in the `priv` beside it. Run without its `ebin`, a call faults with a cause such as `foreign function matrix:from_list/2: no module matrix on the load path`, and with its `ebin` and without a NIF that loads, with `foreign function matrix:from_list/2: matrix's on_load function failed` (report §12.3).
 
-A call of tonyrog/matrix runs on the scheduler of the process that makes it until it ends, since its NIFs are not dirty, so a large `multiply` holds the other processes of that scheduler for its time.
+A call of tonyrog/matrix runs on the scheduler of the process that makes it until it ends, since its NIFs are not dirty, so a large `multiply` may hold other processes of its node for its time, one waiting on a timer among them, and the node's answer to SIGTERM.
 
 ## 2. The types
 
@@ -111,7 +111,7 @@ A cause that counts writes its noun in the singular for 1: `the list has 1 row w
 
 `identity(dimension, kind)` answers the square matrix of the dimension's size, 1 on its diagonal and 0 elsewhere, a `Matrix(n, n, elem, scalar)` for a `Dim(n)`.
 
-`uniform(rows, cols, kind)` answers a matrix whose elements are drawn uniformly from 0 up to 1, 1 left out, by tonyrog/matrix's own generator, which no program seeds. It takes a float kind alone, a `Kind(elem, Float)`.
+`uniform(rows, cols, kind)` answers a matrix whose elements are drawn uniformly from 0 up to 1, 1 left out, by tonyrog/matrix's own generator, which no program seeds. A `float32` element is a `float64` draw rounded to binary32, so it may be 1. It takes a float kind alone, a `Kind(elem, Float)`.
 
 A matrix the host cannot allocate faults, the cause naming tonyrog/matrix's function and `badarg`.
 
