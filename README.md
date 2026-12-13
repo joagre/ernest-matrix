@@ -176,22 +176,17 @@ Given only a file's name, the program writes one frame there and opens no window
 
 ## Building
 
-It needs [Ernest](https://ernest-lang.org) on your `PATH`, of the release `package.conf` names or a later one, `ern 0.14.0`, and, in a checkout, git; `make release` needs `sha256sum` too. Before Ernest's 1.0 a later release may refuse the library, and the library is then brought to that release. An older `ern` stops `make` with a line that names both releases. One before 0.11.0 stops it with `ern: no job unpack`. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. A test or an example that runs `ern` by its name then runs that one, if the file is called `ern`.
+It needs [Ernest](https://ernest-lang.org) on your `PATH`: the release this repository's `package.conf` names, `ern 0.14.0`, or a later one. A checkout needs git too, and `make release` needs `sha256sum`. Before Ernest's 1.0 a later release may refuse the library, and the library is then brought to that release. An older `ern` stops `make` with a line that names both releases. One before 0.11.0 stops it with `ern: no job unpack`. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts.
 
 Where only root may write, as under `/usr/local`, `make` runs first as yourself, and `sudo env PATH="$PATH" make install` after it, so that nothing in the checkout is compiled again and its files stay yours. `make uninstall` runs as `sudo env PATH="$PATH" make uninstall`. `env PATH="$PATH"` gives root your `ern` and `erl`, which its own `PATH` may lack. Where you built with `ERN=path/to/ern`, each `sudo` line ends with the same `ERN=path/to/ern`.
 
 ```
 make            # builds: tonyrog/matrix under erl/ by its own make, then the library compiled
-make test       # in a checkout: the layout, every module's tests, test/ and the examples where they exist,
-                # a dependent's build of the library, then the documents and the design's citations,
-                # refusing any paragraph past 150 words, any sentence of
-                # a first reader's page past 35, any comment or
-                # text a user reads that names the project's history,
-                # any command whose description stands without its #,
-                # and any Ernest block of the README that no module holds
+make test       # in a checkout: every module's tests, test/ and the examples where they exist,
+                # a dependent's build of the library, and the check of the documents
 make examples   # each program of examples/ built and run, what it writes under build/examples/
 make doc        # the module pages under build/doc/, and the manual pages under build/man/man3/
-make release    # the archive, build/matrix-<version>.tar.gz, and its checksum beside it;
+make release    # make test, then the archive, build/matrix-<version>.tar.gz, and its checksum beside it;
                 # needs a released ern, and every file it carries committed
 make install    # builds, then enters the library and its manual pages into the installation of the ern that runs, by ern install
 make uninstall  # takes the library and its pages out of that installation, by ern uninstall
@@ -200,13 +195,13 @@ make demo       # in a checkout: demo/plot.ern built against the installation an
 
 Clone with `--recursive`: tonyrog/matrix is a git submodule under `erl/`. `make lib` builds it there by its own `make`, its NIF among it, with its `ebin` and `priv`. tonyrog/matrix's NIF needs a C compiler and the Erlang headers, and is compiled for x86-64 with SSE3. In a checkout, the tests and the examples take them by `--libs-dir erl`, so an example built by `make examples` runs by hand as `ern run --load-path build --libs-dir erl examples/build/xor.erc out.txt`. An unpacked archive carries them as its own `ebin` and `priv`, and the line there leaves out `--libs-dir erl`. `package.conf` names no package, so `lib/` stays empty.
 
-`make doc` writes the module pages, CommonMark, under `build/doc/`, and the manual pages, roff, under `build/man/`; a library's archive carries the module pages under `docs/modules/` and the manual pages under `docs/man/man3/`, which `man -M` reads. `make format` lays the modules out. `make clean` removes what the build wrote and each package `ern unpack` wrote beside its archive, and leaves the archives, a link under `lib/` and what tonyrog/matrix's own `make` built under `erl/`.
+`make doc` writes the module pages, CommonMark, under `build/doc/`, and the manual pages, roff, under `build/man/`; a library's archive carries the module pages under `docs/modules/` and the manual pages under `docs/man/man3/`, which `man -M` reads. `make format` lays the modules out. `make clean` removes what the build wrote, and each package `ern unpack` wrote beside its archive. It leaves the archives, a package linked under `lib/` by hand, and what tonyrog/matrix's own `make` built under `erl/`.
 
 ## The documents
 
 `src/matrix.ern` is the library's root module, and [`docs/design.md`](docs/design.md) its design; in the repository, `docs/README.md` says what each other document is.
 
-The tests live in the modules they test, which `make test` runs. `test/`, where it exists, holds tests run end to end, with the checkout as their working directory. `tools/` holds the checker of the documents, and `make test` runs both.
+The tests live in the modules they test, which `make test` runs. `test/`, where it exists, holds tests run end to end, with the checkout as their working directory, and `make test` runs them too. `tools/` holds the checker of the documents, which `make test` runs last.
 
 ## License
 
