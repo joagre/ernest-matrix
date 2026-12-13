@@ -9,6 +9,7 @@ Each release's note, newest first, from the first release on. Between releases t
 - `kind`, the kind a matrix holds, so that a function generic in a matrix's kind makes a matrix of it (design §7).
 - `==` on two `Dim`s is refused outside the module, as on two matrices and on two kinds, since none of the three derives equality. A program compares a matrix's counts by `size` (design §2).
 - Each tag, `Matrix.F32` among them, is a type with no constructor, where it was an abstract type over `Never`. A program names it as before (design §2, §3).
+- `examples/first.ern`, a whole program that multiplies two matrices and writes the product, shown in the README.
 
 ## 0.1.0, 2026-12-07
 

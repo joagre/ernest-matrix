@@ -1,0 +1,41 @@
+/// A 2 by 3 matrix multiplied by a 3 by 2, the product written as text.
+///
+/// Run with a file's name, the program writes the product there.
+
+type Row = Row
+
+type Inner = Inner
+
+type Column = Column
+
+let row = Matrix.dim(2, Row)
+
+let inner = Matrix.dim(3, Inner)
+
+let column = Matrix.dim(2, Column)
+
+export fn main() : Unit =
+    match Os.arguments {
+        [path] ->
+            writeProduct(Path(path))
+      | _ -> {
+            Io.printlnError("usage: first path");
+            Os.exit(2)
+        }
+    }
+
+// Writes the product to the path, and ends with status 1 where it cannot.
+fn writeProduct(path : Path) : Unit = {
+    let left = Matrix.fromList([[1, 2, 3], [4, 5, 6]], row, inner, Matrix.int32);
+    let right = Matrix.fromList([[1, 0], [0, 1], [1, 1]], inner, column, Matrix.int32);
+    let text = Matrix.toString(Matrix.multiply(left, right));
+    match Fs.write(path, String.toUtf8(text), 5000) {
+        Right(Unit) ->
+            Unit
+      | Left(error) -> {
+            let errorText = Io.errorText(error);
+            Io.printlnError("first: cannot write \{path}: \{errorText}");
+            Os.exit(1)
+        }
+    }
+}

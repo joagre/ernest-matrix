@@ -20,9 +20,62 @@ let hidden = Matrix.dim(4, Hidden)
 
 The sizes are values: each function that makes a matrix checks it against its `Dim`s as the program runs. Two `Dim`s of one name may still hold two sizes, so a product of two matrices whose sizes do not fit faults when it runs. No function changes a matrix: each answers a new one.
 
+[`examples/first.ern`](examples/first.ern) is a whole program that multiplies a 2 by 3 matrix by a 3 by 2 and writes the product to the file it is given:
+
+```ernest
+/// A 2 by 3 matrix multiplied by a 3 by 2, the product written as text.
+///
+/// Run with a file's name, the program writes the product there.
+
+type Row = Row
+
+type Inner = Inner
+
+type Column = Column
+
+let row = Matrix.dim(2, Row)
+
+let inner = Matrix.dim(3, Inner)
+
+let column = Matrix.dim(2, Column)
+
+export fn main() : Unit =
+    match Os.arguments {
+        [path] ->
+            writeProduct(Path(path))
+      | _ -> {
+            Io.printlnError("usage: first path");
+            Os.exit(2)
+        }
+    }
+
+// Writes the product to the path, and ends with status 1 where it cannot.
+fn writeProduct(path : Path) : Unit = {
+    let left = Matrix.fromList([[1, 2, 3], [4, 5, 6]], row, inner, Matrix.int32);
+    let right = Matrix.fromList([[1, 0], [0, 1], [1, 1]], inner, column, Matrix.int32);
+    let text = Matrix.toString(Matrix.multiply(left, right));
+    match Fs.write(path, String.toUtf8(text), 5000) {
+        Right(Unit) ->
+            Unit
+      | Left(error) -> {
+            let errorText = Io.errorText(error);
+            Io.printlnError("first: cannot write \{path}: \{errorText}");
+            Os.exit(1)
+        }
+    }
+}
+```
+
+`make examples` runs it, and it writes `build/examples/first.txt`:
+
+```text
+| 4  5|
+|10 11|
+```
+
 Beside the matrix product and the transpose, two matrices of one shape are added, subtracted and multiplied element by element with `+`, `-` and `*`, and a matrix is multiplied by a number with `Matrix.scale`. Five activations, `sigmoid`, `relu`, `leakyRelu`, `tanh` and `softplus`, come each with its derivative. A program reads a matrix back as a list of its rows by `Matrix.toList`, or as text by `Matrix.toString`. It reads too a matrix's size, its `Dim`s and its kind, and its sum, its greatest and least elements and their places.
 
-The module page says what each function does: `make doc` writes it under `build/doc/`, and the release archive carries it under `docs/modules/`. Two programs show it below: a network that learns XOR, where the types refuse a transpose in the wrong place, and 4096 points in a cube turning in a window, drawn with [Epx](https://github.com/joagre/ernest-epx).
+The module page says what each function does: `make doc` writes it under `build/doc/`, and the release archive carries it under `docs/modules/`. Two larger programs show it below: a network that learns XOR, where the types refuse a transpose in the wrong place, and 4096 points in a cube turning in a window, drawn with [Epx](https://github.com/joagre/ernest-epx).
 
 ## Using the library
 
