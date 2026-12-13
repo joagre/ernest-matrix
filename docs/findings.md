@@ -5,7 +5,6 @@ The release review of 0.2.0, on `5d37d52`: K, the cold reader, alone, as `full_r
 ## The lines
 
 - K9. No smallest complete program between `Matrix.dim` and the XOR example. The user's decision.
-- K15. The README's sentences that are the template's, lines 102, 108 to 114, 126 and 132, go to its tracker.
 
 ## K's list
 
