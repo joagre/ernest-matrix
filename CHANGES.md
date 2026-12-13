@@ -2,13 +2,19 @@
 
 Each release's note, newest first, from the first release on. Between releases the next release's section stands first, headed `## x.y.z, unreleased`, and each change writes its lines there in its commit; the release step dates the heading before its tag and copies the section to the release on GitHub, so that the note is written once (`docs/release.md`). In the repository, `docs/release.md` says what a section holds.
 
-## 0.2.0, unreleased
+## 0.2.0, 2026-12-13
+
+Built with `ern 0.14.0`, from Ernest's archive `ern-0.14.0.tar.gz`, the least release it builds with, so an older `ern` refuses it; tonyrog/matrix stays pinned at `49bf2ce`. A program of 0.1.0 moves to Ernest 0.14.0 and names its dimensions as the first line says. `make install` and `ern install` enter the module's manual page, which `man Ernest.Matrix` reads.
 
 - `dim` takes the dimension's name as a value, `Matrix.dim(100, Feature)`, and a dimension name is a type of one value, `type Feature = Feature`, so that a `Dim` takes its name at the call, with no annotation to forget. A program of 0.1.0 writes each `Matrix.dim(size)` as `Matrix.dim(size, Name)`, drops its annotation, and declares each dimension name `type Name = Name` in place of `type Name = Name(Never)` (design §2, §4).
 - `dimensions`, a matrix's `Dim`s of its rows and of its columns, of the names its type gives them, so that a function generic in a matrix's dimensions makes a matrix of them whose two `Dim`s, swapped, are refused when the program is compiled (design §4, §7).
 - `kind`, the kind a matrix holds, so that a function generic in a matrix's kind makes a matrix of it (design §7).
 - `==` on two `Dim`s is refused outside the module, as on two matrices and on two kinds, since none of the three derives equality. A program compares a matrix's counts by `size` (design §2).
 - Each tag, `Matrix.F32` among them, is a type with no constructor, where it was an abstract type over `Never`. A program names it as before (design §2, §3).
+- A long call, a large `multiply`, may stall other processes of the node, not only those of its scheduler, and the node does not answer SIGTERM until it returns (design §1).
+- A kind is bound to its node, as a matrix is, so the compiler refuses one on its way to another node; a `Dim` is not (design §3).
+- `uniform` in `float32` may answer 1, since tonyrog/matrix rounds a `float64` draw to binary32 (design §5).
+- A matrix the host cannot allocate faults with `badarg`, `constant`'s naming `matrix:copy/1`, but at some sizes from 2^61 bytes the node ends in a segmentation fault instead (design §5).
 - `examples/first.ern`, a whole program that multiplies two matrices and writes the product, shown in the README.
 - `fromList`'s cause of an element outside its kind's range names the element before its place, `the element 300 at row 2, column 3 is outside int8's range` (design §5).
 
