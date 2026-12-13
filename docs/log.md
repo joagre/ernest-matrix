@@ -318,3 +318,7 @@ Two of the review's findings on Ernest's pages go to Ernest after the release, o
 ## The template's 0.14.2
 
 *2026-12-13.* `ernest-template` `v0.14.2` (`16e4b06`, signed) is taken. It answers the template's 39, the four README sentences K read twice at 0.2.0's review, and carries Http's 38 and Epx's 40. The Makefile takes the template's change, its head reading true for a library and `make release` refusing first outside a checkout, beside the library's variables and its `demo` target. `docs/build.md` comes whole. The README's *Building* and *The documents* take the tag's lines: Ernest's release in two sentences that keep `ern 0.14.0`, the sentence on a file called `ern` gone, the `make test` line saying what a user runs it for, `make release` naming `make test`, `make clean` in two sentences, and `tools/` run last. The README keeps "library" for "program", and its own ending for `make clean`, tonyrog/matrix's `make` under `erl/`. No other file of the template's changed.
+
+## The template's 0.14.3
+
+*2026-12-13.* `ernest-template` `v0.14.3` (`e678803`, signed) is taken. It answers the template's 41, which Matrix 0.2.0 showed from the steps' own order. `docs/release.md`, whole, has the round run once the note and the release's commit are made, and read the release's section of `CHANGES.md` beside what K reads. A second round reads only the lines the first round's fixes wrote, the session reads back what the second fixes, a third runs only on the user's word, and the tag stands on the commit of the last round's fixes. No other file changes.
