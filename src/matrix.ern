@@ -197,7 +197,7 @@ export fn dim(size : Int, name : n) : Dim(n) =
 /// - each row's count of elements against `cols`'s size, from the first row:
 ///   `row 2 has 3 elements where its Dim is 4`;
 /// - each element against the kind's range, row by row:
-///   `the element at row 2, column 3, 300, is outside int8's range`.
+///   `the element 300 at row 2, column 3 is outside int8's range`.
 ///
 /// A row and a column are counted from 0.
 export fn fromList(list : List(List(scalar)),
@@ -243,9 +243,9 @@ fn checkElements(rowIndex : Int, row : List(scalar), kind : Kind(elem, scalar)) 
                  fn(#(columnIndex, element)) =
                      Option.forEach(kind.check(element),
                                     fn(text) =
-                                        fault("the element at row \{rowIndex}, column "
-                                                  <> "\{columnIndex}, \{text}, is outside "
-                                                  <> "\{kind.name}'s range")))
+                                        fault("the element \{text} at row \{rowIndex}, column "
+                                                  <> "\{columnIndex} is outside \{kind.name}'s "
+                                                  <> "range")))
 
 // The count with its noun, in the singular for 1.
 fn counted(count : Int, noun : String) : String =
@@ -895,9 +895,9 @@ fn holdsRange(kind : Kind(elem, Int), least : Int, largest : Int) : Test.Result 
                Test.equal(#(toList(scale(ones, least)), toList(scale(ones, largest))),
                           #([[least]], [[largest]])),
                Test.faults(fn() = fromList([[0, above]], one, two, kind),
-                           "the element at row 0, column 1, \{above}, is outside \{name}'s range"),
+                           "the element \{above} at row 0, column 1 is outside \{name}'s range"),
                Test.faults(fn() = fromList([[below, 0]], one, two, kind),
-                           "the element at row 0, column 0, \{below}, is outside \{name}'s range"),
+                           "the element \{below} at row 0, column 0 is outside \{name}'s range"),
                Test.faults(fn() = constant(above, one, one, kind),
                            "\{above} is outside \{name}'s range"),
                Test.faults(fn() = constant(below, one, one, kind),
@@ -918,9 +918,9 @@ let holdsFloatRanges = Test.Case(name = "holds each float kind's range", run = f
                                           float32)),
                           [[-3.4028234663852886e38, 3.4028234663852886e38]]),
                Test.faults(fn() = fromList([[0.0, 3.402823466385289e38]], one, two, float32),
-                           "the element at row 0, column 1, 3.402823466385289e38, is outside float32's range"),
+                           "the element 3.402823466385289e38 at row 0, column 1 is outside float32's range"),
                Test.faults(fn() = fromList([[-3.402823466385289e38, 0.0]], one, two, float32),
-                           "the element at row 0, column 0, -3.402823466385289e38, is outside float32's range"),
+                           "the element -3.402823466385289e38 at row 0, column 0 is outside float32's range"),
                Test.faults(fn() = constant(-1.0e39, one, one, float32),
                            "-1.0e39 is outside float32's range"),
                Test.equal(toList(scale(constant(1.0, one, one, float32), 3.4028234663852886e38)),
@@ -1289,14 +1289,14 @@ let faultsOnARowsCount =
     })
 
 // design §5: fromList faults on an element outside its kind's range, naming
-// its row, its column, itself and the kind.
+// itself, its row, its column and the kind.
 let faultsOnAnElement =
     Test.Case(name = "faults on an element outside its kind's range", run = fn() = {
         let two = dim(2, Two);
         passedAll([Test.faults(fn() = fromList([[1, 2], [300, 4]], two, two, int8),
-                               "the element at row 1, column 0, 300, is outside int8's range"),
+                               "the element 300 at row 1, column 0 is outside int8's range"),
                    Test.faults(fn() = fromList([[1.0, 1.0e300], [3.0, 4.0]], two, two, float32),
-                               "the element at row 0, column 1, 1.0e300, is outside float32's range")])
+                               "the element 1.0e300 at row 0, column 1 is outside float32's range")])
     })
 
 // design §5: fromList checks the count of rows, then each row's count from the
@@ -1312,7 +1312,7 @@ let checksInOrder =
                              Test.faults(fn() = fromList([[1], [1, 2, 3]], two, two, int8),
                                          "row 0 has 1 element where its Dim is 2"),
                              Test.faults(fn() = fromList([[1, 300], [400, 2]], two, two, int8),
-                                         "the element at row 0, column 1, 300, is outside int8's range")])
+                                         "the element 300 at row 0, column 1 is outside int8's range")])
               })
 
 // design §5: constant makes a matrix whose every element is its value.
