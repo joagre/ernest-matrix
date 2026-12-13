@@ -4,7 +4,7 @@
 
 Matrix is a typed matrix library for [Ernest](https://ernest-lang.org): a matrix's type names its two dimensions and its element kind. A program that multiplies two matrices whose dimensions' names do not fit, or that mixes two element kinds, is refused before it runs. It stands over [tonyrog/matrix](https://github.com/tonyrog/matrix), Tony Rogvall's matrix library for Erlang, whose NIF computes with SIMD kernels.
 
-A matrix of features by samples, of 32-bit floats, is a `Matrix.Matrix(Feature, Sample, Matrix.F32, Float)`. `F32` is the element kind's tag, and `Float` the type an element reads as. The matrix product reads as its type:
+A matrix of features by samples, of 32-bit floats, is a `Matrix.Matrix(Feature, Sample, Matrix.F32, Float)`. `F32` tags the kind the elements are held in, 32-bit floats, and `Float` is the Ernest type an element reads as. The type names both, since Ernest cannot derive one from the other. The matrix product reads as its type:
 
 ```
 Matrix.multiply : (Matrix(m, k, e, s), Matrix(k, n, e, s)) -> Matrix(m, n, e, s)
@@ -18,15 +18,35 @@ type Hidden = Hidden
 let hidden = Matrix.dim(4, Hidden)
 ```
 
-Every function that makes a matrix checks it against those sizes where it runs. Two `Dim`s of one name may still hold two sizes, so a product of two matrices whose sizes do not fit faults when it runs. No function changes a matrix: each answers a new one.
+The sizes are values: each function that makes a matrix checks it against its `Dim`s as the program runs. Two `Dim`s of one name may still hold two sizes, so a product of two matrices whose sizes do not fit faults when it runs. No function changes a matrix: each answers a new one.
 
-Beside the matrix product and the transpose, two matrices of one shape are added, subtracted and multiplied element by element with `+`, `-` and `*`, and a matrix is multiplied by a number with `Matrix.scale`. Each activation a network takes, `sigmoid`, `relu`, `leakyRelu`, `tanh` and `softplus`, comes with its derivative. A matrix reads back as its rows, by `Matrix.toList`, as text, and as its size, its `Dim`s, its kind, its sum, its greatest and least elements and their places.
+Beside the matrix product and the transpose, two matrices of one shape are added, subtracted and multiplied element by element with `+`, `-` and `*`, and a matrix is multiplied by a number with `Matrix.scale`. Five activations, `sigmoid`, `relu`, `leakyRelu`, `tanh` and `softplus`, come each with its derivative. A program reads a matrix back as a list of its rows by `Matrix.toList`, or as text by `Matrix.toString`. It reads too a matrix's size, its `Dim`s and its kind, and its sum, its greatest and least elements and their places.
 
 The module page says what each function does: `make doc` writes it under `build/doc/`, and the release archive carries it under `docs/modules/`. Two programs show it below: a network that learns XOR, where the types refuse a transpose in the wrong place, and 4096 points in a cube turning in a window, drawn with [Epx](https://github.com/joagre/ernest-epx).
 
 ## Using the library
 
-`make install` in a checkout, or `ern install matrix-<version>.tar.gz` with an archive from the [releases](https://github.com/joagre/ernest-matrix/releases), enters Matrix into the installation of the `ern` that runs, where a program started outside a package finds it. Each also enters the module's manual page, which `man Ernest.Matrix` reads. A project names it in its `package.conf` instead, by the archive's URL and the digest its `.sha256` holds, and `ern unpack` puts it under `lib/` from the archive saved there as `lib/matrix-<version>.tar.gz` (Ernest's guide §9.6). Either way a program calls it as `Matrix` and needs nothing more: tonyrog/matrix's code and NIF come in the package. The archive's NIF is a binary for Linux on x86-64, built for the release, and loads nowhere else; a checkout compiles it with SSE3, for x86-64 alone.
+`make install` in a checkout, or `ern install matrix-<version>.tar.gz` with an archive from the [releases](https://github.com/joagre/ernest-matrix/releases), enters Matrix into the installation of the `ern` that runs, where a program started outside a package finds it. Each also enters the module's manual page, which `man Ernest.Matrix` reads where that `ern`'s directory is on your `PATH`.
+
+A project takes Matrix instead by an entry in its `package.conf`, the archive's URL and the digest its `.sha256` holds:
+
+```json
+{
+  "ernest": "0.14.0",
+  "packages": [
+    {
+      "name": "matrix",
+      "version": "0.2.0",
+      "url": "https://github.com/joagre/ernest-matrix/releases/download/v0.2.0/matrix-0.2.0.tar.gz",
+      "sha256": "<the 64 hexadecimal digits of matrix-0.2.0.tar.gz.sha256>"
+    }
+  ]
+}
+```
+
+The archive is saved as `lib/matrix-0.2.0.tar.gz`, and `ern unpack` unpacks it there, or names the archive to download where it is missing (Ernest's guide §9.6).
+
+Either way a program calls it as `Matrix` and needs nothing more: tonyrog/matrix's code and NIF come in the package. The archive's NIF is a binary for Linux on x86-64, built for the release, and loads nowhere else; a checkout compiles it with SSE3, for x86-64 alone.
 
 ## Learning XOR
 
@@ -82,11 +102,11 @@ XOR of 0 0, 0 1, 1 0 and 1 1:
 
 [`demo/plot.ern`](https://github.com/joagre/ernest-matrix/blob/main/demo/plot.ern), in the repository, draws 4096 random points in a cube, turning a little each frame and pulsing, in perspective: a port of `start()` in Tony Rogvall's `epx_random_3d_plot.erl`, from [tonyrog/epx_demo](https://github.com/tonyrog/epx_demo). The points are a `Matrix(Four, Points, F32, Float)`, a column of x, y, z and w for each. Each frame turns, pulses and projects them by products with a `Matrix(Four, Four, F32, Float)`, and reads their rows once by `Matrix.toList`. It draws each point as a small square, the nearer the brighter.
 
-One frame, as the program writes it when given only a file's name:
+One frame, which the program writes with no window when given only a file's name, as `ern run plot.erc plot.ppm` does in `demo/` after `ern build plot.ern`:
 
 ![4096 green points filling a cube seen from near a corner, in perspective, on black](assets/plot.png)
 
-It runs in a directory with no `package.conf`, so that Ernest builds it against the installation's packages, into which you enter both libraries. `make install` enters Matrix. Epx's release archive, `epx-0.5.0.tar.gz`, and its checksum, `epx-0.5.0.tar.gz.sha256`, are on [its release page](https://github.com/joagre/ernest-epx/releases/tag/v0.5.0); check the archive first, since `ern install` checks no digest. Where only root may write the installation, each install runs under `sudo env PATH="$PATH"`, as *Building* says.
+`demo/` has no `package.conf`, so Ernest builds the demo against the installation of the `ern` that runs, and both libraries are entered there first. `make install` enters Matrix. Epx's release archive, `epx-0.5.0.tar.gz`, and its checksum, `epx-0.5.0.tar.gz.sha256`, are on [its release page](https://github.com/joagre/ernest-epx/releases/tag/v0.5.0); check the archive first, since `ern install` checks no digest. Where only root may write the installation, each install runs under `sudo env PATH="$PATH"`, as *Building* says.
 
 ```
 make install                          # enters Matrix into the installation of the ern that runs
@@ -121,7 +141,7 @@ make uninstall  # takes the library and its pages out of that installation, by e
 make demo       # in a checkout: demo/plot.ern built against the installation and run in a window
 ```
 
-Clone with `--recursive`: tonyrog/matrix is a git submodule under `erl/`. `make lib` builds it there by its own `make`, its NIF among it, with its `ebin` and `priv`. The tests and the examples take them by `--libs-dir erl`, so an example built by `make examples` runs by hand as `ern run --load-path build --libs-dir erl examples/build/xor.erc out.txt`. Its NIF needs a C compiler and the Erlang headers, and is compiled for x86-64 with SSE3. `lib/` holds the packages `package.conf` names, and it names none.
+Clone with `--recursive`: tonyrog/matrix is a git submodule under `erl/`. `make lib` builds it there by its own `make`, its NIF among it, with its `ebin` and `priv`. In a checkout, the tests and the examples take them by `--libs-dir erl`, so an example built by `make examples` runs by hand as `ern run --load-path build --libs-dir erl examples/build/xor.erc out.txt`. An unpacked archive carries them as its own `ebin` and `priv`, and the line there leaves out `--libs-dir erl`. Its NIF needs a C compiler and the Erlang headers, and is compiled for x86-64 with SSE3. `package.conf` names no package, so `lib/` stays empty.
 
 `make doc` writes the module pages, CommonMark, under `build/doc/`, and the manual pages, roff, under `build/man/`; a library's archive carries the module pages under `docs/modules/` and the manual pages under `docs/man/man3/`, which `man -M` reads. `make format` lays the modules out. `make clean` removes what the build wrote and each package `ern unpack` wrote beside its archive, and leaves the archives, a link under `lib/` and what tonyrog/matrix's own `make` built under `erl/`.
 

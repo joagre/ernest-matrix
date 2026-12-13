@@ -12,23 +12,28 @@
 /// and where two matrices meet. No function writes a matrix: each answers a
 /// new one.
 ///
-/// Each call runs to its end on its caller's scheduler, so a long one, a
-/// large `multiply`, holds that scheduler from the other processes it would
-/// run.
+/// Each call runs to its end on its caller's scheduler. A long one, a large
+/// `multiply`, may hold other processes of the node until it returns, one
+/// waiting on a timer among them, and the node's answer to SIGTERM. A matrix
+/// the host cannot allocate faults, the cause naming tonyrog/matrix's
+/// function and `badarg`.
 ///
-/// A run puts tonyrog/matrix's `ebin` on the load path, and its NIF stands
-/// in the `priv` beside it. A program that takes Matrix installed, or as a
-/// package its `package.conf` names, needs nothing more: the package brings
-/// both.
+/// A program that takes Matrix installed, or as a package its `package.conf`
+/// names, needs nothing more: the package brings tonyrog/matrix and its NIF,
+/// and `ern run` finds them.
 ///
 /// since 0.1.0
 
-/// A matrix of tonyrog/matrix: `rows` and `cols` name its dimensions,
-/// `elem` tags its element kind, and `scalar` is the type an element reads
-/// as, `Int` or `Float`. It derives no equality, so `==` on two matrices is
-/// a type error outside the module; two matrices are compared by their
-/// `toList`. `Io.show` writes a matrix as `<abstract>`, and `toString`
-/// writes its elements.
+/// A matrix of tonyrog/matrix: `rows` and `cols` name its dimensions, `elem`
+/// tags its element kind, and `scalar` is the type an element reads as, `Int`
+/// or `Float`. It derives no equality, so `==` on two matrices is a type
+/// error outside the module; two matrices are compared by their `toList`.
+/// `Io.show` writes a matrix as `<abstract>`, and `toString` writes its
+/// elements.
+///
+/// A matrix is bound to its node, as Ernest's report §3.11 says: a process of
+/// the node may be sent one, and the compiler refuses one on its way to
+/// another node.
 export abstract type Matrix(rows, cols, elem, scalar) =
     Matrix(host : HostMatrix, kind : Kind(elem, scalar))
 
@@ -158,17 +163,17 @@ foreign fn integerMinimum(host : HostMatrix) : Int =
 // Dimensions
 //
 
-/// A dimension's size, its count of rows or of columns, named by the type
-/// of `name`, the dimension name: `let feature = Matrix.dim(100, Feature)`.
-/// A size is from 1 to 4,294,967,295: one below faults with the cause
-/// `a dimension's size is below 1`, and one beyond with
+/// A dimension's size, its count of rows or of columns. The type of `name`
+/// names the dimension: `let feature = Matrix.dim(100, Feature)` is a
+/// `Dim(Feature)`. A size is from 1 to 4,294,967,295: one below faults with
+/// the cause `a dimension's size is below 1`, and one beyond with
 /// `a dimension's size is beyond 4294967295`.
 ///
 /// A value of any type names a `Dim` by its type, so `dim(100, "features")`
-/// and `dim(4, "samples")` are both a `Dim(String)`, of one name. A program
-/// gives each dimension name one size: two `Dim`s of one name may hold
-/// different sizes, which the types do not refuse, and a function of two
-/// matrices whose sizes do not fit faults.
+/// and `dim(4, "samples")` are both a `Dim(String)`, of one name. Two `Dim`s
+/// of one name may hold different sizes, which the types do not refuse, and a
+/// function of two matrices whose sizes then do not fit faults. A program
+/// that gives each name one size meets no such fault.
 export fn dim(size : Int, name : n) : Dim(n) =
     if size < 1 then
         fault("a dimension's size is below 1")
@@ -182,11 +187,17 @@ export fn dim(size : Int, name : n) : Dim(n) =
 //
 
 /// The matrix whose rows are the lists of `list`, in order. It checks these
-/// in order, and faults at the first that does not hold:
+/// in order, and faults at the first that does not hold, with the cause
+/// shown:
 ///
-/// - the count of rows against `rows`'s size;
-/// - each row's count of elements against `cols`'s size, from the first row;
-/// - each element against the kind's range, row by row.
+/// - the count of rows against `rows`'s size,
+///   `the list has 3 rows where its Dim is 4`;
+/// - each row's count of elements against `cols`'s size, from the first row,
+///   `row 2 has 3 elements where its Dim is 4`;
+/// - each element against the kind's range, row by row,
+///   `the element at row 2, column 5, 300, is outside int8's range`.
+///
+/// A row and a column are counted from 0.
 export fn fromList(list : List(List(scalar)),
                    Dim(rowCount) as rows : Dim(rows),
                    Dim(columnCount) as cols : Dim(cols),
@@ -238,8 +249,8 @@ fn checkElements(rowIndex : Int, row : List(scalar), kind : Kind(elem, scalar)) 
 fn counted(count : Int, noun : String) : String =
     if count == 1 then "1 \{noun}" else "\{count} \{noun}s"
 
-/// The matrix whose every element is `value`, a matrix of its own; a
-/// `value` outside the kind's range faults.
+/// The matrix whose every element is `value`. A `value` outside the kind's
+/// range faults: `300 is outside int8's range`.
 export fn constant(value : scalar,
                    Dim(rowCount) as rows : Dim(rows),
                    Dim(columnCount) as cols : Dim(cols),
@@ -272,9 +283,10 @@ export fn identity(Dim(size) as dimension : Dim(n),
 foreign fn rawIdentity(rowCount : Int, columnCount : Int, kind : Foreign.Term) : HostMatrix =
     "matrix:identity/3"
 
-/// A matrix whose elements are drawn uniformly from 0 up to 1, 1 left out,
-/// by tonyrog/matrix's own generator, which no program seeds. It takes a
-/// float kind alone.
+/// A matrix whose elements are drawn uniformly from 0 up to 1, 1 left out, by
+/// tonyrog/matrix's own generator, which no program seeds. A `float32`
+/// element is a `float64` draw rounded to binary32, so it may be 1. It takes
+/// a float kind alone.
 export fn uniform(Dim(rowCount) as rows : Dim(rows),
                   Dim(columnCount) as cols : Dim(cols),
                   kind : Kind(elem, Float)) : Matrix(rows, cols, elem, Float) =
@@ -288,9 +300,11 @@ foreign fn rawUniform(rowCount : Int, columnCount : Int, kind : Foreign.Term) : 
 //
 
 /// The matrix product. It faults where the left's count of columns is not
-/// the right's count of rows, which two `Dim`s of one name holding
-/// different sizes allow. On an integer kind it wraps, as `+`, `-` and `*`
-/// do. `*` is the product element by element.
+/// the right's count of rows:
+/// `the left matrix has 100 columns where the right has 50 rows`. Two `Dim`s
+/// of one name that hold different sizes let that happen. On an integer
+/// kind it wraps, as `+`, `-` and `*` do. `*` is the product element by
+/// element.
 export fn multiply(left : Matrix(rows, inner, elem, scalar),
                    right : Matrix(inner, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) = {
     let #(_, leftColumns) = size(left);
@@ -316,9 +330,9 @@ export fn transpose(matrix : Matrix(rows, cols, elem, scalar)) : Matrix(cols, ro
 foreign fn rawTranspose(host : HostMatrix) : HostMatrix =
     "matrix:transpose_data/1"
 
-/// The sum, element by element, of two matrices of one size; two of
-/// different sizes fault. On an integer kind it wraps, as 100 + 100 in
-/// `int8` is -56.
+/// The sum, element by element, of two matrices of one size. Two of different
+/// sizes fault: `the matrices are 100 by 4 and 50 by 4`. On an integer kind
+/// it wraps, as 100 + 100 in `int8` is -56.
 export fn Matrix.+(left : Matrix(rows, cols, elem, scalar),
                    right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) = {
     checkSameSize(left, right);
@@ -328,8 +342,9 @@ export fn Matrix.+(left : Matrix(rows, cols, elem, scalar),
 foreign fn add(left : HostMatrix, right : HostMatrix) : HostMatrix =
     "matrix:add/2"
 
-/// The difference, element by element, of two matrices of one size; two of
-/// different sizes fault. On an integer kind it wraps.
+/// The difference, element by element, of two matrices of one size. Two of
+/// different sizes fault: `the matrices are 100 by 4 and 50 by 4`. On an
+/// integer kind it wraps.
 export fn Matrix.-(left : Matrix(rows, cols, elem, scalar),
                    right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) = {
     checkSameSize(left, right);
@@ -339,9 +354,9 @@ export fn Matrix.-(left : Matrix(rows, cols, elem, scalar),
 foreign fn subtract(left : HostMatrix, right : HostMatrix) : HostMatrix =
     "matrix:subtract/2"
 
-/// The product, element by element, of two matrices of one size; two of
-/// different sizes fault. On an integer kind it wraps. The matrix product
-/// is `multiply`.
+/// The product, element by element, of two matrices of one size. Two of
+/// different sizes fault: `the matrices are 100 by 4 and 50 by 4`. On an
+/// integer kind it wraps. The matrix product is `multiply`.
 export fn Matrix.*(left : Matrix(rows, cols, elem, scalar),
                    right : Matrix(rows, cols, elem, scalar)) : Matrix(rows, cols, elem, scalar) = {
     checkSameSize(left, right);
@@ -363,8 +378,8 @@ fn checkSameSize(left : Matrix(rows, cols, elem, scalar),
         fault("the matrices are \{leftRows} by \{leftColumns} and \{rightRows} by \{rightColumns}")
 }
 
-/// Each element times `factor`. A `factor` outside the matrix's kind's
-/// range faults. On an integer kind it wraps.
+/// Each element times `factor`. A `factor` outside the matrix's kind's range
+/// faults: `300 is outside int8's range`. On an integer kind it wraps.
 export fn scale(matrix : Matrix(rows, cols, elem, scalar),
                 factor : scalar) : Matrix(rows, cols, elem, scalar) = {
     checkValue(factor, matrix.kind);
@@ -443,8 +458,8 @@ export fn tanhPrime(matrix : Matrix(rows, cols, elem, Float)) : Matrix(rows, col
 foreign fn rawTanhPrime(host : HostMatrix, tanh : HostMatrix) : HostMatrix =
     "matrix:tanh_prime/2"
 
-/// Each element x's softplus, ln(1 + e^x), infinite for an x above about
-/// 709.78, so that reading the answer faults, as `toList` says. It takes a
+/// Each element x's softplus, ln(1 + e^x). Of an x above about 709.78 it is
+/// infinite, and `toList` and `toString` fault on such an element. It takes a
 /// float kind alone.
 export fn softplus(matrix : Matrix(rows, cols, elem, Float)) : Matrix(rows, cols, elem, Float) =
     Matrix(host = rawSoftplus(matrix.host), kind = matrix.kind)
@@ -493,16 +508,19 @@ foreign fn charactersToBinary(characters : Foreign.Term) : String =
 export fn sum(matrix : Matrix(rows, cols, elem, scalar)) : scalar =
     matrix.kind.sum(matrix.host)
 
-/// The matrix's greatest element, read by its kind as `toList` reads one.
+/// The matrix's greatest element, read by its kind as `toList` reads one. It
+/// may pass over an element that is no number in the host.
 export fn maximum(matrix : Matrix(rows, cols, elem, scalar)) : scalar =
     matrix.kind.maximum(matrix.host)
 
-/// The matrix's least element, read by its kind as `toList` reads one.
+/// The matrix's least element, read by its kind as `toList` reads one. It may
+/// pass over an element that is no number in the host.
 export fn minimum(matrix : Matrix(rows, cols, elem, scalar)) : scalar =
     matrix.kind.minimum(matrix.host)
 
-/// The place of the matrix's greatest element, `#(row, column)`, each
-/// counted from 0, the first in row order where several are equal.
+/// The place of the matrix's greatest element, `#(row, column)`, each counted
+/// from 0, the first in row order where several are equal. Where an element
+/// is no number in the host, the place answered may be that element's.
 export fn argmax(matrix : Matrix(rows, cols, elem, scalar)) : #(Int, Int) =
     countedFromZero(rawArgmax(matrix.host))
 
@@ -511,7 +529,8 @@ foreign fn rawArgmax(host : HostMatrix) : #(Int, Int) =
     "matrix:argmax/1"
 
 /// The place of the matrix's least element, `#(row, column)`, each counted
-/// from 0, the first in row order where several are equal.
+/// from 0, the first in row order where several are equal. Where an element
+/// is no number in the host, the place answered may be that element's.
 export fn argmin(matrix : Matrix(rows, cols, elem, scalar)) : #(Int, Int) =
     countedFromZero(rawArgmin(matrix.host))
 
@@ -524,7 +543,8 @@ fn countedFromZero(#(row, column) : #(Int, Int)) : #(Int, Int) =
     #(row - 1, column - 1)
 
 /// For each column from the first, the row of its greatest element, counted
-/// from 0, the first where several are equal.
+/// from 0, the first where several are equal. Where an element is no number
+/// in the host, the row answered may be that element's.
 export fn argmaxByColumn(matrix : Matrix(rows, cols, elem, scalar)) : List(Int) =
     match integers(argmaxAlong(matrix.host, 1)) {
         [indexes] -> List.map(indexes, fn(index) = index - 1)
