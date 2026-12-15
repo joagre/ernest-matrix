@@ -322,3 +322,7 @@ Two of the review's findings on Ernest's pages go to Ernest after the release, o
 ## The template's 0.14.3
 
 *2026-12-13.* `ernest-template` `v0.14.3` (`e678803`, signed) is taken. It answers the template's 41, which Matrix 0.2.0 showed from the steps' own order. `docs/release.md`, whole, has the round run once the note and the release's commit are made, and read the release's section of `CHANGES.md` beside what K reads. A second round reads only the lines the first round's fixes wrote, the session reads back what the second fixes, a third runs only on the user's word, and the tag stands on the commit of the last round's fixes. No other file changes.
+
+## The template's 0.14.4
+
+*2026-12-15.* `ernest-template` `v0.14.4` (`3287f7e`, signed) is taken. `docs/release.md`, whole, has a patch's readers take Ernest's rule: K reads only the diff of what it reads since the last release's tag, and C, where it runs, only each part of its area where the patch added a process, a protocol or a table of state. No other file changes.
