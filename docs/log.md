@@ -326,3 +326,7 @@ Two of the review's findings on Ernest's pages go to Ernest after the release, o
 ## The template's 0.14.4
 
 *2026-12-15.* `ernest-template` `v0.14.4` (`3287f7e`, signed) is taken. `docs/release.md`, whole, has a patch's readers take Ernest's rule: K reads only the diff of what it reads since the last release's tag, and C, where it runs, only each part of its area where the patch added a process, a protocol or a table of state. No other file changes.
+
+## The template's 0.14.5
+
+*2026-12-19.* `ernest-template` `v0.14.5` (`6f14ab8`, signed) is taken. It answers the template's 43, from ernest-httpd's cold reader. The Makefile, whole but for its variables and the `demo` target, has `make install` in a checkout refuse where git does not answer, before anything is installed; `make test` and `make release` refuse first where `tools/` or `.git` does not stand, as in GitHub's source download; and `make release` refuse first where `sha256sum` is not found. `docs/build.md`, whole, and the Makefile's comments no longer say that `make release` runs `make doc`. The README's *Building* names the three targets that need git in a checkout.
