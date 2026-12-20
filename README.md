@@ -89,19 +89,19 @@ A project takes Matrix instead by an entry in its `package.conf`, the archive's 
 
 ```json
 {
-  "ernest": "0.14.0",
+  "ernest": "0.15.0",
   "packages": [
     {
       "name": "matrix",
-      "version": "0.2.0",
-      "url": "https://github.com/joagre/ernest-matrix/releases/download/v0.2.0/matrix-0.2.0.tar.gz",
-      "sha256": "<the 64 hexadecimal digits of matrix-0.2.0.tar.gz.sha256>"
+      "version": "0.3.0",
+      "url": "https://github.com/joagre/ernest-matrix/releases/download/v0.3.0/matrix-0.3.0.tar.gz",
+      "sha256": "<the 64 hexadecimal digits of matrix-0.3.0.tar.gz.sha256>"
     }
   ]
 }
 ```
 
-Download the archive to `lib/matrix-0.2.0.tar.gz`. `ern unpack` reads no network: it checks the archive's digest and unpacks it there, and where the archive is missing it names the URL and the place (Ernest's guide §9.6).
+Download the archive to `lib/matrix-0.3.0.tar.gz`. `ern unpack` reads no network: it checks the archive's digest and unpacks it there, and where the archive is missing it names the URL and the place (Ernest's guide §9.6).
 
 Either way a program calls it as `Matrix` and needs nothing more: tonyrog/matrix's code and NIF come in the package.
 
