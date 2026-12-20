@@ -4,12 +4,12 @@ Each release's note, newest first, from the first release on. Between releases t
 
 ## 0.3.0, 2026-12-20
 
-Built with `ern 0.15.0`, from Ernest's archive `ern-0.15.0.tar.gz`, the least release it builds with, so an older `ern` refuses it with a line that names both releases. tonyrog/matrix stays pinned at `49bf2ce`. The library is 0.2.0's, which builds and runs on Ernest 0.15.0 as well: a program of 0.2.0 that moves names 0.3.0's archive and changes nothing else.
+Built with `ern 0.15.0`, from Ernest's archive `ern-0.15.0.tar.gz`, the least release it builds with, so an older `ern` refuses it with a line that names both releases. tonyrog/matrix stays pinned at `49bf2ce`. The library is 0.2.0's, which builds and runs on Ernest 0.15.0 as well: a program of 0.2.0 that moves to 0.3.0 names its archive and changes nothing else.
 
 - The archive names no path of the checkout it was made in, and its Erlang modules under `ebin/` carry no debug information.
 - `make lib` in a checkout lays tonyrog/matrix's Erlang and NIF out in `ebin/` and `priv/` at its top, as the archive holds them, so that a checkout, once built, loads them when linked as `lib/matrix` in another program; `make clean` removes them (README, *Building*).
 - `make install` in a checkout installs `LICENSE` with the package.
-- `make install`, `make test` and `make release` in a checkout refuse where git does not answer, saying so, where `make install` stopped at `ern install: stage/matrix-0.2.0: holds no src` and `make release` at the shell's `git: not found`.
+- `make install`, `make test` and `make release` in a checkout refuse where git does not answer, saying so. In 0.2.0 `make install` stopped at `ern install: stage/matrix-0.2.0: holds no src`, `make test` ran every case before `docs: git ls-files failed`, and `make release` stopped at the shell's `git: not found`.
 - `make test` says that `make format` lays out a module it names as not laid out, where it named the module alone.
 
 ## 0.2.0, 2026-12-13
