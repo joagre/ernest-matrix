@@ -101,7 +101,9 @@ A project takes Matrix instead by an entry in its `package.conf`, the archive's 
 
 Download the archive to `lib/matrix-0.2.0.tar.gz`. `ern unpack` reads no network: it checks the archive's digest and unpacks it there, and where the archive is missing it names the URL and the place (Ernest's guide §9.6).
 
-Either way a program calls it as `Matrix` and needs nothing more: tonyrog/matrix's code and NIF come in the package. The archive's NIF is a binary for Linux on x86-64, built for the release, and loads nowhere else; a checkout compiles it with SSE3, for x86-64 alone.
+Either way a program calls it as `Matrix` and needs nothing more: tonyrog/matrix's code and NIF come in the package.
+
+The archive's NIF loads on Linux on x86-64 with SSE3, with glibc 2.14 or later, and Ernest does not check it. Elsewhere the archive unpacks and builds without a word, and the first call that reaches the NIF's module faults; on a processor that lacks an instruction the NIF uses, the node ends. The C builds on x86-64 alone. Where the C builds, `make install` in a checkout enters the library into the installation, or `make release` there writes an archive for that machine, which a program names by its own digest.
 
 ## Learning XOR
 
@@ -193,9 +195,9 @@ make uninstall  # takes the library and its pages out of that installation, by e
 make demo       # in a checkout: demo/plot.ern built against the installation and run in a window
 ```
 
-Clone with `--recursive`: tonyrog/matrix is a git submodule under `erl/`. `make lib` builds it there by its own `make`, its NIF among it, with its `ebin` and `priv`. tonyrog/matrix's NIF needs a C compiler and the Erlang headers, and is compiled for x86-64 with SSE3. In a checkout, the tests and the examples take them by `--libs-dir erl`, so an example built by `make examples` runs by hand as `ern run --load-path build --libs-dir erl examples/build/xor.erc out.txt`. An unpacked archive carries them as its own `ebin` and `priv`, and the line there leaves out `--libs-dir erl`. `package.conf` names no package, so `lib/` stays empty.
+Clone with `--recursive`: tonyrog/matrix is a git submodule under `erl/`. `make lib` builds it there by its own `make`, its NIF among it, with its `ebin` and `priv`. It then copies them to `ebin/` and `priv/` at the top, as the archive holds them, so that a checkout linked under another program's `lib/` loads them. tonyrog/matrix's NIF needs a C compiler and the Erlang headers, and is compiled for x86-64 with SSE3. In a checkout, the tests and the examples take them by `--libs-dir erl`, so an example built by `make examples` runs by hand as `ern run --load-path build --libs-dir erl examples/build/xor.erc out.txt`. An unpacked archive carries them as its own `ebin` and `priv`, and the line there leaves out `--libs-dir erl`. `package.conf` names no package, so `lib/` stays empty.
 
-`make doc` writes the module pages, CommonMark, under `build/doc/`, and the manual pages, roff, under `build/man/`; a library's archive carries the module pages under `docs/modules/` and the manual pages under `docs/man/man3/`, which `man -M` reads. `make format` lays the modules out. `make clean` removes what the build wrote, and each package `ern unpack` wrote beside its archive. It leaves the archives, a package linked under `lib/` by hand, and what tonyrog/matrix's own `make` built under `erl/`.
+`make doc` writes the module pages, CommonMark, under `build/doc/`, and the manual pages, roff, under `build/man/`; a library's archive carries the module pages under `docs/modules/` and the manual pages under `docs/man/man3/`, which `man -M` reads. `make format` lays the modules out. `make clean` removes what the build wrote, `ebin/` and `priv/` at the top, and each package `ern unpack` wrote beside its archive. It leaves the archives, a package linked under `lib/` by hand, and what tonyrog/matrix's own `make` built under `erl/`.
 
 ## The documents
 
