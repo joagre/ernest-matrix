@@ -142,7 +142,7 @@ fn trained(count : Int,
 Moving the transpose that carries the output's error back through its weights, `Matrix.multiply(Matrix.transpose(outputDelta), outputWeights)` in place of `Matrix.multiply(Matrix.transpose(outputWeights), outputDelta)`, makes a `Matrix(Sample, Hidden, ...)` where a `Matrix(Hidden, Sample, ...)` belongs. `Hidden` and `Sample` are both of size 4, so no size checked as the program runs would refuse it; its type does, when the program is compiled:
 
 ```text
-examples/xor.ern:99:41: both operands of `*` must have the same type: expected Matrix.Matrix(Sample, Hidden, Matrix.F32, Float), found Matrix.Matrix(Hidden, Sample, Matrix.F32, Float)
+examples/xor.ern:99:41: [type-mismatch] both operands of `*` must have the same type: expected Matrix.Matrix(Sample, Hidden, Matrix.F32, Float), found Matrix.Matrix(Hidden, Sample, Matrix.F32, Float)
 98 |         let hiddenError = Matrix.multiply(Matrix.transpose(outputDelta), outputWeights);
 99 |         let hiddenDelta = hiddenError * Matrix.sigmoidPrime(hiddenSum);
    |                           ----------- the left operand has type Matrix.Matrix(Sample, Hidden, Matrix.F32, Float)
@@ -180,7 +180,7 @@ Given only a file's name, the program writes one frame there and opens no window
 
 ## Building
 
-It needs [Ernest](https://ernest-lang.org) on your `PATH`: the release this repository's `package.conf` names, `ern 0.14.0`, or a later one. In a checkout, `make test`, `make install` and `make release` need git too, and `make release` needs `sha256sum`, and `strip` where `ERL_PRIV` names anything. Before Ernest's 1.0 a later release may refuse the library, and the library is then brought to that release. An older `ern` stops `make` with a line that names both releases: from 0.14.0 at its first step, and from 0.11.0 to 0.13.0 only once the Erlang applications under `erl/` are built. One before 0.11.0 stops it with `ern: no job unpack`. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts.
+It needs [Ernest](https://ernest-lang.org) on your `PATH`: the release this repository's `package.conf` names, `ern 0.15.0`, or a later one. In a checkout, `make test`, `make install` and `make release` need git too, and `make release` needs `sha256sum`, and `strip` where `ERL_PRIV` names anything. Before Ernest's 1.0 a later release may refuse the library, and the library is then brought to that release. An older `ern` stops `make` with a line that names both releases: from 0.14.0 at its first step, and from 0.11.0 to 0.13.0 only once the Erlang applications under `erl/` are built. One before 0.11.0 stops it with `ern: no job unpack`. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts.
 
 Where only root may write, as under `/usr/local`, `make` runs first as yourself, and `sudo env PATH="$PATH" make install` after it, so that nothing in the checkout is compiled again and its files stay yours. `make uninstall` runs as `sudo env PATH="$PATH" make uninstall`. `env PATH="$PATH"` gives root your `ern` and `erl`, which its own `PATH` may lack. Where you built with `ERN=path/to/ern`, each `sudo` line ends with the same `ERN=path/to/ern`.
 

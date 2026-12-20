@@ -2,6 +2,14 @@
 
 Each release's note, newest first, from the first release on. Between releases the next release's section stands first, headed `## x.y.z, unreleased`, and each change writes its lines there in its commit; the release step dates the heading before its tag and copies the section to the release on GitHub, so that the note is written once (`docs/release.md`). In the repository, `docs/release.md` says what a section holds.
 
+## 0.3.0, unreleased
+
+- Matrix needs Ernest 0.15.0 or later, where it needed 0.14.0; an older `ern` stops `make` at its first step with a line that names both releases (README, *Building*).
+- The archive names no path of the checkout it was made in, and its NIF carries no debug information (README, *Building*).
+- `make lib` in a checkout lays tonyrog/matrix's Erlang and NIF out in `ebin/` and `priv/` at its top, as the archive holds them, so that a checkout linked under another program's `lib/` loads them; `make clean` removes them (README, *Building*).
+- `make install` in a checkout installs `LICENSE` with the package, and refuses before it installs anything where git does not answer, where it installed without the documents (README, *Building*).
+- `make test` and `make release` refuse first in a tree with no `.git` or no `tools/`, as GitHub's source download is, where they ran every test before the check of the documents failed (README, *Building*).
+
 ## 0.2.0, 2026-12-13
 
 Built with `ern 0.14.0`, from Ernest's archive `ern-0.14.0.tar.gz`, the least release it builds with, so an older `ern` refuses it; tonyrog/matrix stays pinned at `49bf2ce`. A program of 0.1.0 moves to Ernest 0.14.0 and names its dimensions as the first line says. `make install` and `ern install` enter the module's manual page, which `man Ernest.Matrix` reads.
