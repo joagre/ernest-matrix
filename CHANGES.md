@@ -5,7 +5,7 @@ Each release's note, newest first, from the first release on. Between releases t
 ## 0.3.0, unreleased
 
 - Matrix needs Ernest 0.15.0 or later, where it needed 0.14.0; an older `ern` stops `make` at its first step with a line that names both releases (README, *Building*).
-- The archive names no path of the checkout it was made in, and its NIF carries no debug information (README, *Building*).
+- The archive names no path of the checkout it was made in, and neither its NIF nor its beams carry debug information (README, *Building*).
 - `make lib` in a checkout lays tonyrog/matrix's Erlang and NIF out in `ebin/` and `priv/` at its top, as the archive holds them, so that a checkout linked under another program's `lib/` loads them; `make clean` removes them (README, *Building*).
 - `make install` in a checkout installs `LICENSE` with the package, and refuses before it installs anything where git does not answer, where it installed without the documents (README, *Building*).
 - `make test` and `make release` refuse first in a tree with no `.git` or no `tools/`, as GitHub's source download is, where they ran every test before the check of the documents failed (README, *Building*).
