@@ -4,6 +4,8 @@
 
 Matrix is a typed matrix library for [Ernest](https://ernest-lang.org): a matrix's type names its two dimensions and its element kind. A program that multiplies two matrices whose dimensions' names do not fit, or that mixes two element kinds, is refused before it runs. It stands over [tonyrog/matrix](https://github.com/tonyrog/matrix), Tony Rogvall's matrix library for Erlang, whose NIF computes with SIMD kernels.
 
+The module pages stand at [ernest-lang.org/projects/ernest-matrix/](https://ernest-lang.org/projects/ernest-matrix/).
+
 A matrix of features by samples, of 32-bit floats, is a `Matrix.Matrix(Feature, Sample, Matrix.F32, Float)`. `F32` tags the kind the elements are held in, 32-bit floats, and `Float` is the Ernest type an element reads as. The type names both, since Ernest cannot derive one from the other. The matrix product reads as its type:
 
 ```
