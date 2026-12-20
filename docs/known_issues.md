@@ -8,6 +8,12 @@ The lines stand under headings by what meets them, and a new line goes in its fa
 
 - **`tools/docs.ern` reads a table directly under a paragraph's line as the paragraph's text.** Ernest's `Markdown` begins a table only after a blank line or another block (report Appendix G.2), where GitHub draws one, so the table's words count toward the paragraph's 150 and, on a first reader's page, its last sentence's 35, and a path in it is reported at the paragraph's first line.
 
+## What `make release` carries
+
+- **A port program or any other executable under `priv/` is carried with its debug information.** `release` strips each `.so` alone, so a NIF loses its debug information and such a file keeps it. A path of the checkout that such a file names is refused as a NIF's is.
+- **A `CC` given on make's command line reaches each Erlang application's make without the map.** Make passes it down over the environment's, so what the application builds names the checkout's paths, and `release` refuses them.
+- **A checkout at a path short enough to stand in a compiled file by chance, such as `/b`, is refused for a path it does not carry.** `release` refuses a file of the stage's `ebin/` or `priv/` that holds the path's bytes anywhere, and a short path can stand in a file's code or data.
+
 ## Where tonyrog/matrix is wrong
 
 - **A matrix of some sizes from 2^61 bytes crashes the VM or is false.** Two sizes within the library's bound whose product times the element's bytes reaches 2^61 may end the VM in a segmentation fault: `identity` of 536,870,912 in `float64`, 2^61 bytes, does, where 759,250,125, near 2^62, faults with `badarg`, and no rule found sorts the two. `constant` of 2,147,483,648 by 1,073,741,824 answers a matrix the host never allocated, whose `sum` runs without end (`matrix_bugs.md` 8). A matrix only too large for the machine faults with `badarg` (design §5). It must be built on purpose: no matrix a machine holds comes near it.
