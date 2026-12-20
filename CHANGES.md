@@ -9,7 +9,8 @@ Built with `ern 0.15.0`, from Ernest's archive `ern-0.15.0.tar.gz`, the least re
 - The archive names no path of the checkout it was made in, and its Erlang modules under `ebin/` carry no debug information.
 - `make lib` in a checkout lays tonyrog/matrix's Erlang and NIF out in `ebin/` and `priv/` at its top, as the archive holds them, so that a checkout, once built, loads them when linked as `lib/matrix` in another program; `make clean` removes them (README, *Building*).
 - `make install` in a checkout installs `LICENSE` with the package.
-- `make install` in a checkout refuses where git does not answer, saying so, before it installs anything, where it stopped at `ern install: stage/matrix-0.2.0: holds no src`.
+- `make install`, `make test` and `make release` in a checkout refuse where git does not answer, saying so, where `make install` stopped at `ern install: stage/matrix-0.2.0: holds no src` and `make release` at the shell's `git: not found`.
+- `make test` says that `make format` lays out a module it names as not laid out, where it named the module alone.
 
 ## 0.2.0, 2026-12-13
 

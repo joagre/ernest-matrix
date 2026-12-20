@@ -4,7 +4,7 @@
 
 Matrix is a typed matrix library for [Ernest](https://ernest-lang.org): a matrix's type names its two dimensions and its element kind. A program that multiplies two matrices whose dimensions' names do not fit, or that mixes two element kinds, is refused before it runs. It stands over [tonyrog/matrix](https://github.com/tonyrog/matrix), Tony Rogvall's matrix library for Erlang, whose NIF computes with SIMD kernels.
 
-The module pages stand at [ernest-lang.org/projects/ernest-matrix/](https://ernest-lang.org/projects/ernest-matrix/).
+The module's page stands at [ernest-lang.org/projects/ernest-matrix/](https://ernest-lang.org/projects/ernest-matrix/), for the release it names.
 
 A matrix of features by samples, of 32-bit floats, is a `Matrix.Matrix(Feature, Sample, Matrix.F32, Float)`. `F32` tags the kind the elements are held in, 32-bit floats, and `Float` is the Ernest type an element reads as. The type names both, since Ernest cannot derive one from the other. The matrix product reads as its type:
 
@@ -105,7 +105,7 @@ Download the archive to `lib/matrix-0.3.0.tar.gz`. `ern unpack` reads no network
 
 Either way a program calls it as `Matrix` and needs nothing more: tonyrog/matrix's code and NIF come in the package.
 
-The archive's NIF loads on Linux on x86-64 with SSE3, with glibc 2.14 or later, and Ernest does not check it. Elsewhere the archive unpacks and builds without a word, and the first call that reaches the NIF's module faults; on a processor that lacks an instruction the NIF uses, the node ends. The C builds on x86-64 alone. Where the C builds, `make install` in a checkout enters the library into the installation, or `make release` there writes an archive for that machine, which a program names by its own digest.
+The archive's NIF loads on Linux on x86-64 with SSE3, with glibc 2.14 or later. Neither `ern unpack` nor `ern install` checks the machine. On x86-64 without SSE3, the NIF loads, and the node ends when the NIF first runs one of them. On any other machine the archive unpacks and builds without a word. At the program's start the host warns that the NIF did not load, and the first call that reaches the C faults. The C builds on x86-64 alone, so Matrix runs on no other processor. Where the C builds, `make install` in a checkout enters the library into the installation, or `make release` there writes an archive for that machine, which a dependent's `package.conf` names by that archive's digest.
 
 ## Learning XOR
 
@@ -180,14 +180,14 @@ Given only a file's name, the program writes one frame there and opens no window
 
 ## Building
 
-It needs [Ernest](https://ernest-lang.org) on your `PATH`: the release this repository's `package.conf` names, `ern 0.15.0`, or a later one. In a checkout, `make test`, `make install` and `make release` need git too, and `make release` needs `sha256sum`, and `strip` where `ERL_PRIV` names anything. Before Ernest's 1.0 a later release may refuse the library, and the library is then brought to that release. An older `ern` stops `make` with a line that names both releases: from 0.14.0 at its first step, and from 0.11.0 to 0.13.0 only once the Erlang applications under `erl/` are built. One before 0.11.0 stops it with `ern: no job unpack`. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts.
+It needs [Ernest](https://ernest-lang.org) on your `PATH`: the release this repository's `package.conf` names, `ern 0.15.0`, or a later one. In a checkout, `make test`, `make install` and `make release` need git too, and `make release` needs `sha256sum` and `strip`. Before Ernest's 1.0 a later release may refuse the library, and the library is then brought to that release. An older `ern` stops every target that builds, all but `format`, `uninstall` and `clean`, with a line that names both releases. One from 0.14.0 on stops at `ern unpack`, make's first step, and one from 0.11.0 to 0.13.0 at `ern build`, once `erl/` is built. One before 0.11.0 stops it with `ern: no job unpack`. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts.
 
 Where only root may write, as under `/usr/local`, `make` runs first as yourself, and `sudo env PATH="$PATH" make install` after it, so that nothing in the checkout is compiled again and its files stay yours. `make uninstall` runs as `sudo env PATH="$PATH" make uninstall`. `env PATH="$PATH"` gives root your `ern` and `erl`, which its own `PATH` may lack. Where you built with `ERN=path/to/ern`, each `sudo` line ends with the same `ERN=path/to/ern`.
 
 ```
 make            # builds: tonyrog/matrix under erl/ by its own make, then the library compiled
-make test       # in a checkout: every module's tests, test/ and the examples where they exist,
-                # a dependent's build of the library, and the check of the documents
+make test       # in a checkout: the layout, every module's tests, test/ and the examples
+                # where they exist, a dependent's build of the library, and the check of the documents
 make examples   # each program of examples/ built and run, what it writes under build/examples/
 make doc        # the module pages under build/doc/, and the manual pages under build/man/man3/
 make release    # make test, then the archive, build/matrix-<version>.tar.gz, and its checksum beside it;
