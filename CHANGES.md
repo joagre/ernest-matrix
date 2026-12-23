@@ -6,11 +6,11 @@ Each release's note, newest first, from the first release on. Between releases t
 
 Built with `ern 0.16.0`, from Ernest's archive `ern-0.16.0.tar.gz`, the least release it builds with, so an older `ern` from 0.11.0 on stops it with a line that names both releases. tonyrog/matrix stays pinned at `49bf2ce`. No function of Matrix changes, and 0.3.0 builds and runs on Ernest 0.16.0 too. A program of 0.3.0 moves to Ernest 0.16.0 as Ernest's notes say, names the archive of 0.4.0, and changes nothing in its calls of Matrix.
 
-- At some sizes from 2^61 bytes on, a call may answer a matrix the host never allocated, whose `sum`, `maximum` and `minimum` then run without end. The module page named only a fault or the node's end (design §5).
-- Where the NIF does not load, the host warns once and the first call that reaches the C faults. Under 0.3.0 it warned at the program's start and again at that call (README, *Using the library*).
-- `make lib` writes `ebin/` and `priv/` at a checkout's top only where they change, so `sudo env PATH="$PATH" make install` after `make` leaves the checkout's files yours. Where 0.3.0's `make install` under `sudo` left root's `ebin/` and `priv/` in a checkout, remove both once, `sudo rm -r ebin priv` there (README, *Building*).
+- The module page now says that at some sizes from 2^61 bytes on, a call may answer a matrix the host never allocated, whose `sum`, `maximum` and `minimum` then run without end, where it named only a fault or the node's end (design §5).
+- Where the NIF does not load, Ernest 0.16.0's host warns once, at the program's start, and the first call that reaches the C faults; Ernest 0.15.0's warned again at that call (README, *Using the library*).
+- `make lib` writes `ebin/` and `priv/` at a checkout's top only where they change, so `sudo env PATH="$PATH" make install` after `make` leaves the checkout's files yours. Where 0.3.0's `make install` under `sudo` left root's `ebin/` and `priv/` in a checkout, run `sudo rm -r ebin priv` once at the checkout's top (README, *Building*).
 - `make lib` in GitHub's download of a tag, whose `erl/matrix` is empty, names `git clone --recursive`, where it named `git submodule update --init`, which fails there (README, *Building*).
-- `make test` builds a program that depends on the library through `lib/matrix` and runs it, loading each module of tonyrog/matrix, which loads its NIF, as such a program does. It refuses before its build where git does not answer (README, *Building*).
+- `make test` builds a program that depends on the library through `lib/matrix` and runs it, which loads each module of tonyrog/matrix and with them its NIF, as such a program does. It refuses before its build where git does not answer (README, *Building*).
 - `make format` lays the modules out in an unpacked archive, where it failed for want of `tools/` (README, *Building*).
 - `make demo` takes Epx 0.7.0, Epx's release on Ernest 0.16.0, where it took 0.5.0 (README, *Points in a cube*).
 
