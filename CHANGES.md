@@ -6,7 +6,7 @@ Each release's note, newest first, from the first release on. Between releases t
 
 - Matrix needs Ernest 0.16.0 or later, where it needed 0.15.0. An older `ern` from 0.14.0 on stops `make lib` at `ern unpack` with a line that names both releases (README, *Building*).
 - Where the NIF does not load, the host warns once and the first call that reaches the C faults, where it warned at the program's start and again at that call (README, *Using the library*).
-- `make lib` writes `ebin/` and `priv/` at a checkout's top only where they change, so `sudo env PATH="$PATH" make install` after `make` leaves the checkout's files yours. A checkout that 0.3.0's `make install` under `sudo` left with root's `ebin/` and `priv/` is mended once by removing both as root (README, *Building*).
+- `make lib` writes `ebin/` and `priv/` at a checkout's top only where they change, so `sudo env PATH="$PATH" make install` after `make` leaves the checkout's files yours. Where 0.3.0's `make install` under `sudo` left root's `ebin/` and `priv/` in a checkout, remove both once as root (README, *Building*).
 - `make lib` in GitHub's download of a tag, whose `erl/matrix` is empty, names `git clone --recursive`, where it named `git submodule update --init`, which fails there (README, *Building*).
 - `make test` builds a program that depends on the library through `lib/matrix` and runs it, loading each module of tonyrog/matrix, its NIF among them, as such a program does. It refuses before its build where git does not answer (README, *Building*).
 - `make format` lays the modules out in an unpacked archive, where it failed for want of `tools/` (README, *Building*).

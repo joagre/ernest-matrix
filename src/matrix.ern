@@ -14,10 +14,12 @@
 //!
 //! Each call runs to its end on its caller's scheduler. Until a long one
 //! returns, a large `multiply` say, other processes of the node may stall,
-//! one waiting on a timer among them, and the node does not answer SIGTERM.
+//! even one waiting on a timer, and the node does not answer SIGTERM.
 //! A matrix the host cannot allocate faults, the cause naming
 //! tonyrog/matrix's function and `badarg`. At some sizes from 2^61 bytes on,
-//! the node ends in a segmentation fault instead.
+//! the node ends in a segmentation fault instead, or the call answers a
+//! matrix the host never allocated, whose `sum` and `maximum` run without
+//! end.
 //!
 //! A program that takes Matrix installed, or as a package its `package.conf`
 //! names, needs nothing more: the package brings tonyrog/matrix and its NIF,
@@ -55,7 +57,7 @@ export abstract type Kind(elem, scalar) =
 /// A dimension's size, its count of rows or of columns, made by `dim`; `n`
 /// is the dimension's name, the type of the value `dim` is given. It derives
 /// no equality, so `==` on two `Dim`s is a type error outside the module;
-/// `size` answers a matrix's counts, which compare.
+/// `size` answers a matrix's counts, which `==` compares.
 export abstract type Dim(n) = Dim(Int)
 
 /// The tag of `int8`.
@@ -253,7 +255,8 @@ fn counted(count : Int, noun : String) : String =
 
 /// The matrix whose every element is `value`. A `value` outside the kind's
 /// range faults: `300 is outside int8's range`. A matrix too large for the
-/// host faults, the cause naming `matrix:copy/1`.
+/// host faults, the cause naming `matrix:copy/1`; the head of this page says
+/// what some sizes from 2^61 bytes on do instead.
 export fn constant(value : scalar,
                    Dim(rowCount) as rows : Dim(rows),
                    Dim(columnCount) as cols : Dim(cols),
@@ -287,9 +290,10 @@ foreign fn rawIdentity(rowCount : Int, columnCount : Int, kind : Foreign.Term) :
     "matrix:identity/3"
 
 /// A matrix whose elements are drawn uniformly from 0 up to 1 by
-/// tonyrog/matrix's own generator, which no program seeds. A `float64`
-/// element is below 1; a `float32` element is a `float64` draw rounded to
-/// binary32, and may be 1. It takes a float kind alone.
+/// tonyrog/matrix's own generator, which no program can seed, so they
+/// differ from run to run. A `float64` element is below 1; a `float32`
+/// element is a `float64` draw rounded to binary32, and may be 1. It takes
+/// a float kind alone.
 export fn uniform(Dim(rowCount) as rows : Dim(rows),
                   Dim(columnCount) as cols : Dim(cols),
                   kind : Kind(elem, Float)) : Matrix(rows, cols, elem, Float) =
@@ -304,8 +308,8 @@ foreign fn rawUniform(rowCount : Int, columnCount : Int, kind : Foreign.Term) : 
 
 /// The matrix product. It faults where the left's count of columns is not
 /// the right's count of rows:
-/// `the left matrix has 100 columns where the right has 50 rows`. Two `Dim`s
-/// of one name that hold different sizes let that happen. On an integer
+/// `the left matrix has 100 columns where the right has 50 rows`. That
+/// happens where two `Dim`s of one name hold different sizes. On an integer
 /// kind it wraps, as `+`, `-` and `*` do. `*` is the product element by
 /// element.
 export fn multiply(left : Matrix(rows, inner, elem, scalar),
