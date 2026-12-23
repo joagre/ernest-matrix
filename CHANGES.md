@@ -2,6 +2,16 @@
 
 Each release's note, newest first, from the first release on. Between releases the next release's section stands first, headed `## x.y.z, unreleased`, and each change writes its lines there in its commit; the release step dates the heading before its tag and copies the section to the release on GitHub, so that the note is written once (`docs/release.md`). In the repository, `docs/release.md` says what a section holds.
 
+## 0.4.0, unreleased
+
+- Matrix needs Ernest 0.16.0 or later, where it needed 0.15.0. An older `ern` from 0.14.0 on stops `make lib` at `ern unpack` with a line that names both releases (README, *Building*).
+- Where the NIF does not load, the host warns once and the first call that reaches the C faults, where it warned at the program's start and again at that call (README, *Using the library*).
+- `make lib` writes `ebin/` and `priv/` at a checkout's top only where they change, so `sudo env PATH="$PATH" make install` after `make` leaves the checkout's files yours. A checkout that 0.3.0's `make install` under `sudo` left with root's `ebin/` and `priv/` is mended once by removing both as root (README, *Building*).
+- `make lib` in GitHub's download of a tag, whose `erl/matrix` is empty, names `git clone --recursive`, where it named `git submodule update --init`, which fails there (README, *Building*).
+- `make test` builds a program that depends on the library through `lib/matrix` and runs it, loading each module of tonyrog/matrix, its NIF among them, as such a program does. It refuses before its build where git does not answer (README, *Building*).
+- `make format` lays the modules out in an unpacked archive, where it failed for want of `tools/` (README, *Building*).
+- `make demo` takes Epx 0.7.0, Epx's release on Ernest 0.16.0, where it took 0.5.0 (README, *Points in a cube*).
+
 ## 0.3.0, 2026-12-20
 
 Built with `ern 0.15.0`, from Ernest's archive `ern-0.15.0.tar.gz`, the least release it builds with, so an older `ern` refuses it with a line that names both releases. tonyrog/matrix stays pinned at `49bf2ce`. The library is 0.2.0's, which builds and runs on Ernest 0.15.0 as well: a program of 0.2.0 that moves to 0.3.0 names its archive and changes nothing else.

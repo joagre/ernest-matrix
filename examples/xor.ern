@@ -1,16 +1,16 @@
-/// XOR learned by a two-layer network, trained by backpropagation.
-///
-/// Each matrix's type names its two dimensions with the types below, so
-/// that a transpose in the wrong place, or a product whose inner dimensions
-/// differ, is refused when the program is compiled. Hidden and Sample are
-/// both of size 4, so a matrix whose two dimensions are swapped fits every
-/// size the library checks as the program runs, and only its type refuses
-/// it.
-///
-/// Run with a file's name, the program writes there the network's outputs
-/// for the four inputs, and ends with status 1 where an output is not
-/// within 0.1 of XOR. Its weights begin from fixed values, so every run
-/// writes the same outputs.
+//! XOR learned by a two-layer network, trained by backpropagation.
+//!
+//! Each matrix's type names its two dimensions with the types below, so
+//! that a transpose in the wrong place, or a product whose inner dimensions
+//! differ, is refused when the program is compiled. Hidden and Sample are
+//! both of size 4, so a matrix whose two dimensions are swapped fits every
+//! size the library checks as the program runs, and only its type refuses
+//! it.
+//!
+//! Run with a file's name, the program writes there the network's outputs
+//! for the four inputs, and ends with status 1 where an output is not
+//! within 0.1 of XOR. Its weights begin from fixed values, so every run
+//! writes the same outputs.
 
 // The two inputs and a bias, an input that is always 1.
 type Input = Input

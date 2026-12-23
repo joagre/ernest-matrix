@@ -10,6 +10,8 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 
 0.2.0 is released, 2026-12-13, on Ernest 0.14.0, and this repository's issue #1 is done and closed. Ernest 0.15.0 is released, 2026-12-20, and the library builds on it from `ernest-template` `v0.15.0` on, which raised `package.conf`'s floor to it; `v0.15.2` is taken, and the tree needed no change. 0.3.0, its release on 0.15.0, is released, 2026-12-20: the tag `v0.3.0`, signed, and the archive with its checksum on GitHub. Milestone 3 is done, and no milestone follows yet.
 
+Ernest 0.16.0 is released, 2026-12-23, and the library builds on it from `ernest-template` `v0.16.0` on, which raised `package.conf`'s floor to it; `v0.16.2` is taken (the log, *Ernest 0.16.0*). 0.4.0, its release on 0.16.0, is under way.
+
 ## Milestones
 
 | | What | Done | Where its reasons are |

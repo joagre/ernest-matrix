@@ -1,22 +1,24 @@
-/// Points in a cube, turning and pulsing in perspective, over Matrix and
-/// Epx: a port of `start()` in tonyrog/epx_demo's `epx_random_3d_plot.erl`.
-///
-/// 4096 points drawn at random in a cube are the columns of a matrix of
-/// four rows, x, y, z and w, and the program names each dimension with a
-/// type of its own and sizes it once. Each frame turns the points about two
-/// axes a little further than the frame before and scales them by a factor
-/// that swells and shrinks, one product of transforms of four rows and four
-/// columns; takes the camera's place from each point, the camera beside
-/// every point being the product of the camera's column and a row of ones;
-/// and projects them through the eye's matrix. It reads the rows once, and
-/// draws each point as a small square, the nearer the brighter.
-///
-/// Run with a file's name, it writes one frame there as a PPM image, which
-/// an image viewer opens. With the word `show` after the file, it opens a
-/// window and draws 30 frames a second in it until Enter is pressed in the
-/// terminal it runs in, since the window reads no event; it then writes the
-/// last frame to the file and closes the window. Each run draws its points
-/// afresh, so no two runs draw the same frame.
+//! Points in a cube, turning and pulsing in perspective, over Matrix and
+//! Epx: a port of `start()` in tonyrog/epx_demo's `epx_random_3d_plot.erl`.
+//!
+//! 4096 points drawn at random in a cube are the columns of a matrix of
+//! four rows, x, y, z and w, and the program names each dimension with a
+//! type of its own and sizes it once. Each frame turns the points about two
+//! axes a little further than the frame before and scales them by a factor
+//! that swells and shrinks, one product of transforms of four rows and four
+//! columns; takes the camera's place from each point, the camera beside
+//! every point being the product of the camera's column and a row of ones;
+//! and projects them through the eye's matrix. It reads the rows once, and
+//! draws each point as a small square, the nearer the brighter.
+//!
+//! Run with a file's name, it writes one frame there as a PPM image, which
+//! an image viewer opens. With the word `show` after the file, it opens a
+//! window and draws 30 frames a second in it until Enter is pressed in the
+//! terminal it runs in, since the window reads no event; it then writes the
+//! last frame to the file and closes the window. Each run draws its points
+//! afresh, so no two runs draw the same frame.
+
+use Epx.Window
 
 // A point's four rows, x, y, z and w, and a transform's rows and columns.
 type Four = Four
@@ -96,7 +98,7 @@ export fn main() : Unit receiving PlotMsg =
             write(name, pixmap)
         }
       | [name, "show"] -> {
-            let window = Epx.Window.open(0, 0, width, height);
+            let window = Window.open(0, 0, width, height);
             let me = self();
             let _ = spawn(fn() = reader(me));
             Io.println("press Enter to close");
@@ -170,11 +172,11 @@ fn animate(window : Epx.Window,
            startTime : Int,
            frame : Int) : Unit receiving PlotMsg = {
     draw(back, scene, frame);
-    Epx.Window.show(window, back);
+    Window.show(window, back);
     receive {
         EnterPressed -> {
             write(name, back);
-            Epx.Window.close(window)
+            Window.close(window)
         }
       | after dueTime(startTime, frame + 1) - Clock.monotonic() ->
             animate(window, name, scene, back, front, startTime, frame + 1)

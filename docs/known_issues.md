@@ -7,12 +7,17 @@ The lines stand under headings by what meets them, and a new line goes in its fa
 ## The repository's own tests and tools
 
 - **`tools/docs.ern` reads a table directly under a paragraph's line as the paragraph's text.** Ernest's `Markdown` begins a table only after a blank line or another block (report Appendix G.2), where GitHub draws one, so the table's words count toward the paragraph's 150 and, on a first reader's page, its last sentence's 35, and a path in it is reported at the paragraph's first line.
+- **`tools/docs.ern` reads a module's doc blocks by its lines, not by Ernest's tokens.** A line of a `/* ... */` comment between two `///` runs reads as code and ends the block, where Ernest joins the runs. A `///` or `//!` line inside a block comment, or inside a string that spans lines, is read as a doc line.
 
 ## What `make release` carries
 
 - **A port program or any other executable under `priv/` is carried with its debug information.** `release` strips each `.so` alone, so a NIF loses its debug information and such a file keeps it. A path of the checkout that such a file names is refused as a NIF's is.
 - **A `CC` given on make's command line reaches each Erlang application's make without the map.** Make passes it down over the environment's, so what the application builds names the checkout's paths, and `release` refuses them.
 - **A checkout at a path short enough to stand in a compiled file by chance, such as `/b`, is refused for a path it does not carry.** `release` refuses a file of the stage's `ebin/` or `priv/` that holds the path's bytes anywhere, and a short path can stand in a file's code or data.
+
+## A run by hand
+
+- **A run at the checkout's top without `--libs-dir erl` finds no `priv/` of tonyrog/matrix, which looks for it by name alone, in a checkout whose name up to its first `-` is not `matrix`.** The host takes the root package's directory's name, up to its first `-`, for the application's (report §11.9), so in a clone named `ernest-matrix` tonyrog/matrix's on_load fails, and the run faults after the host's warning. Every target that runs at the checkout's top passes `--libs-dir erl`, and the README's line run by hand does too. The line stays until tonyrog/matrix falls back to the `priv/` beside its beam.
 
 ## Where tonyrog/matrix is wrong
 
