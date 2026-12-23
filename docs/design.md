@@ -113,7 +113,7 @@ A cause that counts writes its noun in the singular for 1: `the list has 1 row w
 
 `uniform(rows, cols, kind)` answers a matrix whose elements are drawn uniformly from 0 up to 1, 1 left out, by tonyrog/matrix's own generator, which no program can seed, so they differ from run to run. A `float32` element is a `float64` draw rounded to binary32, so it may be 1. It takes a float kind alone, a `Kind(elem, Float)`.
 
-A matrix the host cannot allocate faults, the cause naming tonyrog/matrix's function and `badarg`, `copy/1` for `constant`. At some sizes from 2^61 bytes on, the node ends in a segmentation fault instead, or the call answers a matrix the host never allocated, whose `sum` and `maximum` run without end (`matrix_bugs.md` 8).
+A matrix the host cannot allocate faults, the cause naming tonyrog/matrix's function and `badarg`, `copy/1` for `constant`. At some sizes from 2^61 bytes on, the node ends in a segmentation fault instead, or the call answers a matrix the host never allocated, whose `sum`, `maximum` and `minimum` run without end (`matrix_bugs.md` 8).
 
 ## 6. Arithmetic
 

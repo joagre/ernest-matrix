@@ -18,8 +18,8 @@
 //! A matrix the host cannot allocate faults, the cause naming
 //! tonyrog/matrix's function and `badarg`. At some sizes from 2^61 bytes on,
 //! the node ends in a segmentation fault instead, or the call answers a
-//! matrix the host never allocated, whose `sum` and `maximum` run without
-//! end.
+//! matrix the host never allocated, whose `sum`, `maximum` and `minimum` run
+//! without end.
 //!
 //! A program that takes Matrix installed, or as a package its `package.conf`
 //! names, needs nothing more: the package brings tonyrog/matrix and its NIF,
