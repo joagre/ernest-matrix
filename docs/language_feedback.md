@@ -13,3 +13,7 @@ What writing Ernest felt against the principles, a line each, carried to Ernest 
 - **An installed package goes unfound in a package whose manifest does not name it, and the refusal does not say why.** Found by the release review's round of 0.4.0 (the log, *The release 0.4.0*).
 
   Carried 2026-12-23 as Ernest's 139.
+
+- **A checkout named `ernest-<name>` gives its own Erlang the application name `ernest`, so an application that finds its `priv` by name fails a run at the checkout's top.** Found by `known_issues.md`'s *A run by hand*, which the template gave, and Ernest's 117, whose ask was the host's reports alone.
+
+  Carried 2026-12-24 as Ernest's 143.
