@@ -17,7 +17,7 @@ The lines stand under headings by what meets them, and a new line goes in its fa
 
 ## A run by hand
 
-- **A run at the checkout's top without `--libs-dir erl` finds no `priv/` of tonyrog/matrix, which looks for it by name alone, in a checkout whose name up to its first `-` is not `matrix`.** The host takes the root package's directory's name, up to its first `-`, for the application's (report §11.9), so in a clone named `ernest-matrix` tonyrog/matrix's on_load fails, and the run faults after the host's warning. Every target that runs at the checkout's top passes `--libs-dir erl`, and the README's line run by hand does too. The line stays until tonyrog/matrix falls back to the `priv/` beside its beam.
+- **A run at the checkout's top without `--libs-dir erl` finds no `priv/` of tonyrog/matrix, which looks for it by name alone, in a checkout whose name up to its first `-` is not `matrix`.** The host takes the root package's directory's name, up to its first `-`, for the application's (report §11.9), so in a clone named `ernest-matrix` tonyrog/matrix's on_load fails, and the run faults after the host's warning. Every target that runs at the checkout's top passes `--libs-dir erl`, and the README's line run by hand does too. Ernest keeps the host's rule, by which `erl -pa ebin` fails the same way (its 143), and the line stays until tonyrog/matrix falls back to the `priv/` beside its beam.
 
 ## Where tonyrog/matrix is wrong
 
