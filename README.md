@@ -4,7 +4,7 @@
 
 Matrix is a typed matrix library for [Ernest](https://ernest-lang.org): a matrix's type names its two dimensions and its element kind. A program that multiplies two matrices whose dimensions' names do not fit, or that mixes two element kinds, is refused before it runs. It stands over [tonyrog/matrix](https://github.com/tonyrog/matrix), Tony Rogvall's matrix library for Erlang, whose NIF computes with SIMD kernels.
 
-The module's page stands at [ernest-lang.org/packages/ernest-matrix/matrix.html](https://ernest-lang.org/packages/ernest-matrix/matrix.html), for the release the page names.
+The module's page stands at [ernest-lang.org/packages/ernest-matrix/matrix.html](https://ernest-lang.org/packages/ernest-matrix/matrix.html). The page names its release, and `make doc` writes this checkout's under `build/doc/`.
 
 A matrix of features by samples, of 32-bit floats, is a `Matrix.Matrix(Feature, Sample, Matrix.F32, Float)`. `F32` tags the kind the elements are held in, 32-bit floats, and `Float` is the Ernest type an element reads as. The type names both, since Ernest cannot derive one from the other. The matrix product reads as its type:
 
@@ -79,7 +79,7 @@ Once Matrix is installed, as *Using the library* says, a copy of the program out
 
 Beside the matrix product and the transpose, two matrices of one shape are added, subtracted and multiplied element by element with `+`, `-` and `*`, and a matrix is multiplied by a number with `Matrix.scale`. Five activations, `sigmoid`, `relu`, `leakyRelu`, `tanh` and `softplus`, each come with its derivative. A program reads a matrix back as a list of its rows by `Matrix.toList`, or as text by `Matrix.toString`. It also reads a matrix's size, its `Dim`s and its kind, and its sum, its greatest and least elements and their places.
 
-The module page says what each function does: `make doc` writes it under `build/doc/`, and the release archive carries it under `docs/modules/`. Two larger programs show it below: a network that learns XOR, where the types refuse a transpose in the wrong place, and 4096 points in a cube turning in a window, drawn with [Epx](https://github.com/joagre/ernest-epx).
+The module page says what each function does, and the release archive carries it under `docs/modules/`. Two larger programs show it below: a network that learns XOR, where the types refuse a transpose in the wrong place, and 4096 points in a cube turning in a window, drawn with [Epx](https://github.com/joagre/ernest-epx).
 
 ## Using the library
 
@@ -105,7 +105,7 @@ Download the archive to `lib/matrix-0.4.0.tar.gz`. `ern unpack` reads no network
 
 Either way a program calls it as `Matrix` and needs nothing more: tonyrog/matrix's code and NIF come in the package.
 
-The archive's NIF loads on Linux on x86-64 with SSE3, with glibc 2.14 or later. Neither `ern unpack` nor `ern install` checks the machine. On x86-64 without SSE3, the NIF loads, and the node ends when the NIF first runs an instruction of SSE3. On any other machine the archive unpacks and builds without a word. The host warns that the NIF did not load, and the first call that reaches the C faults. The C builds on x86-64 alone, so Matrix runs on no other processor. Where the C builds, `make install` in a checkout enters the library into the installation, or `make release` there writes an archive for that machine, which a program's `package.conf` names by that archive's digest.
+The archive's NIF loads on Linux on x86-64 with SSE3, with glibc 2.14 or later. Neither `ern unpack` nor `ern install` checks the machine. On x86-64 without SSE3, the NIF loads, and the node ends when the NIF first runs an instruction of SSE3. On any other machine, `ern unpack`, `ern build` and `ern install` succeed without a word. When the program runs, the host warns that the NIF did not load, and the first call that reaches the C faults. The C builds on x86-64 alone, so Matrix runs on no other processor. Where the C builds, a checkout of the release's tag serves that machine. There `make install` enters the library into the installation, or `make release` writes an archive for that machine, which a program names in its `package.conf` by that archive's own digest.
 
 ## Learning XOR
 
@@ -180,9 +180,7 @@ Given only a file's name, the program writes one frame there and opens no window
 
 ## Building
 
-It needs [Ernest](https://ernest-lang.org) on your `PATH`: the release this repository's `package.conf` names, `ern 0.16.0`, or a later one. Before Ernest's 1.0 a later release may refuse the library, and the library is then brought to that release. In a checkout, `make test`, `make install` and `make release` need git too, and `make release` needs `sha256sum` and `strip`.
-
-An `ern` older than the release `package.conf` names stops each target below that builds the library. An older `ern` from 0.14.0 on stops at `ern unpack`, so `make lib` stops too. An older `ern` from 0.11.0 to 0.13.0 passes `make lib` and stops at `ern build`. Each stops with a line that names both releases. An `ern` before 0.11.0 stops with `ern: no job unpack`. With an `ern` before 0.16.0, `make format` lays out each module it reads in that `ern`'s layout. It leaves one it does not read as it stands, writes the error, and fails. An `ern` before 0.16.0 stops `make demo` at its check of the layout, since `demo/plot.ern` writes a `use`, which Ernest reads from 0.16.0 on. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts.
+It needs [Ernest](https://ernest-lang.org) on your `PATH`: the release this repository's `package.conf` names, `ern 0.16.0`, or a later one. Before Ernest's 1.0 a later release may refuse the library: use the release `package.conf` names until a release of the library names the later one. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. In a checkout, `make test`, `make install` and `make release` need git too, and `make release` needs `sha256sum` and `strip`. Clone the repository with `--recursive`, since tonyrog/matrix is a git submodule under `erl/`.
 
 Where only root may write, as under `/usr/local`, run `make` as yourself first, then `sudo env PATH="$PATH" make install`, so that nothing in the checkout is compiled again and its files stay yours. Run `make uninstall` as `sudo env PATH="$PATH" make uninstall`. `env PATH="$PATH"` gives root your `ern` and `erl`, which its own `PATH` may lack. Where you built with `ERN=path/to/ern`, each `sudo` line ends with the same `ERN=path/to/ern`.
 
@@ -194,8 +192,9 @@ make test       # in a checkout: the check of the layout, every module's tests, 
 make examples   # each program of examples/ built and run, what it writes under build/examples/
 make doc        # the module pages under build/doc/, and the manual pages under build/man/man3/
 make format     # lays every module out, as make test checks
-make release    # make test, then the archive, build/matrix-<version>.tar.gz, and its checksum beside it;
-                # needs a released ern, and every file it carries committed
+make release    # in a checkout: make test, then the archive, build/matrix-<version>.tar.gz, and its
+                # checksum beside it; needs an ern from a release, not a development build, and every
+                # file it carries committed
 make install    # builds, then enters the library, its manual pages and its license notices
                 # into the installation of the ern that runs, by ern install
 make uninstall  # takes the library and its pages out of that installation, by ern uninstall
@@ -203,7 +202,13 @@ make clean      # removes what the build wrote, and leaves the archives under li
 make demo       # in a checkout: demo/plot.ern built against the installation and run in a window
 ```
 
-Clone with `--recursive`: tonyrog/matrix is a git submodule under `erl/`. `make lib` builds it there by its own `make`, its NIF too, into its `ebin` and `priv`, and that build warns twice that `export_all` is enabled, a setting of tonyrog/matrix's own source. `make lib` then copies that `ebin` and `priv` to `ebin/` and `priv/` at the top, as the archive holds them, so that the checkout, once built, loads them when linked as `lib/matrix` in another program.
+Each target that builds the library stops under an `ern` older than the release `package.conf` names, with a line that names both releases. An `ern` before 0.11.0 stops with `ern: no job unpack`. An `ern` before 0.16.0 stops `make demo` at its check of the layout, since `demo/plot.ern` writes a `use`, which Ernest reads from 0.16.0 on.
+
+`make format` does not stop under an `ern` before 0.16.0. It lays out each module it can parse in that `ern`'s layout, and `make test` then fails its check of the layout. `make format` under the release `package.conf` names lays the modules out again in that release's layout, and `make test` then passes. An `ern` before 0.16.0 leaves a module it cannot parse, such as one that writes a `use`, as it stands, writes the error, and `make format` fails.
+
+In a checkout between releases, `VERSION` still names the last release. `make release` there writes an archive under that release's name with other code, and `make install` enters the build under that release's number.
+
+`make lib` builds tonyrog/matrix under `erl/` by its own `make`, its NIF too, into its `ebin` and `priv`, and that build warns twice that `export_all` is enabled, a setting of tonyrog/matrix's own source. `make lib` then copies that `ebin` and `priv` to `ebin/` and `priv/` at the top, as the archive holds them, so that the checkout, once built, loads them when linked as `lib/matrix` in another program.
 
 tonyrog/matrix's NIF needs a C compiler and the Erlang headers, and is compiled for x86-64 with SSE3. In a checkout, the tests and the examples take them by `--libs-dir erl`, so an example built by `make examples` runs by hand as `ern run --load-path build --libs-dir erl examples/build/xor.erc out.txt`. An unpacked archive carries them as its own `ebin` and `priv`, and the line there leaves out `--libs-dir erl`. `package.conf` names no package, so `lib/` stays empty.
 
@@ -211,7 +216,7 @@ tonyrog/matrix's NIF needs a C compiler and the Erlang headers, and is compiled 
 
 ## The documents
 
-`src/matrix.ern` is the library's root module, and [`docs/design.md`](docs/design.md) its design; in the repository, `docs/README.md` says what each other document is.
+`src/matrix.ern` is the library's root module, and [`docs/design.md`](docs/design.md) its design; in the repository, `docs/README.md` says what each other document is. [`CHANGES.md`](CHANGES.md) says what each release changes, and what a program written for the release before changes.
 
 The tests live in the modules they test, which `make test` runs. `tools/` holds the checker of the documents, which `make test` runs last.
 
