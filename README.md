@@ -216,7 +216,7 @@ tonyrog/matrix's NIF needs a C compiler and the Erlang headers, and is compiled 
 
 ## The documents
 
-`src/matrix.ern` is the library's root module, and [`docs/design.md`](docs/design.md) its design; in the repository, `docs/README.md` says what each other document is. [`CHANGES.md`](CHANGES.md) says what each release changes, and what a program written for the release before changes.
+`src/matrix.ern` is the library's root module, and [`docs/design.md`](docs/design.md) its design; in the repository, `docs/README.md` says what each other document is. [`CHANGES.md`](CHANGES.md) says what each release changes, and what a user of the release before must change.
 
 The tests live in the modules they test, which `make test` runs. `tools/` holds the checker of the documents, which `make test` runs last.
 

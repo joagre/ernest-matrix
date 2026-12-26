@@ -10,7 +10,7 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 
 0.2.0 is released, 2026-12-13, on Ernest 0.14.0, and this repository's issue #1 is done and closed. Ernest 0.15.0 is released, 2026-12-20, and the library builds on it from `ernest-template` `v0.15.0` on, which raised `package.conf`'s floor to it; `v0.15.2` is taken, and the tree needed no change. 0.3.0, its release on 0.15.0, is released, 2026-12-20: the tag `v0.3.0`, signed, and the archive with its checksum on GitHub. Milestone 3 is done, and no milestone follows yet.
 
-Ernest 0.16.0 is released, 2026-12-23, and the library builds on it from `ernest-template` `v0.16.0` on, which raised `package.conf`'s floor to it; `v0.16.2` is taken (the log, *Ernest 0.16.0*). 0.4.0, its release on 0.16.0, is released, 2026-12-23: the tag `v0.4.0`, signed, and the archive with its checksum on GitHub. `v0.16.4` is taken, 2026-12-25 (the log, *The template's 0.16.3 and 0.16.4*). Ernest 0.16.1, a patch, is released, 2026-12-25, and the library passes on it with its floor still 0.16.0 (the log, *Ernest 0.16.1*).
+Ernest 0.16.0 is released, 2026-12-23, and the library builds on it from `ernest-template` `v0.16.0` on, which raised `package.conf`'s floor to it; `v0.16.2` is taken (the log, *Ernest 0.16.0*). 0.4.0, its release on 0.16.0, is released, 2026-12-23: the tag `v0.4.0`, signed, and the archive with its checksum on GitHub. `v0.16.7` is taken, 2026-12-26 (the log, *The template's 0.16.5 to 0.16.7*). Ernest 0.16.1, a patch, is released, 2026-12-25, and the library passes on it with its floor still 0.16.0 (the log, *Ernest 0.16.1*).
 
 ## Milestones
 
