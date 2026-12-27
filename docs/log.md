@@ -440,3 +440,7 @@ Ernest's session checked the tag and the archive before the push: the tree clean
 ## The template's 0.16.8
 
 *2026-12-27.* On the user's word, `ernest-template` `v0.16.8` (`ad42d45`), signed, is taken: `CLAUDE.md`, whole but for its title and the sentence under it, and `docs/full_review.md` and `docs/release.md`, whole. They bring seven rules of the review pages, from Ernest's own full review. The one a release meets is that S, the security reader, runs at a release and a patch too, from the first release recommended to others, where the program takes input from another party. Matrix takes none: its module opens no socket and reads no request or file, and every matrix comes from the program that calls it. So S does not run at matrix's releases while that holds.
+
+## The template's 0.16.9
+
+*2026-12-27.* On the user's word, `ernest-template` `v0.16.9` (`88c63a6`), signed, is taken: `docs/release.md`, whole. A release's C and S each read what changed since the commit that the last reader of its kind read, where the base was the last release's tag though that release may have run neither. The tag asks a copy to find those commits in its log. Matrix has none to name: its releases 0.1.0 to 0.4.0 each ran K alone, and no full review has run. So C reads its whole area at the first release recommended to others, and S would too, were matrix ever to take input from another party (*The template's 0.16.8*).
