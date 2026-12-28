@@ -1,6 +1,16 @@
 # Changes
 
-Each release's note, newest first, from the first release on. Between releases the next release's section stands first, headed `## x.y.z, unreleased`, and each change writes its lines there in its commit; the release step dates the heading before its tag and copies the section to the release on GitHub, so that the note is written once (`docs/release.md`). In the repository, `docs/release.md` says what a section holds.
+Each release's note, newest first, from the first release on. Between releases, the first section says what the next release will change. In the repository, `docs/release.md` says what a section holds and when it is written.
+
+## 0.5.0, unreleased
+
+- Matrix needs Ernest 0.17.0 or later, where it needed 0.16.0. An older `ern` stops each target that builds the library, with a line that names both releases (README, *Building*).
+- Every file of the archive is root's by number, and writable by its owner alone. In the archives of 0.1.0 to 0.4.0 each file held its maker's name, `jocke`, and the number 1000, and its group could write it. Where root unpacked one of them with `tar`, the files belong to the machine's user of that name, or else of that number. That user can change them, and root runs the changed files at the next `make` there. Remove such a directory. `ern unpack` and `ern install` set owners of their own, and what they wrote is not open so.
+- `make install` and `make uninstall` refuse a `DESTDIR`, which they took without a word and did not use, as they refuse a `PREFIX`.
+- `make test`, `make install`, `make release` and `make format` in a checkout refuse a symbolic link git tracks and a submodule outside `erl/`. They refuse a file under `src/`, `examples/` or `assets/` whose name the shell could read as a command.
+- From this release on, `VERSION` between releases ends in `-dev`, and `make release` refuses it there (README, *Building*).
+- `make demo` builds with `--source-root .`, and so does the line that builds the demo by hand, since Ernest 0.17.0 refuses a program that stands in a package it is no part of (README, *Points in a cube*).
+- The README says where to report a security hole (README, *The documents*).
 
 ## 0.4.0, 2026-12-23
 

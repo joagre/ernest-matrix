@@ -12,6 +12,8 @@ Begun from `ernest-template` `v0.13.5` on 2026-12-06 as a library, `Matrix`, on 
 
 Ernest 0.16.0 is released, 2026-12-23, and the library builds on it from `ernest-template` `v0.16.0` on, which raised `package.conf`'s floor to it; `v0.16.2` is taken (the log, *Ernest 0.16.0*). 0.4.0, its release on 0.16.0, is released, 2026-12-23: the tag `v0.4.0`, signed, and the archive with its checksum on GitHub. `v0.16.9` is taken, 2026-12-27 (the log, *The template's 0.16.9*). Ernest 0.16.1, a patch, is released, 2026-12-25, and the library passes on it with its floor still 0.16.0 (the log, *Ernest 0.16.1*).
 
+Ernest 0.17.0 and its patch 0.17.1 are released, 2026-12-27, and the library builds on both from `ernest-template` `v0.17.2` on, which raised `package.conf`'s floor to 0.17.0 (the log, *Ernest 0.17.0, and the template's 0.17.0 to 0.17.2*). 0.5.0 will be the first release on 0.17.0. The commit that takes the template is pushed only with it, since it names what the fix in it closes.
+
 ## Milestones
 
 | | What | Done | Where its reasons are |

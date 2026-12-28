@@ -176,11 +176,11 @@ make demo                             # in the checkout: builds demo/plot.ern an
 
 Epx's NIF needs X11 at run time, on Debian the packages `libx11-6` and `libxcb1`. The window is 1280 by 960 pixels and reads no event, not even a click on its close button: it closes when the program ends. Press Enter in the terminal `make demo` runs in, and the program writes its last frame to `build/demo/plot.ppm` and ends.
 
-Given only a file's name, the program writes one frame there and opens no window, as the picture above was made. In `demo/`, once both libraries are installed: `ern build --build-root /tmp/plot plot.ern`, then `ern run /tmp/plot/plot.erc /tmp/plot/frame.ppm`.
+Given only a file's name, the program writes one frame there and opens no window, as the picture above was made. In `demo/`, once both libraries are installed: `ern build --source-root . --build-root /tmp/plot plot.ern`, then `ern run /tmp/plot/plot.erc /tmp/plot/frame.ppm`. `--source-root .` says that the program is not one of the package Matrix, in whose checkout `demo/` stands.
 
 ## Building
 
-It needs [Ernest](https://ernest-lang.org) on your `PATH`: the release this repository's `package.conf` names, `ern 0.16.0`, or a later one. Before Ernest's 1.0 a later release may refuse the library: use the release `package.conf` names until a release of the library names the later one. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. In a checkout, `make test`, `make install` and `make release` need git too, and `make release` needs `sha256sum` and `strip`. Clone the repository with `--recursive`, since tonyrog/matrix is a git submodule under `erl/`.
+It needs [Ernest](https://ernest-lang.org) on your `PATH`: the release this repository's `package.conf` names, `ern 0.17.0`, or a later one. Before Ernest's 1.0 a later release may refuse the library: use the release `package.conf` names until a release of the library names the later one. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. In a checkout, `make test`, `make install` and `make release` need git too, and `make release` needs `sha256sum` and `strip`. Clone the repository with `--recursive`, since tonyrog/matrix is a git submodule under `erl/`.
 
 Where only root may write, as under `/usr/local`, run `make` as yourself first, then `sudo env PATH="$PATH" make install`, so that nothing in the checkout is compiled again and its files stay yours. Run `make uninstall` as `sudo env PATH="$PATH" make uninstall`. `env PATH="$PATH"` gives root your `ern` and `erl`, which its own `PATH` may lack. Where you built with `ERN=path/to/ern`, each `sudo` line ends with the same `ERN=path/to/ern`.
 
@@ -194,7 +194,7 @@ make doc        # the module pages under build/doc/, and the manual pages under 
 make format     # lays every module out, as make test checks
 make release    # in a checkout: make test, then the archive, build/matrix-<version>.tar.gz, and its
                 # checksum beside it; needs an ern from a release, not a development build, and every
-                # file it carries committed
+                # change committed
 make install    # builds, then enters the library, its manual pages and its license notices
                 # into the installation of the ern that runs, by ern install
 make uninstall  # takes the library and its pages out of that installation, by ern uninstall
@@ -202,11 +202,11 @@ make clean      # removes what the build wrote, and leaves the archives under li
 make demo       # in a checkout: demo/plot.ern built against the installation and run in a window
 ```
 
-Each target that builds the library stops under an `ern` older than the release `package.conf` names, with a line that names both releases. An `ern` before 0.11.0 stops with `ern: no job unpack`. An `ern` before 0.16.0 stops `make demo` at its check of the layout, since `demo/plot.ern` writes a `use`, which Ernest reads from 0.16.0 on.
+Each target that builds the library stops under an `ern` older than the release `package.conf` names, with a line that names both releases.
 
-`make format` does not stop under an `ern` before 0.16.0. It lays out each module it can parse in that `ern`'s layout, and `make test` then fails its check of the layout. `make format` under the release `package.conf` names lays the modules out again in that release's layout, and `make test` then passes. An `ern` before 0.16.0 leaves a module it cannot parse, such as one that writes a `use`, as it stands, writes the error, and `make format` fails.
+From the release 0.5.0 on, `VERSION` in a checkout between releases names the release the checkout works toward, with `-dev` after it, `0.5.1-dev`. `make install` there installs the build as that version. `make release` refuses there, since a `package.conf` can name only a release.
 
-In a checkout between releases, `VERSION` still names the last release. `make release` there writes an archive under that release's name with other code, and `make install` enters the build under that release's number.
+`make release` carries what is built under `erl/`, and any package under `lib/`, as they stand. It does not check that git tracks each source under `erl/`, or that `package.conf` names each package under `lib/`. An archive to publish is therefore made in a fresh clone.
 
 `make lib` builds tonyrog/matrix under `erl/` by its own `make`, its NIF too, into its `ebin` and `priv`, and that build warns twice that `export_all` is enabled, a setting of tonyrog/matrix's own source. `make lib` then copies that `ebin` and `priv` to `ebin/` and `priv/` at the top, as the archive holds them, so that the checkout, once built, loads them when linked as `lib/matrix` in another program.
 
@@ -219,6 +219,8 @@ tonyrog/matrix's NIF needs a C compiler and the Erlang headers, and is compiled 
 `src/matrix.ern` is the library's root module, and [`docs/design.md`](docs/design.md) its design; in the repository, `docs/README.md` says what each other document is. [`CHANGES.md`](CHANGES.md) says what each release changes, and what a user of the release before must change.
 
 The tests live in the modules they test, which `make test` runs. `tools/` holds the checker of the documents, which `make test` runs last.
+
+Report a security hole privately, through the *Security* tab of [the repository](https://github.com/joagre/ernest-matrix), *Report a vulnerability*, and not in an issue.
 
 ## License
 
