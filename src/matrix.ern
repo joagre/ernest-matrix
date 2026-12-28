@@ -43,8 +43,9 @@
 //! collected the memory of the last one that did, and that process has then
 //! given up its scheduler. Neither the bytes of the elements nor the time of a
 //! call brings that nearer, so a loop over large matrices may hold hundreds
-//! that are dead. A step of the loop run in a process of its own, by
-//! `Process.run`, frees what it made and did not answer when it ends.
+//! that are dead. Where a step of the loop runs in a process of its own, by
+//! `Process.run`, the matrices it made are freed as that process ends, all but
+//! one it answers.
 //!
 //! ## Examples
 //!
@@ -546,8 +547,9 @@ foreign fn rawUniform(rowCount : Int, columnCount : Int, atom : Foreign.Term) : 
 /// The matrix product, of `left`'s rows by `right`'s columns. On an integer
 /// kind it wraps, as `+`, `-` and `*` do, and on a float kind a result beyond
 /// its range is infinite. Where the inner dimension, `right`'s count of rows,
-/// is above 65,536, it holds a transposed copy of `right` while it runs, whose
-/// cause, where the host cannot allocate it, names `matrix:transpose_data/1`.
+/// is above 65,536, it holds a transposed copy of `right` while it runs. Where
+/// the host cannot allocate the copy, the call faults, and the cause names
+/// `matrix:transpose_data/1`.
 ///
 /// ### Errors
 ///
@@ -1114,8 +1116,8 @@ export fn sum(matrix : Matrix(rows, cols, elem, scalar)) : scalar =
 /// The matrix's greatest element, read by its kind as `toList` reads one. It
 /// may pass over an element that is no number in the host. On `int64` it is
 /// computed in binary64: exact where every element is from -2^53 to 2^53, and
-/// elsewhere it may be a number that is no element, as -2^63 where the answer
-/// is 2^63 - 1.
+/// elsewhere it may be a number that is no element, as -2^63 where the greatest
+/// element is 2^63 - 1.
 ///
 /// ### Errors
 ///
@@ -1149,8 +1151,8 @@ export fn maximum(matrix : Matrix(rows, cols, elem, scalar)) : scalar =
 /// The matrix's least element, read by its kind as `toList` reads one. It may
 /// pass over an element that is no number in the host. On `int64` it is
 /// computed in binary64: exact where every element is from -2^53 to 2^53, and
-/// elsewhere it may be a number that is no element, as -2^63 where the answer
-/// is 2^63 - 1.
+/// elsewhere it may be a number that is no element, as -2^53 where the least
+/// element is -2^53 - 1.
 ///
 /// ### Errors
 ///
