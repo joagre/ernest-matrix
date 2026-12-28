@@ -2,6 +2,8 @@
 
 Each release's note, newest first, from the first release on. Between releases, the first section says what the next release will change. In the repository, `docs/release.md` says what a section holds and when it is written.
 
+## 0.5.1, unreleased
+
 ## 0.5.0, 2026-12-28
 
 The release mends two calls that could end the node, `multiply` of a long inner dimension and `fromList` of a long row. A program that lets another party choose a matrix's size moves to it now. It needs Ernest 0.17.0, and tonyrog/matrix stays pinned at `49bf2ce`. No function's name, type or error text changes. A program of 0.4.0 moves to Ernest 0.17.0 as Ernest's notes say, names the archive of 0.5.0, and changes nothing in its calls of Matrix. One that calls `sum`, `maximum`, `minimum`, `argmax`, `argmin` or `argmaxByColumn` on an `int64` matrix with elements beyond 2^53 could get a wrong answer before, and still can, as a line below says.
