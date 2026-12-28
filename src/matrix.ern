@@ -29,18 +29,22 @@
 //! returns, a large `multiply` say, other processes of the node may stall,
 //! even one waiting on a timer, and the node does not answer SIGTERM.
 //!
-//! A matrix the host cannot allocate faults, the cause naming
-//! tonyrog/matrix's function and `badarg`. At some sizes from 2^31 bytes on,
-//! the node ends in a segmentation fault instead. At others, the call that
-//! makes such a matrix answers one whose elements are wrong, or one the host
+//! Keep a matrix below 2^31 bytes. No call checks that. At some sizes from
+//! there on, the node ends in a segmentation fault. At others, the call that
+//! makes the matrix answers one whose elements are wrong, or one the host
 //! never allocated, whose `sum`, `maximum` and `minimum` run without end.
+//!
+//! A call that makes a matrix the host cannot allocate faults. The cause names
+//! the function of tonyrog/matrix that was to make it: of `+` it is
+//! `foreign function matrix:add/2 raised error:badarg`.
 //!
 //! A matrix's elements lie outside the memory of the process that holds it.
 //! Once no process holds the matrix, the host frees them only after it has
 //! collected the memory of the last one that did, and that process has then
-//! given up its scheduler. Neither the elements nor the time a call takes
-//! brings that nearer, so a loop over large matrices may hold hundreds that
-//! are dead.
+//! given up its scheduler. Neither the bytes of the elements nor the time of a
+//! call brings that nearer, so a loop over large matrices may hold hundreds
+//! that are dead. A step of the loop run in a process of its own, by
+//! `Process.run`, frees what it made and did not answer when it ends.
 //!
 //! ## Examples
 //!
@@ -542,7 +546,8 @@ foreign fn rawUniform(rowCount : Int, columnCount : Int, atom : Foreign.Term) : 
 /// The matrix product, of `left`'s rows by `right`'s columns. On an integer
 /// kind it wraps, as `+`, `-` and `*` do, and on a float kind a result beyond
 /// its range is infinite. Where the inner dimension, `right`'s count of rows,
-/// is above 65,536, it makes a transposed copy of `right`.
+/// is above 65,536, it holds a transposed copy of `right` while it runs, whose
+/// cause, where the host cannot allocate it, names `matrix:transpose_data/1`.
 ///
 /// ### Errors
 ///
@@ -1080,7 +1085,7 @@ foreign fn charactersToBinary(characters : Foreign.Term) : String =
 /// The sum of the matrix's elements, read by its kind as `toList` reads an
 /// element. On `int8`, `int16` and `int32` it wraps. On `int64` it is computed
 /// in binary64: exact where the elements' magnitudes add to at most 2^53, and
-/// elsewhere neither exact nor wrapped.
+/// elsewhere neither exact nor wrapped. A sum near 2^63 or beyond it is -2^63.
 ///
 /// ### Errors
 ///
@@ -1109,7 +1114,8 @@ export fn sum(matrix : Matrix(rows, cols, elem, scalar)) : scalar =
 /// The matrix's greatest element, read by its kind as `toList` reads one. It
 /// may pass over an element that is no number in the host. On `int64` it is
 /// computed in binary64: exact where every element is from -2^53 to 2^53, and
-/// elsewhere it may be a number that is no element.
+/// elsewhere it may be a number that is no element, as -2^63 where the answer
+/// is 2^63 - 1.
 ///
 /// ### Errors
 ///
@@ -1143,7 +1149,8 @@ export fn maximum(matrix : Matrix(rows, cols, elem, scalar)) : scalar =
 /// The matrix's least element, read by its kind as `toList` reads one. It may
 /// pass over an element that is no number in the host. On `int64` it is
 /// computed in binary64: exact where every element is from -2^53 to 2^53, and
-/// elsewhere it may be a number that is no element.
+/// elsewhere it may be a number that is no element, as -2^63 where the answer
+/// is 2^63 - 1.
 ///
 /// ### Errors
 ///
