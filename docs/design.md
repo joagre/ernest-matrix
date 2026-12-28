@@ -81,7 +81,7 @@ A `Matrix` holds tonyrog/matrix's matrix, a host value, so it is bound to its no
 
 No function writes a matrix: each answers a new one and leaves its arguments as they were. A matrix held by several processes of its node is read by each as it was made.
 
-A matrix lives while a process of its node holds it, and the host frees its elements once none does, at a collection of the last process that held it, which its elements, held outside the process, do not bring nearer.
+A matrix lives while a process of its node holds it. Once none does, the host frees its elements after two things: a collection of the last process that held it, and that process then giving up its scheduler. The elements, held outside the process, bring neither nearer, nor does the time a call takes (`matrix_bugs.md` 13).
 
 ## 3. Element kinds
 

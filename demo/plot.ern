@@ -92,18 +92,18 @@ let black : Epx.Color = Epx.rgb(0, 0, 0)
 
 export fn main() : Unit receiving PlotMsg =
     match Os.arguments {
-        [name] -> {
+        [path] -> {
             let pixmap = Epx.create(width, height, Epx.Rgb);
             draw(pixmap, randomScene(), stillFrame);
-            write(name, pixmap)
+            write(path, pixmap)
         }
-      | [name, "show"] -> {
+      | [path, "show"] -> {
             let window = Window.open(0, 0, width, height);
             let me = self();
             let _ = spawn(fn() = reader(me));
             Io.println("press Enter to close");
             animate(window,
-                    name,
+                    path,
                     randomScene(),
                     Epx.create(width, height, Epx.Rgb),
                     Epx.create(width, height, Epx.Rgb),
@@ -148,13 +148,13 @@ fn randomScene() : Scene = {
 }
 
 // The frame written to the file, or why it could not be, on standard error.
-fn write(name : String, pixmap : Epx.Pixmap) : Unit =
-    match Fs.write(Path(name), Epx.toPpm(pixmap), 5000) {
+fn write(path : String, pixmap : Epx.Pixmap) : Unit =
+    match Fs.write(Path(path), Epx.toPpm(pixmap), 5000) {
         Right(_) ->
             Unit
       | Left(error) -> {
             let errorText = Io.errorText(error);
-            Io.printlnError("plot: \{name}: \{errorText}");
+            Io.printlnError("plot: \{path}: \{errorText}");
             Os.exit(1)
         }
     }
@@ -165,7 +165,7 @@ fn write(name : String, pixmap : Epx.Pixmap) : Unit =
 // since the backend reads a pixmap's pixels as it draws them (`Epx.Window`'s
 // *Shown later*), which keeps a frame whole while the backend keeps up.
 fn animate(window : Epx.Window,
-           name : String,
+           path : String,
            scene : Scene,
            front : Epx.Pixmap,
            back : Epx.Pixmap,
@@ -175,11 +175,11 @@ fn animate(window : Epx.Window,
     Window.show(window, back);
     receive {
         EnterPressed -> {
-            write(name, back);
+            write(path, back);
             Window.close(window)
         }
       | after dueTime(startTime, frame + 1) - Clock.monotonic() ->
-            animate(window, name, scene, back, front, startTime, frame + 1)
+            animate(window, path, scene, back, front, startTime, frame + 1)
     }
 }
 

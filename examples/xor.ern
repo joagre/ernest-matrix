@@ -3,9 +3,9 @@
 //! Each matrix's type names its two dimensions with the types below, so
 //! that a transpose in the wrong place, or a product whose inner dimensions
 //! differ, is refused when the program is compiled. Hidden and Sample are
-//! both of size 4, so a matrix whose two dimensions are swapped fits every
-//! size the library checks as the program runs, and only its type refuses
-//! it.
+//! both of size 4, so a Hidden by Sample matrix that is transposed by
+//! mistake fits every size the library checks as the program runs, and only
+//! its type refuses it.
 //!
 //! Run with a file's name, the program writes there the network's outputs
 //! for the four inputs, and ends with status 1 where an output is not
