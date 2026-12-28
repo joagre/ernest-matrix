@@ -21,8 +21,8 @@ body:
     id: system
     attributes:
       label: System
-      description: The operating system and its release.
-      placeholder: Debian 13
+      description: The operating system and its release, and the processor.
+      placeholder: Debian 13, x86-64
     validations:
       required: true
   - type: textarea

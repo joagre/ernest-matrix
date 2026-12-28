@@ -1,25 +1,38 @@
 # Design
 
-How the library is arranged, stated as rules: its module, its types, what each function does and faults, and the glossary of its names. This is the program's normative document; where the code and this differ, this is corrected first, then the log, then the code (CLAUDE.md, *Who decides*). Each section has a test whose comment names it, `// design §n: ...`, and every `design §n` in a module's comment names a section; `make test` holds both.
+How the library is arranged, stated as rules: its module, its types, what each function does and faults, and the glossary of its names. This is the program's normative document; where the code and this differ, this is corrected first, then the log, then the code (`CLAUDE.md`, *Who decides*). Each section has a test whose comment names it, `// design §n: ...`, and every `design §n` in a module's comment names a section; `make test` holds both. The repository holds `CLAUDE.md` and `docs/matrix_bugs.md`, which a release's archive does not carry.
 
 ## 1. What the library does
 
-The library is one module, `Matrix`, over tonyrog/matrix, the matrix library for Erlang, whose NIF computes with SIMD kernels. It makes a matrix from rows of numbers, of one value, as the identity or of uniform random numbers (§5); multiplies, transposes, adds and subtracts matrices, multiplies them element by element, and applies the logistic sigmoid and its derivative to each element (§6); and reads a matrix as the lists of its rows and as text (§7).
+The library is one module, `Matrix`, over tonyrog/matrix, the matrix library for Erlang, whose NIF computes with SIMD kernels. It makes a matrix (§5), computes one from one or two others (§6), and reads one (§7).
 
 A matrix's type names its two dimensions and its element kind (§2), so that a program whose matrices' dimension names or kinds do not fit is refused before it runs. Their sizes are values, checked where a matrix is made (§4, §5) and where two meet (§6).
 
-The library keeps no process and holds no Erlang of its own. Each call runs to its end on its caller's scheduler, as the last paragraph of this section says. Each function calls the tonyrog/matrix functions its table names. Where one does a function's work exactly, the function is a `foreign fn` over it; where it differs, Ernest closes the difference around the call. The differences closed are: a matrix holds its kind, which tonyrog/matrix's holds as an atom (§2); a `Dim` is given as its size, `identity`'s twice, and `dimensions` answers `size/1`'s two sizes as `Dim`s; a matrix's elements are read at its kind's scalar (§3, §7); `format/1`'s text is made a `String`; and the checks of §3 to §6 are made before the call.
+The library keeps no process and holds no Erlang of its own. Each exported function is Ernest's, over private `foreign fn`s of the tonyrog/matrix functions its row of the table names. It closes these differences around the call:
 
-No function makes a view, a matrix whose storage is another's or a single element repeated, on which tonyrog/matrix's arithmetic reads wrong (`matrix_bugs.md` 1, 6): `transpose` calls `transpose_data/1`, and `constant` copies `constant/4`'s view into a matrix of its own.
+- a matrix holds its kind, which tonyrog/matrix's holds as an atom (§2);
+- a `Dim` is given as its size, `identity`'s twice, and `dimensions` answers `size/1`'s two sizes as `Dim`s;
+- a matrix's elements are read at its kind's scalar (§3, §7);
+- the checks of §3 to §6 are made before the call;
+- `scale/2` takes the factor first;
+- a derivative's second argument is the activation's answer for `sigmoid_prime/2` and `tanh_prime/2`, which read it alone, and the matrix itself for `relu_prime/2` and `leaky_relu_prime/2`, which read the first alone;
+- a place counted from 1 is answered counted from 0, and `argmax/2`'s matrix of one row as a list (§7);
+- `format/1`'s text is made a `String`.
+
+No function answers a view, a matrix whose storage is another's or a single element repeated, on which tonyrog/matrix's arithmetic reads wrong (`matrix_bugs.md` 1 and 6): `transpose` calls `transpose_data/1`, and `constant` copies `constant/4`'s view into a matrix of its own.
+
+`multiply/2` copies each column of a right matrix laid out by rows onto the stack of its scheduler, and a column of about 1 MiB ends the node (`matrix_bugs.md` 16). Where the inner dimension is above 65,536, `multiply` gives it the right matrix as the view `transpose/1` makes of the matrix's `transpose_data/1`, which `multiply/2` reads right and copies nothing of. The two answer the same elements.
+
+`from_list/2` copies past the end of its elements where a row's bytes fill whole vectors of the NIF's and a column's do not, and a long row may end the node (`matrix_bugs.md` 17). Where the count of columns is divisible by a higher power of two than the count of rows is, `fromList` gives it the columns as its rows, and answers `transpose_data/1` of the matrix it makes. The copy then stays within the elements, whatever the kind and the vector's width.
 
 | Function | tonyrog/matrix | What it answers |
 |---|---|---|
 | `dim(size, name)` | none | a `Dim` of the size, named by `name`'s type (§4) |
-| `fromList(list, rows, cols, kind)` | `from_list/2` | the matrix of the rows of `list` (§5) |
+| `fromList(list, rows, cols, kind)` | `from_list/2`, and `transpose_data/1` for some sizes | the matrix of the rows of `list` (§5) |
 | `constant(value, rows, cols, kind)` | `constant/4`, `copy/1` | a matrix whose every element is `value` |
 | `identity(dimension, kind)` | `identity/3` | the identity matrix |
 | `uniform(rows, cols, kind)` | `uniform/3` | a matrix of random elements from 0 up to 1 |
-| `multiply(left, right)` | `size/1`, `multiply/2` | the matrix product (§6) |
+| `multiply(left, right)` | `size/1`, `multiply/2`; above 65,536 `transpose_data/1` and `transpose/1` too | the matrix product (§6) |
 | `transpose(matrix)` | `transpose_data/1` | the transpose, sharing nothing with `matrix` |
 | `left + right` | `size/1`, `add/2` | the sum, element by element |
 | `left - right` | `size/1`, `subtract/2` | the difference, element by element |
@@ -30,11 +43,11 @@ No function makes a view, a matrix whose storage is another's or a single elemen
 | `relu(matrix)`, `reluPrime(matrix)` | `relu/1`, `relu_prime/2` | each element's rectifier, and its derivative (§6) |
 | `leakyRelu(matrix)`, `leakyReluPrime(matrix)` | `leaky_relu/1`, `leaky_relu_prime/2` | each element's leaky rectifier, and its derivative (§6) |
 | `tanh(matrix)`, `tanhPrime(matrix)` | `tanh/1`, `tanh_prime/2` | each element's hyperbolic tangent, and its derivative (§6) |
-| `softplus(matrix)`, `softplusPrime(matrix)` | `softplus/1`, `softplus_prime/2` | each element's softplus, and its derivative (§6) |
+| `softplus(matrix)`, `softplusPrime(matrix)` | `softplus/1`, `sigmoid/1` | each element's softplus, and its derivative (§6) |
 | `sum(matrix)` | `sum/1` | the sum of the elements (§7) |
 | `maximum(matrix)`, `minimum(matrix)` | `max/1`, `min/1` | the greatest and the least element (§7) |
 | `argmax(matrix)`, `argmin(matrix)` | `argmax/1`, `argmin/1` | the place of the greatest and of the least element (§7) |
-| `argmaxByColumn(matrix)` | `argmax/2` | each column's row of its greatest element (§7) |
+| `argmaxByColumn(matrix)` | `argmax/2`, `to_list/1` | each column's row of its greatest element (§7) |
 | `toList(matrix)` | `to_list/1` | the rows' elements as lists (§7) |
 | `size(matrix)` | `size/1` | the counts of rows and of columns (§7) |
 | `dimensions(matrix)` | `size/1` | the `Dim`s of its rows and of its columns (§7) |
@@ -43,7 +56,7 @@ No function makes a view, a matrix whose storage is another's or a single elemen
 
 A run puts tonyrog/matrix's `ebin` on the load path, and tonyrog/matrix finds its NIF in the `priv` beside it. Run without its `ebin`, a call faults with a cause such as `foreign function matrix:from_list/2: no module matrix on the load path`, and with its `ebin` and without a NIF that loads, with `foreign function matrix:from_list/2: matrix's on_load function failed` (report §12.3).
 
-A call of tonyrog/matrix runs on the scheduler of the process that makes it until it ends, since its NIFs are not dirty, so a large `multiply` may hold other processes of its node for its time, one waiting on a timer among them, and the node's answer to SIGTERM.
+A call of tonyrog/matrix runs on the scheduler of the process that makes it until it ends, so a large `multiply` may hold other processes of its node for its time, one waiting on a timer among them, and the node's answer to SIGTERM.
 
 ## 2. The types
 
@@ -72,7 +85,7 @@ A matrix lives while a process of its node holds it, and the host frees its elem
 
 ## 3. Element kinds
 
-A `Kind(elem, scalar)` is the machine type of a matrix's elements. It holds tonyrog/matrix's atom for that type, its name as the table writes it, its check of an element against its range, and its reads of a matrix, each declared at its `scalar` and checked by the boundary (report §8.4): of its elements over `to_list/1`, and of its sum, greatest and least element over `sum/1`, `max/1` and `min/1`. It is bound to its node, since the atom it holds is a foreign term (report §3.11); a `Dim` is not. Its `elem` is a tag, a type of §2's block with no constructor, which no value has, and its `scalar` the Ernest type an element reads as.
+A `Kind(elem, scalar)` is the machine type of a matrix's elements. It holds tonyrog/matrix's atom for that type, its name as the table writes it, its check of an element against its range, and its reads of a matrix, each declared at its `scalar` and checked by the boundary (report §8.4): of its elements over `to_list/1`, and of its sum, greatest and least element over `sum/1`, `max/1` and `min/1`. It is bound to its node (report §3.11); a `Dim` is not. Its `elem` is a tag, a type of §2's block with no constructor, which no value has, and its `scalar` the Ernest type an element reads as.
 
 | Kind | Type | An element | Range |
 |---|---|---|---|
@@ -83,13 +96,15 @@ A `Kind(elem, scalar)` is the machine type of a matrix's elements. It holds tony
 | `float32` | `Kind(F32, Float)` | an IEEE 754 binary32 | magnitude to 3.4028234663852886e38 |
 | `float64` | `Kind(F64, Float)` | an IEEE 754 binary64 | every `Float` |
 
-tonyrog/matrix's unsigned kinds, `uint8` to `uint64`, are not offered, since its `multiply/2` on one crashes the VM (`matrix_bugs.md` 5).
+tonyrog/matrix's unsigned kinds, `uint8` to `uint64`, are not offered (`matrix_bugs.md` 5).
 
 An element given outside its kind's range faults where it is given, with the element and the kind's name in the cause (§5), the element as `Int.toString` or `Float.toString` writes it.
 
 A `Float` given for `float32` is held as the nearest binary32 and read as that value: 0.1 reads as 0.10000000149011612.
 
-§6's arithmetic and §7's `sum` on an integer kind wrap modulo 2 to the power of the kind's bits: 100 + 100 in `int8` is −56. On a float kind, a result beyond the kind's range is infinite in the host, and one of no number is NaN; `toList` and `toString` fault on such an element, `sum` on such an element or such an answer, and `maximum` and `minimum` on such an answer, the cause naming tonyrog/matrix's function and `badarg`. `maximum` and `minimum` may pass over an element that is NaN, and `argmax`, `argmin` and `argmaxByColumn` answer a place where one is, which no rule chooses. A zero of a float kind may be negative in the host, as −1.0 times 0.0 is: `toList` reads it as 0.0, and `toString` writes it as the host does (§7).
+§6's arithmetic on an integer kind wraps modulo 2 to the power of the kind's bits: 100 + 100 in `int8` is −56. So does §7's `sum`, but on `int64` (§7).
+
+On a float kind, a result beyond the kind's range is infinite in the host, and one of no number is NaN; `toList` and `toString` fault on such an element, `sum` on such an element or such an answer, and `maximum` and `minimum` on such an answer, the cause naming tonyrog/matrix's function and `badarg`, `foreign function matrix:to_list/1 raised error:badarg`. `maximum` and `minimum` may pass over an element that is NaN. Of a matrix that holds one, `argmax`, `argmin` and `argmaxByColumn` answer a place inside the matrix that no rule chooses. A zero of a float kind may be negative in the host, as −1.0 times 0.0 is: `toList` reads it as 0.0, and `toString` writes it as the host does (§7).
 
 ## 4. Dimensions
 
@@ -105,15 +120,15 @@ A program gives each dimension name one size. Two `Dim`s of one name may hold di
 
 A cause that counts writes its noun in the singular for 1: `the list has 1 row where its Dim is 4`.
 
-`fromList(list, rows, cols, kind)` answers the matrix whose rows are the lists of `list`, in order, each element converted as §3 says. It checks `list` in this order and faults at the first that does not hold: its count of rows against `rows`'s size, `the list has 3 rows where its Dim is 4`; each row's count of elements against `cols`'s size, from the first row, `row 2 has 3 elements where its Dim is 4`; and each element against the kind's range, row by row from the first, `the element 300 at row 2, column 3 is outside int8's range`. A row and a column are named by their indexes (§7).
+`fromList(list, rows, cols, kind)` answers the matrix whose rows are the lists of `list`, in order, each row from its first column, each element converted as §3 says. It checks `list` in this order and faults at the first that does not hold: its count of rows against `rows`'s size, `the list has 3 rows where its Dim is 4`; each row's count of elements against `cols`'s size, from the first row, `row 2 has 3 elements where its Dim is 4`; and each element against the kind's range, row by row from the first and each row from its first column, `the element 300 at row 2, column 3 is outside int8's range`. A row and a column are named by their indexes (§7).
 
 `constant(value, rows, cols, kind)` answers the matrix whose every element is `value`, a matrix of its own, and faults on a `value` outside the kind's range, `300 is outside int8's range`.
 
 `identity(dimension, kind)` answers the square matrix of the dimension's size, 1 on its diagonal and 0 elsewhere, a `Matrix(n, n, elem, scalar)` for a `Dim(n)`.
 
-`uniform(rows, cols, kind)` answers a matrix whose elements are drawn uniformly from 0 up to 1, 1 left out, by tonyrog/matrix's own generator, which no program can seed, so they differ from run to run. A `float32` element is a `float64` draw rounded to binary32, so it may be 1. It takes a float kind alone, a `Kind(elem, Float)`.
+`uniform(rows, cols, kind)` answers a matrix of random elements from 0 up to 1, drawn uniformly by tonyrog/matrix's own generator. A `float64` element is below 1. A `float32` element is a `float64` draw rounded to binary32, so it may be 1. No program can seed the generator, so the elements differ from run to run, and its state is 32 bits, so they serve for no secret. `uniform` takes a float kind alone, a `Kind(elem, Float)`.
 
-A matrix the host cannot allocate faults, the cause naming tonyrog/matrix's function and `badarg`, `copy/1` for `constant`. At some sizes from 2^61 bytes on, the node ends in a segmentation fault instead, or the call answers a matrix the host never allocated, whose `sum`, `maximum` and `minimum` run without end (`matrix_bugs.md` 8).
+A matrix the host cannot allocate faults, the cause naming tonyrog/matrix's function and `badarg`, `copy/1` for `constant`. At some sizes from 2^31 bytes on, the node ends in a segmentation fault instead, or the call answers a matrix whose elements are wrong, or one the host never allocated, whose `sum`, `maximum` and `minimum` run without end (`matrix_bugs.md` 8).
 
 ## 6. Arithmetic
 
@@ -133,7 +148,7 @@ Each function of two matrices compares their sizes before the call, and faults w
 
 `scale(matrix, factor)` answers each element times `factor`, and faults on a `factor` outside the matrix's kind's range, `300 is outside int8's range`.
 
-Each function of the table's last row takes a float kind alone and answers for each element x: `sigmoid` σ(x) = 1 / (1 + e^(−x)), and `sigmoidPrime` σ(x)(1 − σ(x)); `relu` x where x > 0 and 0 elsewhere, and `reluPrime` 1 where x > 0 and 0 elsewhere; `leakyRelu` x where x > 0 and 0.1x elsewhere, and `leakyReluPrime` 1 where x > 0 and 0.1 elsewhere; `tanh` tanh(x), and `tanhPrime` 1 − tanh²(x); `softplus` ln(1 + e^x), infinite for an x above about 709.78 (§3), and `softplusPrime` σ(x).
+Each function of the table's last row takes a float kind alone and answers for each element x: `sigmoid` σ(x) = 1 / (1 + e^(−x)), and `sigmoidPrime` σ(x)(1 − σ(x)); `relu` x where x > 0 and 0 elsewhere, and `reluPrime` 1 where x > 0 and 0 elsewhere; `leakyRelu` x where x > 0 and 0.1x elsewhere, and `leakyReluPrime` 1 where x > 0 and 0.1 elsewhere; `tanh` tanh(x), and `tanhPrime` 1 − tanh²(x); `softplus` ln(1 + e^x), infinite for an x above about 709.78 (§3; `matrix_bugs.md` 12), and `softplusPrime` σ(x).
 
 ## 7. Reading a matrix
 
@@ -141,11 +156,13 @@ A row is at an index counted from 0, the first row at 0, and so is a column.
 
 `toList(matrix)` answers the matrix's rows as lists, from the first row, each row's elements from the first column, read by the matrix's kind: an `Int` each for an integer kind and a `Float` each for a float kind, a zero the host holds negative read as 0.0.
 
-`toString(matrix)` answers the matrix as text, a line for each row from the first, each between `|` and `|` and ended by `\n`, its elements apart by a space and each right-aligned in its column: an `Int` whole and a `Float` with two decimals, `|1.00 2.00|\n|3.00 4.00|\n`, a negative zero as `-0.00`.
+`toString(matrix)` answers the matrix as text, a line for each row from the first, each between `|` and `|` and ended by `\n`, its elements apart by a space and each right-aligned in its column: an `Int` whole and a `Float` rounded to two decimals, `|1.00 2.00|\n|3.00 4.00|\n`. A negative zero is written `-0.00`, and so is a negative element that rounds to zero.
 
 `sum(matrix)` answers the sum of the matrix's elements, `maximum(matrix)` its greatest element and `minimum(matrix)` its least, each read by the matrix's kind, as `toList` reads an element.
 
-`argmax(matrix)` and `argmin(matrix)` answer the place of the greatest and of the least element, `#(row, column)`, each counted from 0, the first in row order where several are equal. `argmaxByColumn(matrix)` answers, for each column from the first, the row of its greatest element, counted from 0, the first where several are equal.
+`argmax(matrix)` and `argmin(matrix)` answer the place of the greatest and of the least element, `#(row, column)`, the first in row order where several are equal. `argmaxByColumn(matrix)` answers, for each column from the first, the row of its greatest element, the first where several are equal.
+
+On an `int64` matrix, these six functions compute in binary64 (`matrix_bugs.md` 15). They are exact where every element is from −2^53 to 2^53 and, for `sum`, the elements' magnitudes add to at most 2^53. Elsewhere `sum` neither is exact nor wraps, `maximum` and `minimum` may answer a number that is no element, and the places may be another element's.
 
 `size(matrix)` answers the matrix's count of rows and its count of columns, `#(rows, columns)`.
 
@@ -153,17 +170,19 @@ A row is at an index counted from 0, the first row at 0, and so is a column.
 
 ## Glossary
 
-The names that recur across modules, one for each concept, in every module. A name the report states takes the report's; the names of the glossary of Ernest's `guide/style.md` hold here too.
+The names that recur in the module, one for each concept. A name the report states takes the report's; the names of the glossary of Ernest's `guide/style.md` hold here too.
 
 - **tonyrog/matrix**: the Erlang library the module stands over, Tony Rogvall's, its Erlang module `matrix`.
-- **matrix**: a value of `Matrix(rows, cols, elem, scalar)`, and the subject of a function of one.
+- **matrix**: a value of `Matrix(rows, cols, elem, scalar)` (§2), and the subject of a function of one.
+- **`rows`**, **`cols`**: the two type variables that name a matrix's dimensions, and the two `Dim`s a maker takes.
+- **`elem`**: the type variable of a kind's tag.
 - **dimension**: a matrix's rows or its columns, named in its type.
-- **size**: a dimension's count of rows or of columns, which a `Dim` holds.
-- **dimension name**: the type that names a dimension, declared by the program with one value, `Feature`, which `dim` takes.
-- **kind**: an element kind, a value of `Kind(elem, scalar)`, `float32`.
-- **tag**: the type with no constructor that a kind names in a matrix's type, `F32`.
-- **scalar**: the Ernest type an element reads as, `Int` or `Float`.
+- **size**: a dimension's count, which a `Dim` holds (§4).
+- **dimension name**: the type that names a dimension (§4).
+- **kind**: an element kind, a value of `Kind(elem, scalar)`, `float32` (§3).
+- **tag**: the type with no constructor that a kind names in a matrix's type, `F32` (§3).
+- **scalar**: the Ernest type an element reads as (§3).
 - **inner**: the dimension two matrices share in a product, the left's columns and the right's rows.
 - **left**, **right**: the two arguments or operands of a function of two matrices, in order.
-- **view**: a record of tonyrog/matrix whose storage is another matrix's, or one element repeated, which the library never makes.
-- **index**: a row's or a column's place, counted from 0.
+- **view**: a record of tonyrog/matrix whose storage is another matrix's, or one element repeated (§1).
+- **index**: a row's or a column's place, counted from 0 (§7).
