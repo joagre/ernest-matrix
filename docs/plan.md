@@ -6,7 +6,7 @@ Read *Where we are* first, then the milestones to come, in order; the table of m
 
 ## Where we are
 
-0.4.0 is the published release ([`CHANGES.md`](../CHANGES.md)), and no milestone is open. The library stands on tonyrog/matrix at `49bf2ce`, on `ernest-template` `v0.17.2` and on Ernest 0.17.0, its floor, and passes on 0.17.1.
+0.4.0 is the published release ([`CHANGES.md`](../CHANGES.md)), and no milestone is open. The library stands on tonyrog/matrix at `49bf2ce`, on `ernest-template` `v0.17.3` and on Ernest 0.17.0, its floor, and passes on 0.17.1.
 
 The full review of `b4780b3`, the library's first, has run (the log, *The full review of `b4780b3`*), and 0.5.0 carries its fixes. The commits from `b4780b3` on are pushed only with 0.5.0, since they name what was open in the releases before it.
 

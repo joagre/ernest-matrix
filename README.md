@@ -192,7 +192,8 @@ Where only root may write, as under `/usr/local`, run `make` as yourself first, 
 make            # builds: tonyrog/matrix under erl/ by its own make, then the library compiled
 make lib        # tonyrog/matrix under erl/ built by its own make, and laid out in ebin/ and priv/
 make test       # in a checkout: the check of the layout, every module's tests, the examples,
-                # a build of a program that depends on this one, and the check of the documents
+                # a build and a run of a program that depends on this one, and the check of the
+                # documents
 make examples   # each program of examples/ built and run, what it writes under build/examples/
 make doc        # the module pages under build/doc/, and the manual pages under build/man/man3/
 make format     # lays every module out, as make test checks

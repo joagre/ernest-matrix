@@ -12,6 +12,7 @@ Each release's note, newest first, from the first release on. Between releases, 
 - The module page has examples, which `make test` runs, and a section on each fault with its cause. It says from which size a matrix may be made false, 2^31 bytes, where it said 2^61 (design §5). It says when the host frees a matrix, and that a loop over large ones may hold hundreds that are dead (design §2).
 - `reluPrime`, `leakyReluPrime` and `softplusPrime` compute only their own answer, where each computed its activation first (design §1).
 - `make install` and `make uninstall` refuse a `DESTDIR`, which they took without a word and did not use, as they refuse a `PREFIX`.
+- Where no `ern` can be run, `make` names the release it needs, where Ernest is found, and `ERN=`, where it ended in `make: ern: No such file or directory`.
 - `make test`, `make install`, `make release` and `make format` in a checkout refuse a symbolic link git tracks and a submodule outside `erl/`. They refuse a file under `src/`, `examples/` or `assets/` whose name the shell could read as a command.
 - From this release on, `VERSION` between releases ends in `-dev`, and `make release` refuses it there (README, *Building*).
 - `make demo` builds with `--source-root .`, and so does the line that builds the demo by hand, since Ernest 0.17.0 refuses a program that stands in a package it is no part of (README, *Points in a cube*).

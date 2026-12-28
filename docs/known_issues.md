@@ -16,7 +16,7 @@ The lines stand under headings by what meets them, and a new line goes in its fa
 
 ## A run by hand
 
-- **`make format` does not refuse an `ern` before 0.16.0, which may lay the modules out in its own layout.** It writes each module it can read, and ends with an error where it cannot read one. Where the two layouts differ, `make test` under the release `package.conf` names refuses the modules, with the command that lays them out again.
+- **`make format` under an `ern` before 0.16.0 is not refused, and may lay the modules out in that `ern`'s own layout.** Such an `ern` lays out each module it can read, and ends with an error where it cannot read one. Where the two layouts differ, `make test` under the release `package.conf` names refuses the modules, with the command that lays them out again.
 - **A run at the checkout's top without `--libs-dir erl` finds no `priv/` of tonyrog/matrix, which looks for it by name alone, in a checkout whose name up to its first `-` is not `matrix`.** The host takes the root package's directory's name, up to its first `-`, for the application's (report §11.9), so in a clone named `ernest-matrix` tonyrog/matrix's on_load fails, and the run faults after the host's warning. Every target that runs at the checkout's top passes `--libs-dir erl`, and the README's line run by hand does too. Ernest keeps the host's rule, by which `erl -pa ebin` fails the same way (its 143), and the line stays until tonyrog/matrix falls back to the `priv/` beside its beam.
 
 ## Left out while tonyrog/matrix is wrong
