@@ -91,13 +91,13 @@ A project takes Matrix instead by an entry in its `package.conf`, the archive's 
 
 ```json
 {
-  "ernest": "0.16.0",
+  "ernest": "0.17.0",
   "packages": [
     {
       "name": "matrix",
-      "version": "0.4.0",
-      "url": "https://github.com/joagre/ernest-matrix/releases/download/v0.4.0/matrix-0.4.0.tar.gz",
-      "sha256": "<the 64 hexadecimal digits of matrix-0.4.0.tar.gz.sha256>"
+      "version": "0.5.0",
+      "url": "https://github.com/joagre/ernest-matrix/releases/download/v0.5.0/matrix-0.5.0.tar.gz",
+      "sha256": "<the 64 hexadecimal digits of matrix-0.5.0.tar.gz.sha256>"
     }
   ]
 }
@@ -105,7 +105,7 @@ A project takes Matrix instead by an entry in its `package.conf`, the archive's 
 
 `ernest` names the least release of Ernest your program is written for, and `sha256` is the first word of the archive's `.sha256` file.
 
-Make the directory `lib/` in your project, and download the archive to `lib/matrix-0.4.0.tar.gz`. `ern unpack` reads no network: it checks the archive's digest and unpacks it there, and where the archive is missing it names the URL and the place. `ern build src` then builds your program with it (Ernest's guide §9.6).
+Make the directory `lib/` in your project, and download the archive to `lib/matrix-0.5.0.tar.gz`. `ern unpack` reads no network: it checks the archive's digest and unpacks it there, and where the archive is missing it names the URL and the place. `ern build src` then builds your program with it (Ernest's guide §9.6).
 
 Either way a program calls it as `Matrix` and needs nothing more: tonyrog/matrix's code and NIF come in the package.
 

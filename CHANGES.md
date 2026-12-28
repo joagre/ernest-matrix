@@ -2,7 +2,9 @@
 
 Each release's note, newest first, from the first release on. Between releases, the first section says what the next release will change. In the repository, `docs/release.md` says what a section holds and when it is written.
 
-## 0.5.0, unreleased
+## 0.5.0, 2026-12-28
+
+The release mends two calls that could end the node, `multiply` of a long inner dimension and `fromList` of a long row. A program that lets another party choose a matrix's size moves to it now. It needs Ernest 0.17.0, and tonyrog/matrix stays pinned at `49bf2ce`. No function's name, type or error text changes. A program of 0.4.0 moves to Ernest 0.17.0 as Ernest's notes say, names the archive of 0.5.0, and changes nothing in its calls of Matrix, unless it relies on the six functions named below for `int64` beyond 2^53.
 
 - Matrix needs Ernest 0.17.0 or later, where it needed 0.16.0. An older `ern` stops each target that builds the library, with a line that names both releases (README, *Building*).
 - `multiply` answers a product of any inner dimension. In 0.1.0 to 0.4.0, one whose inner dimension held about 1 MiB of elements, 131,072 of `float64`, ended the node in a segmentation fault, so whoever chose the size of a program's data could end its node. Above an inner dimension of 65,536, `multiply` now makes a transposed copy of the right matrix (design §1).
