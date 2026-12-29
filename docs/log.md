@@ -516,3 +516,7 @@ Three asks were not taken as such: a conversion in `Foreign`, a function that co
 *2026-12-29.* `make demo` left a missing library to `ern`'s refusal, which said in Matrix's own checkout that there is no module `Matrix`. The user met it after installing Epx alone, and only the README had the answer. The target now names each library the installation lacks, and what enters it.
 
 It reads what `ern build --verbose` writes of the installation (report §11.1), as it builds an empty module. The text of a refusal is no contract, and `ern install` with no package lists the packages but builds them again first. The target installs nothing itself, as before, since an installation may be shared. It was tried with neither library, with each alone, with both, with an installation whose manifest is broken, and with `ERN` as a relative path and as a name on `PATH`.
+
+## The next release waits for Ernest 0.18.0
+
+*2026-12-29.* Matrix's next release goes out once Ernest 0.18.0 is out, and none goes out for 0.17.2. Nothing waits on it meanwhile: the library's code is 0.5.0's, which passes on 0.17.2, and `main` holds beyond it only the check in `make demo`.
