@@ -809,12 +809,13 @@ clean:
 # Epx are those ern install entered there (report §11.9), --source-root .
 # saying that a path in this package is meant (report §11.1), and then run there
 # with show, which writes its last frame to build/demo/plot.ppm once Enter is
-# pressed. It installs neither library: where one is not installed, ern's
-# refusal names the module it does not find, and the README says what to
-# install. Its format is checked first, since make test's check does not reach
-# demo/, and make test does not run it. It builds in a directory of mktemp's
-# removed however the step ends, since ern test reads every module under
-# build/, and runs in a checkout alone, since an archive carries no demo/.
+# pressed. It installs neither library. Which of them the installation holds is
+# read first, in the lines ern build --verbose writes of it (report §11.1) as it
+# builds an empty module, and each that is missing is named with what enters it.
+# The demo's format is checked before its build, since make test's check does
+# not reach demo/, and make test does not run it. It builds in a directory of
+# mktemp's removed however the step ends, since ern test reads every module
+# under build/, and runs in a checkout alone, since an archive carries no demo/.
 .PHONY: demo
 
 # The ern the demo's jobs run, by its absolute path where ERN names a path,
@@ -825,6 +826,19 @@ demo:
 	@test -d demo || \
 	    { echo "make demo runs in a checkout of the repository; this directory has no demo/"; exit 1; }
 	@$(found)
+	@built=$$(mktemp -d) || exit 1; \
+	trap 'rm -rf "$$built"' EXIT; trap 'exit 1' HUP INT TERM; \
+	: > "$$built/none.ern" && \
+	held=$$(cd "$$built" && $(DEMO_ERN) build --verbose --source-root . \
+	    --build-root build none.ern 2>&1) || { echo "$$held"; exit 1; }; \
+	missing=; \
+	echo "$$held" | grep -q '^package matrix ' || { missing=yes; \
+	    echo "make demo needs Matrix in the installation of $(ERN):" \
+	        "make install ERN=$(ERN) enters it"; }; \
+	echo "$$held" | grep -q '^package epx ' || { missing=yes; \
+	    echo "make demo needs Epx in the installation of $(ERN):" \
+	        "README.md's Points in a cube says how to enter it"; }; \
+	test -z "$$missing"
 	$(ERN) format --check demo
 	@mkdir -p build/demo
 	@built=$$(mktemp -d) || exit 1; \

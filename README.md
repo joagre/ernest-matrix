@@ -169,7 +169,7 @@ One frame, which the program writes with no window when given only a file's name
 
 ![4096 green points filling a cube seen from near a corner, in perspective, on black](assets/plot.png)
 
-`demo/` has no `package.conf`, so Ernest builds the demo against the installation of the `ern` that builds it, and both libraries must be installed there first. `make install` enters Matrix. Epx's release archive, `epx-0.7.0.tar.gz`, and its checksum, `epx-0.7.0.tar.gz.sha256`, are on [its release page](https://github.com/joagre/ernest-epx/releases/tag/v0.7.0); check the archive first, since `ern install` checks no digest. Where only root may write the installation, each install runs under `sudo env PATH="$PATH"`, as *Building* says.
+`demo/` has no `package.conf`, so Ernest builds the demo against the installation of the `ern` that builds it, and both libraries must be installed there first. `make demo` names each that is missing. `make install` enters Matrix. Epx's release archive, `epx-0.7.0.tar.gz`, and its checksum, `epx-0.7.0.tar.gz.sha256`, are on [its release page](https://github.com/joagre/ernest-epx/releases/tag/v0.7.0); check the archive first, since `ern install` checks no digest. Where only root may write the installation, each install runs under `sudo env PATH="$PATH"`, as *Building* says.
 
 ```
 make install                          # in the checkout: enters Matrix into the installation of the ern make runs

@@ -510,3 +510,9 @@ The tag `v0.5.0` stands on `a16317b`, signed. The archive was made from a fresh 
 It answers five of the six lines the full review of `b4780b3` sent, and those leave `language_feedback.md`. On #187, the page of `Foreign.toString` says that it takes a binary alone, and shows the binding that makes one of a list of characters. On #188, report §10 says that what a foreign value holds outside the heap brings no collection nearer, and when the host frees it. On #189, the help names the literal that fixed the type. On #190, `ern install` says that it put a package in place of another of the same version. On #191, the page of `Test.equal` says to compare what a function of the type's module answers.
 
 Three asks were not taken as such: a conversion in `Foreign`, a function that collects the calling process, and a text of an abstract type's own. The verdicts are agreed with. The second one's reason is matrix's own finding, that a collection alone frees nothing here, and milestone 4 stands as planned. #186, a `Float` written to a number of decimals, stays: it is an item of Ernest's 0.18.0, not yet decided.
+
+## `make demo` names what is missing
+
+*2026-12-29.* `make demo` left a missing library to `ern`'s refusal, which said in Matrix's own checkout that there is no module `Matrix`. The user met it after installing Epx alone, and only the README had the answer. The target now names each library the installation lacks, and what enters it.
+
+It reads what `ern build --verbose` writes of the installation (report §11.1), as it builds an empty module. The text of a refusal is no contract, and `ern install` with no package lists the packages but builds them again first. The target installs nothing itself, as before, since an installation may be shared. It was tried with neither library, with each alone, with both, with an installation whose manifest is broken, and with `ERN` as a relative path and as a name on `PATH`.
