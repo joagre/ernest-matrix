@@ -502,3 +502,11 @@ Nine lines were unclear or too wide, and are mended (K1 to K9). The page says on
 The second round: K read the lines the first round's fixes wrote, `6046c6b..0a4d2af`, and followed the README's project way in an empty directory as it now reads. Nothing was false. Six sentences are clearer, in the page's words on `multiply`, `maximum`, `minimum` and dead matrices, and in the note. The session read those back.
 
 The tag `v0.5.0` stands on `a16317b`, signed. The archive was made from a fresh clone of the tag on Ernest 0.17.1, and its SHA-256 is `3459bb03fdc4139673aa1d4b275ff1d5c27ed4c5884d87d3f6e2fc975b2911dc`. Its files that git tracks are the tag's, its NIF needs glibc 2.14 and nothing else, and a project unpacked, built and ran it. The commit after the tag sets `VERSION` to `0.5.1-dev`.
+
+## Ernest 0.17.2
+
+*2026-12-29.* Ernest 0.17.2 is a patch, and the library passes `make test` on it as it stands. The floor stays at 0.17.0, since nothing the library needs is new. The release closes three holes, in `Fs` and in `Tcp.connectTls`, and the library calls neither.
+
+It answers five of the six lines the full review of `b4780b3` sent, and those leave `language_feedback.md`. On #187, the page of `Foreign.toString` says that it takes a binary alone, and shows the binding that makes one of a list of characters. On #188, report §10 says that what a foreign value holds outside the heap brings no collection nearer, and when the host frees it. On #189, the help names the literal that fixed the type. On #190, `ern install` says that it put a package in place of another of the same version. On #191, the page of `Test.equal` says to compare what a function of the type's module answers.
+
+Three asks were not taken as such: a conversion in `Foreign`, a function that collects the calling process, and a text of an abstract type's own. The verdicts are agreed with. The second one's reason is matrix's own finding, that a collection alone frees nothing here, and milestone 4 stands as planned. #186, a `Float` written to a number of decimals, stays: it is an item of Ernest's 0.18.0, not yet decided.

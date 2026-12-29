@@ -6,7 +6,7 @@ Read *Where we are* first, then the milestones to come, in order; the table of m
 
 ## Where we are
 
-0.5.0 is the newest release ([`CHANGES.md`](../CHANGES.md)). It carries the fixes of the library's first full review (the log, *The full review of `b4780b3`*). The library stands on tonyrog/matrix at `49bf2ce`, on `ernest-template` `v0.17.3` and on Ernest 0.17.0, its floor, and passes on 0.17.1. Milestone 4 is next.
+0.5.0 is the newest release ([`CHANGES.md`](../CHANGES.md)). It carries the fixes of the library's first full review (the log, *The full review of `b4780b3`*). The library stands on tonyrog/matrix at `49bf2ce`, on `ernest-template` `v0.17.3` and on Ernest 0.17.0, its floor, and passes on 0.17.1 and 0.17.2. Milestone 4 is next.
 
 ## Milestone 4: dead matrices freed
 
