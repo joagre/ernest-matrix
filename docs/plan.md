@@ -6,11 +6,11 @@ Read *Where we are* first, then the milestones to come, in order; the table of m
 
 ## Where we are
 
-0.5.0 is the newest release ([`CHANGES.md`](../CHANGES.md)). It carries the fixes of the library's first full review (the log, *The full review of `b4780b3`*). The library stands on tonyrog/matrix at `49bf2ce`, on `ernest-template` `v0.17.3` and on Ernest 0.17.0, its floor, and passes on 0.17.1 and 0.17.2. The next release goes out once Ernest 0.18.0 is out. Milestone 4 is next.
+0.5.0 is the newest release ([`CHANGES.md`](../CHANGES.md)). It carries the fixes of the library's first full review (the log, *The full review of `b4780b3`*). The library stands on tonyrog/matrix at `49bf2ce`, on `ernest-template` `v1.0.2` and on Ernest 1.0.0, its floor. The next release is 0.6.0, which moves the library to Ernest 1.0.0 and changes no function (the log, *Ernest 1.0.0, and the template's 1.0.0 to 1.0.2*). It names Epx 0.9.0 for the demo, and its tag waits for that release. The pin of tonyrog/matrix moves in a release after it, with each report of [`matrix_bugs.md`](matrix_bugs.md) tried again on the new code. Milestone 4 is next after 0.6.0.
 
 ## Milestone 4: dead matrices freed
 
-The next release's first item. A loop of calls holds its dead matrices, since the host frees one only once its process has been collected and has then given up its scheduler, and a call brings neither nearer (the log, *Why dead matrices pile up*). A loop that holds one matrix of 8 MB at a time peaks at 1,255 MB after 150 steps, and at 91 where each step collects and yields.
+The first item of the release after 0.6.0. A loop of calls holds its dead matrices, since the host frees one only once its process has been collected and has then given up its scheduler, and a call brings neither nearer (the log, *Why dead matrices pile up*). A loop that holds one matrix of 8 MB at a time peaks at 1,255 MB after 150 steps, and at 91 where each step collects and yields.
 
 1. **The design**: after which calls the library has its process collected and yield, by what bound on the bytes made, and what the page then promises. The user decides which collection it runs. A minor one costs almost nothing and passes over a matrix that has lived through two. A full one frees every dead matrix, and takes a time that grows with what the process holds.
 2. **The build**, with a test that a loop's memory stays under a bound, and the times of small matrices and of a process with a large heap, before and after.

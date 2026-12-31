@@ -520,3 +520,15 @@ It reads what `ern build --verbose` writes of the installation (report §11.1), 
 ## The next release waits for Ernest 0.18.0
 
 *2026-12-29.* Matrix's next release goes out once Ernest 0.18.0 is out, and none goes out for 0.17.2. Nothing waits on it meanwhile: the library's code is 0.5.0's, which passes on 0.17.2, and `main` holds beyond it only the check in `make demo`.
+
+## Ernest 1.0.0, and the template's 1.0.0 to 1.0.2
+
+*2026-12-31.* Ernest went from 0.17.2 to 1.0.0, and there is no 0.18.0, so the entry above holds with 1.0.0 in its place. The floor rises to 1.0.0 by need: the template's `tools/docs.ern` is written for it, and as it stood it does not build there. No module of the library, the examples or the demo had to change, and the published 0.5.0 builds and runs under 1.0.0 as it is.
+
+The template's tags `v1.0.0` (`a3918c0`), `v1.0.1` (`cac70a6`) and `v1.0.2` (`66d172d`), each signed, are taken together: the Makefile, whole but for its variables and the `demo` target, `docs/build.md` and `tools/docs.ern`, whole, and the README's sentence on a later release and the defect form's placeholder as their messages say. The tag's `CLAUDE.md`, one sentence of which changed, is not in this commit. `make demo` runs `ern` by the template's new `ERN_THERE`, which holds what our own `DEMO_ERN` held.
+
+The next release is 0.6.0, a minor since the floor rises. The library stays below 1.0.0, since a package of 1.0.0 promises to keep each name it exports and to add no constructor to a type that a program can match (report §11.9), and its names have not settled. Three things wait for a later release:
+
+- **Milestone 4.** The module page says that a loop may hold its dead matrices, and that a step run by `Process.run` frees them, which is enough for 0.6.0.
+- **The pin of tonyrog/matrix.** Three commits stand after `49bf2ce`, to `7425ccf` of 2026-12-22. They are work on more platforms, and change thousands of lines, most of them C.
+- **`Float.toStringDecimals`** in the test of `toString`. It answers #186, the last line of `language_feedback.md`, and the file goes. The verdict is agreed with. The test keeps its own two decimals all the same: `Float.toStringDecimals` rounds a tie to the even digit and the host rounds it up, `0.12` and `0.13` for 0.125, and the test reads random elements.

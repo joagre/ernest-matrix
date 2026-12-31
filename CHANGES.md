@@ -2,8 +2,11 @@
 
 Each release's note, newest first, from the first release on. Between releases, the first section says what the next release will change. In the repository, `docs/release.md` says what a section holds and when it is written.
 
-## 0.5.1, unreleased
+## 0.6.0, unreleased
 
+- Matrix needs Ernest 1.0.0, or a later release with the same major number, where it needed 0.17.0. An older `ern` stops each target that builds the library, with a line that names both releases (README, *Building*). Where no `ern` can be run, `make` names the same range, where it said `or later`.
+- `make release` has `ern unpack` take the archive it wrote, and removes the archive where `ern unpack` refuses it.
+- `make` takes an `ERN` that begins with `~` where the shell leaves the `~` in it, as zsh and dash do. `make test` and `make release` ended there in an error such as `ern: no such file or directory`.
 - `make demo` names each library it needs that is not installed, and what enters it, where it ended in `no module Matrix under the source root or on the load path` (README, *Points in a cube*).
 
 ## 0.5.0, 2026-12-28
