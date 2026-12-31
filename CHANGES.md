@@ -4,10 +4,13 @@ Each release's note, newest first, from the first release on. Between releases, 
 
 ## 0.6.0, unreleased
 
-- Matrix needs Ernest 1.0.0, or a later release with the same major number, where it needed 0.17.0. An older `ern` stops each target that builds the library, with a line that names both releases (README, *Building*). Where no `ern` can be run, `make` names the same range, where it said `or later`.
+- Matrix needs Ernest 1.0.0, or a later release with the same major number, where it needed 0.17.0. An older `ern` stops each target that builds the library, with a line that names both releases (README, *Building*). A project that names Matrix in its `package.conf` writes `"ernest": "1.0.0"` there, or a later release, since `ern build` refuses an earlier one.
+- Where no `ern` can be run, `make` says that it needs Ernest 1.0.0 or a later release with the same major number. It said `or later` alone.
 - `make release` has `ern unpack` take the archive it wrote, and removes the archive where `ern unpack` refuses it.
 - `make` takes an `ERN` that begins with `~` where the shell leaves the `~` in it, as zsh and dash do. `make test` and `make release` ended there in an error such as `ern: no such file or directory`.
 - `make demo` names each library it needs that is not installed, and what enters it, where it ended in `no module Matrix under the source root or on the load path` (README, *Points in a cube*).
+- The module page says first what a loop over large matrices does about dead ones: it runs a step in a process of its own. It gives the time that two large products took. It says that `float32` refuses a `Float` such as 3.4028235e38, whose nearest binary32 is the greatest one.
+- The README says on which machines Matrix does not run, and that a checkout does not build in a path that holds a space (README, *Using the library*, *Building*).
 
 ## 0.5.0, 2026-12-28
 

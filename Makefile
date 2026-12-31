@@ -855,7 +855,7 @@ demo:
 	missing=; \
 	echo "$$held" | grep -q '^package matrix ' || { missing=yes; \
 	    echo "make demo needs Matrix in the installation of $(ERN):" \
-	        "make install ERN=$(ERN) enters it"; }; \
+	        "make install$(if $(filter ern,$(ERN)),, ERN=$(ERN)) enters it"; }; \
 	echo "$$held" | grep -q '^package epx ' || { missing=yes; \
 	    echo "make demo needs Epx in the installation of $(ERN):" \
 	        "README.md's Points in a cube says how to enter it"; }; \

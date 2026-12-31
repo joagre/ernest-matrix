@@ -26,8 +26,9 @@
 //! fault comes where such an element is read, as `toList` says.
 //!
 //! Each call runs to its end on its caller's scheduler. Until a long one
-//! returns, a large `multiply` say, other processes of the node may stall,
-//! even one waiting on a timer, and the node does not answer SIGTERM.
+//! returns, other processes of the node may stall, even one waiting on a
+//! timer, and the node does not answer SIGTERM. On a laptop, `multiply` of two
+//! `float32` matrices took 0.14 s at 1000 by 1000 and 1.3 s at 2000 by 2000.
 //!
 //! Keep a matrix below 2^31 bytes. No call checks that. At some sizes from
 //! there on, the node ends in a segmentation fault. At others, the call that
@@ -38,14 +39,13 @@
 //! the function of tonyrog/matrix that was to make it: of `+` it is
 //! `foreign function matrix:add/2 raised error:badarg`.
 //!
-//! A matrix's elements lie outside the memory of the process that holds it.
-//! Once no process holds the matrix, the host frees them only after it has
-//! collected the memory of the last one that did, and that process has then
-//! given up its scheduler. Neither the bytes of the elements nor the time of a
-//! call brings that nearer, so a loop over large matrices may hold hundreds
-//! that are dead. Where a step of the loop runs in a process of its own, by
-//! `Process.run`, the matrices it made are freed as that process ends, all but
-//! one it answers.
+//! A loop over large matrices may hold hundreds that are dead. Run a step of
+//! such a loop in a process of its own, by `Process.run`: the matrices it made
+//! are freed as that process ends, all but one it answers. Elsewhere, once no
+//! process holds a matrix, the host frees it only after it has collected the
+//! memory of the last process that did, and that process has then waited or
+//! given way to another. A matrix's elements lie outside that memory, so
+//! neither their bytes nor the time of a call brings a collection nearer.
 //!
 //! ## Examples
 //!
@@ -239,9 +239,10 @@ export let int32 : Kind(I32, Int) = integerKind("int32", 32)
 /// binary64, as each says.
 export let int64 : Kind(I64, Int) = integerKind("int64", 64)
 
-/// IEEE 754 binary32, of a magnitude to 3.4028234663852886e38. A `Float`
-/// given is held as the nearest binary32 and read as that value: 0.1 reads
-/// as 0.10000000149011612.
+/// IEEE 754 binary32, of a magnitude to 3.4028234663852886e38. A `Float` of a
+/// greater magnitude is outside its range, 3.4028235e38 too, though its nearest
+/// binary32 is that greatest. A `Float` within the range is held as the nearest
+/// binary32 and read as that value: 0.1 reads as 0.10000000149011612.
 export let float32 : Kind(F32, Float) = floatKind("float32", beyondFloat32)
 
 /// IEEE 754 binary64, which holds every `Float`.
@@ -339,14 +340,14 @@ export fn dim(size : Int, name : n) : Dim(n) =
 ///
 /// ### Errors
 ///
-/// Faults at the first of these that does not hold, checked in this order,
-/// with the cause shown:
+/// Faults on the first of these, looked for in this order, with the cause
+/// shown:
 ///
-/// - the list's count of rows is the size of `rows`:
+/// - a list whose count of rows is not the size of `rows`:
 ///   `the list has 3 rows where its Dim is 4`;
-/// - each row's count of elements, from the first row, is the size of `cols`:
+/// - a row, from the first, whose count of elements is not the size of `cols`:
 ///   `row 2 has 3 elements where its Dim is 4`;
-/// - each element, row by row and each row from its first column, is in the
+/// - an element, row by row and each row from its first column, outside the
 ///   kind's range: `the element 300 at row 2, column 3 is outside int8's range`.
 ///
 /// A cause counts a row and a column from 0.
@@ -359,37 +360,34 @@ export fn fromList(list : List(List(scalar)),
                    Dim(columnCount) as cols : Dim(cols),
                    kind : Kind(elem, scalar)) : Matrix(rows, cols, elem, scalar) = {
     checkList(list, rowCount, columnCount, kind);
-    let host = if powerOfTwo(columnCount) > powerOfTwo(rowCount) then
-        rawTranspose(rawFromList(transposed(list), kind.atom))
+    let host = if isGivenAsColumns(rowCount, columnCount) then
+        rawTranspose(rawFromList(transposed(list, columnCount), kind.atom))
     else
         rawFromList(list, kind.atom);
     Matrix(=host, =kind)
 }
 
-// Where a row's bytes fill whole vectors of the NIF's and a column's do not,
-// from_list/2 copies past the end of the elements it is given, and a long row
-// may end the node. Whatever the kind and the vector's width, the count of
-// columns is then divisible by a higher power of two than the count of rows
-// is. So fromList gives it the columns as its rows for such counts, and
-// transposes its answer.
-foreign fn rawFromList(list : List(List(scalar)), atom : Foreign.Term) : HostMatrix =
-    "matrix:from_list/2"
+// Whether from_list/2 is given the columns of a list of these counts as its
+// rows. Where a row's bytes fill whole vectors of the NIF's and a column's do
+// not, it copies past the end of the elements it is given, and a long row may
+// end the node. Whatever the kind and the vector's width, the count of columns
+// is then divisible by a higher power of two than the count of rows is.
+fn isGivenAsColumns(rowCount : Int, columnCount : Int) : Bool =
+    powerOfTwo(columnCount) > powerOfTwo(rowCount)
 
 // The greatest power of two that divides the count, its lowest bit set.
 fn powerOfTwo(count : Int) : Int =
     Int.bitAnd(count, -count)
 
-// The columns of the rows, each as a list.
-fn transposed(rows : List(List(a))) : List(List(a)) =
-    match rows {
-        [] :: _ ->
-            []
-      | [] ->
-            []
-      | _ ->
-            List.flatMap(rows, fn(row) = List.take(row, 1))
-                :: transposed(List.map(rows, fn(row) = List.drop(row, 1)))
-    }
+foreign fn rawFromList(list : List(List(scalar)), atom : Foreign.Term) : HostMatrix =
+    "matrix:from_list/2"
+
+// The columns of the rows, each as a list, for rows of columnCount elements.
+fn transposed(rows : List(List(a)), columnCount : Int) : List(List(a)) =
+    List.foldRight(rows,
+                   List.repeat([], columnCount),
+                   fn(columns, row) =
+                       List.map(List.zip(row, columns), fn(#(element, column)) = element :: column))
 
 // Faults at the first of the list's counts and elements that does not fit
 // the sizes and the kind, in the order fromList's doc block gives.
@@ -417,12 +415,16 @@ fn checkCount(index : Int, row : List(scalar), columnCount : Int) : Unit = {
 
 fn checkElements(rowIndex : Int, row : List(scalar), kind : Kind(elem, scalar)) : Unit =
     List.forEach(List.indexed(row),
-                 fn(#(columnIndex, element)) =
-                     Option.forEach(kind.check(element),
-                                    fn(text) =
-                                        fault("the element \{text} at row \{rowIndex}, column "
-                                                  <> "\{columnIndex} is outside \{kind.name}'s "
-                                                  <> "range")))
+                 fn(#(columnIndex, element)) = checkElement(rowIndex, columnIndex, element, kind))
+
+fn checkElement(rowIndex : Int,
+                columnIndex : Int,
+                element : scalar,
+                kind : Kind(elem, scalar)) : Unit =
+    Option.forEach(kind.check(element),
+                   fn(text) =
+                       fault("the element \{text} at row \{rowIndex}, column \{columnIndex} is "
+                                 <> "outside \{kind.name}'s range"))
 
 // The count with its noun, in the singular for 1.
 fn counted(count : Int, noun : String) : String =
@@ -544,15 +546,15 @@ foreign fn rawUniform(rowCount : Int, columnCount : Int, atom : Foreign.Term) : 
 /// The matrix product, of `left`'s rows by `right`'s columns. On an integer
 /// kind it wraps, as `+`, `-` and `*` do, and on a float kind a result beyond
 /// its range is infinite. Where the inner dimension, `right`'s count of rows,
-/// is above 65,536, it holds a transposed copy of `right` while it runs. Where
-/// the host cannot allocate the copy, the call faults, and the cause names
-/// `matrix:transpose_data/1`.
+/// is above 65,536, it holds a transposed copy of `right` while it runs.
 ///
 /// ### Errors
 ///
 /// Faults where `left`'s count of columns is not `right`'s count of rows, with
 /// the cause `the left matrix has 100 columns where the right has 50 rows`.
-/// That happens where two `Dim`s of one name hold different sizes.
+/// That happens where two `Dim`s of one name hold different sizes. Where the
+/// host cannot allocate the transposed copy, the cause is
+/// `foreign function matrix:transpose_data/1 raised error:badarg`.
 ///
 /// ### See also
 ///
@@ -1436,12 +1438,12 @@ let multipliesElementwiseEachMaker =
     })
 
 // design §1, §6: transpose reads the matrix of each maker.
-let transposesEachMaker =
-    Test.Case(name = "transposes the matrix of each maker",
-              run = fn() =
-                  Test.equal(misreadEach(float32, transpose, transposed)
-                                 <> misreadEach(float64, transpose, transposed),
-                             []))
+let transposesEachMaker = Test.Case(name = "transposes the matrix of each maker", run = fn() = {
+    let reference = fn(rows : List(List(Float))) = transposed(rows, 2);
+    Test.equal(misreadEach(float32, transpose, reference)
+                   <> misreadEach(float64, transpose, reference),
+               [])
+})
 
 // design §1, §6: scale reads the matrix of each maker.
 let scalesEachMaker = Test.Case(name = "scales the matrix of each maker", run = fn() = {
@@ -1479,7 +1481,7 @@ fn misreadReductions(kind : Kind(elem, Float)) : List(String) =
         let total = List.foldLeft(elements, 0.0, fn(acc, element) = acc + element);
         let placed = placedElements(rows);
         let byColumn =
-            List.filterMap(transposed(rows), fn(column) = greatestPlace(List.indexed(column)));
+            List.filterMap(transposed(rows, 2), fn(column) = greatestPlace(List.indexed(column)));
         List.filterMap([#("sum", Float.abs(sum(matrix) - total) <= 1.0e-5),
                         #("maximum", Some(maximum(matrix)) == List.maximum(elements)),
                         #("minimum", Some(minimum(matrix)) == List.minimum(elements)),
@@ -1717,9 +1719,11 @@ let holdsFloatRanges = Test.Case(name = "holds each float kind's range", run = f
                                           float32)),
                           [[-3.4028234663852886e38, 3.4028234663852886e38]]),
                Test.faults(fn() = fromList([[0.0, 3.402823466385289e38]], one, two, float32),
-                           "the element 3.402823466385289e38 at row 0, column 1 is outside float32's range"),
+                           "the element 3.402823466385289e38 at row 0, column 1 is outside "
+                               <> "float32's range"),
                Test.faults(fn() = fromList([[-3.402823466385289e38, 0.0]], one, two, float32),
-                           "the element -3.402823466385289e38 at row 0, column 0 is outside float32's range"),
+                           "the element -3.402823466385289e38 at row 0, column 0 is outside "
+                               <> "float32's range"),
                Test.faults(fn() = constant(-1.0e39, one, one, float32),
                            "-1.0e39 is outside float32's range"),
                Test.equal(toList(scale(constant(1.0, one, one, float32), 3.4028234663852886e38)),
@@ -2071,7 +2075,8 @@ let faultsOnDimsApart =
                              Test.faults(fn() = small - large, cause),
                              Test.faults(fn() = small * large, cause),
                              Test.faults(fn() = multiply(small, large),
-                                         "the left matrix has 2 columns where the right has 3 rows")])
+                                         "the left matrix has 2 columns where the right has 3 "
+                                             <> "rows")])
               })
 
 // design §4: a value of any type names a Dim by its type, so two Dims named
@@ -2099,13 +2104,23 @@ let makesFromAList = Test.Case(name = "makes a matrix of the rows of a list", ru
                           [[0.5, -1.25, 2.0], [3.5, 4.0, -0.75]])])
 })
 
+// design §1, §5: fromList gives from_list/2 the columns where their count is
+// divisible by a higher power of two than the count of rows is, whichever
+// count is the greater, and the rows elsewhere.
+let givesTheColumns = Test.Case(name = "gives the columns of a list as its rows", run = fn() = {
+    let counts =
+        [#(1, 1), #(1, 2), #(2, 1), #(2, 6), #(6, 2), #(3, 4), #(4, 3), #(8, 12), #(12, 8)];
+    Test.equal(List.filter(counts,
+                           fn(#(rowCount, columnCount)) = isGivenAsColumns(rowCount, columnCount)),
+               [#(1, 2), #(3, 4), #(12, 8)])
+})
+
 // design §1, §5: fromList makes the matrix of the list's rows in each kind,
-// whether the count of columns is divisible by a higher power of two than the
-// count of rows is, so that it is made of its columns, or not, and in a row
-// long enough to end the node where the copy leaves the elements.
+// whether it is made of the rows or of the columns, and in a row long enough
+// that the node most often ends where the copy leaves the elements.
 let makesEachShape = Test.Case(name = "makes a matrix of a list of each shape", run = fn() = {
-    let many = dim(200000, Many);
-    let row = List.map(List.range(1, 200000), Int.toFloat);
+    let many = dim(1000000, Many);
+    let row = List.map(List.range(1, 1000000), fn(index) = index % 256 - 128);
     passedAll([Test.equal(misshapen(int8, 0, fn(index) = index % 256 - 128)
                               <> misshapen(int16, 0, fn(index) = index)
                               <> misshapen(int32, 0, fn(index) = index)
@@ -2113,7 +2128,7 @@ let makesEachShape = Test.Case(name = "makes a matrix of a list of each shape", 
                               <> misshapen(float32, 0.0, Int.toFloat)
                               <> misshapen(float64, 0.0, Int.toFloat),
                           []),
-               Test.equal(toList(fromList([row], one, many, float64)) == [row], true)])
+               Test.equal(toList(fromList([row], one, many, int8)) == [row], true)])
 })
 
 // The shapes, each with the kind's name, whose matrix of the kind does not
@@ -2175,7 +2190,8 @@ let faultsOnAnElement =
         passedAll([Test.faults(fn() = fromList([[1, 2], [300, 4]], two, two, int8),
                                "the element 300 at row 1, column 0 is outside int8's range"),
                    Test.faults(fn() = fromList([[1.0, 1.0e300], [3.0, 4.0]], two, two, float32),
-                               "the element 1.0e300 at row 0, column 1 is outside float32's range")])
+                               "the element 1.0e300 at row 0, column 1 is outside float32's "
+                                   <> "range")])
     })
 
 // design §5: fromList checks the count of rows, then each row's count from the
@@ -2191,9 +2207,11 @@ let checksInOrder =
                              Test.faults(fn() = fromList([[1], [1, 2, 3]], two, two, int8),
                                          "row 0 has 1 element where its Dim is 2"),
                              Test.faults(fn() = fromList([[1, 300], [400, 2]], two, two, int8),
-                                         "the element 300 at row 0, column 1 is outside int8's range"),
+                                         "the element 300 at row 0, column 1 is outside int8's "
+                                             <> "range"),
                              Test.faults(fn() = fromList([[1, 2], [300, 400]], two, two, int8),
-                                         "the element 300 at row 1, column 0 is outside int8's range")])
+                                         "the element 300 at row 1, column 0 is outside int8's "
+                                             <> "range")])
               })
 
 // design §5: constant makes a matrix whose every element is its value.
@@ -2236,13 +2254,6 @@ fn drawsFromZeroToOne(kind : Kind(elem, Float)) : Test.Result = {
                #(256, true, true, true))
 }
 
-// design §5: an element of 1 is one uniform draws in float32, which rounds a
-// draw to it, and not in float64.
-let drawsOneInFloat32 =
-    Test.Case(name = "takes 1 as a draw in float32 alone",
-              run = fn() =
-                  Test.equal(#(isDrawn(1.0, float32), isDrawn(1.0, float64)), #(true, false)))
-
 // design §5: a matrix the host cannot allocate faults, the cause naming
 // tonyrog/matrix's function and badarg; each is of more bytes than the
 // host's address space holds, and of fewer than 2^64.
@@ -2279,11 +2290,12 @@ let multipliesTwo = Test.Case(name = "multiplies two matrices", run = fn() = {
 })
 
 // design §1, §6: multiply answers the exact product at an inner dimension of
-// 65,536, at one above it, and at one whose column of int64 or of float64 is
-// longer than the stack multiply/2 would copy it onto.
+// 65,536, at one above it, and at 140,000, whose column of int64 or of
+// float64, 1,120,000 bytes, is longer than the 1 MiB stack multiply/2 would
+// copy it onto.
 let multipliesLongInners =
     Test.Case(name = "multiplies two matrices of a long inner dimension",
-              run = fn() = passedAll(List.map([65536, 65537, 200000], multipliesInner)))
+              run = fn() = passedAll(List.map([65536, 65537, 140000], multipliesInner)))
 
 // Whether the product of a matrix of 3 by inner and one of inner by 5 is
 // exact in int64, float32 and float64, and wrapped in int8. The elements
@@ -2635,9 +2647,9 @@ fn isNear(actual : List(List(Float)), expected : List(List(Float))) : Bool =
                             && List.all(List.zip(actualRow, expectedRow),
                                         fn(#(a, e)) = Float.abs(a - e) <= 1.0e-5))
 
-// The matrix product of two lists of rows.
+// The matrix product of two lists of rows, each row of 2 elements.
 fn productOf(left : List(List(Float)), right : List(List(Float))) : List(List(Float)) = {
-    let columns = transposed(right);
+    let columns = transposed(right, 2);
     List.map(left,
              fn(row) =
                  List.map(columns,

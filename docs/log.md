@@ -532,3 +532,13 @@ The next release is 0.6.0, a minor since the floor rises. The library stays belo
 - **Milestone 4.** The module page says that a loop may hold its dead matrices, and that a step run by `Process.run` frees them, which is enough for 0.6.0.
 - **The pin of tonyrog/matrix.** Three commits stand after `49bf2ce`, to `7425ccf` of 2026-12-22. They are work on more platforms, and change thousands of lines, most of them C.
 - **`Float.toStringDecimals`** in the test of `toString`. It answers #186, the last line of `language_feedback.md`, and the file goes. The verdict is agreed with. The test keeps its own two decimals all the same: `Float.toStringDecimals` rounds a tie to the even digit and the host rounds it up, `0.12` and `0.13` for 0.125, and the test reads random elements.
+
+## The release 0.6.0
+
+*2026-12-31.* The third step's readers read `dad70ce`, on Ernest 1.0.0: K, on Fable, the README, the page, the examples and the note, and C, on Opus, the diff from `b4780b3`, where the last C read the whole. So the next release's C reads from `dad70ce`. No S ran, since the library takes no input from another party. A fresh clone of `dad70ce` built and passed, and its NIF is the README's: x86-64, SSE3, `GLIBC_2.14` at most, libc alone. `known_issues.md` was read against the code, and each line holds.
+
+Neither found a hole or a wrong answer. Of 26 findings, 19 are fixed. C9, C10, K11 to K14 are Ernest's and dropped, two of them by report E.0's rule 4: `passedAll` is a composition of `List.find` and `Option.withDefault`, and `tanh` one of `Float.exp`. C11 is Ernest's #211. `findings.md`, with both lists, is `18de1ed`'s.
+
+**The tests of 0.5.0's two guards.** Both guards are right, and both tests held too little. The test of `fromList`'s long row passed in 14 of 14 runs with the guard gone, since a copy past the elements ends the node only where it leaves the memory it was given. The guard's condition is now the function `isGivenAsColumns`, and a table of nine counts holds it, whatever the memory does. The long row is one of `int8`, which is read 15 bytes too far for each given. The test of `multiply`'s bound had inner dimensions of 65,537 and 200,000, so a bound between them passed. It now has 140,000, whose column of 1,120,000 bytes is past the 1 MiB stack. A bound of 65,537 to 139,999 still passes: up to about 131,000 it is a safe one, and above that a column's crash depends on how much of the stack is in use.
+
+A test that called only a helper of the tests is gone, and `transposed` builds the columns by one fold.
