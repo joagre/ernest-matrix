@@ -11,6 +11,7 @@ The release moves Matrix to Ernest 1.0.0. tonyrog/matrix stays pinned at `49bf2c
 - `make release` has `ern unpack` take the archive it wrote, and removes the archive where `ern unpack` refuses it.
 - `make` takes an `ERN` that begins with `~` where the shell leaves the `~` in it, as zsh and dash do. `make test` and `make release` ended there in an error such as `ern: no such file or directory`.
 - `make demo` names each library it needs that is not installed, and `make install` or the README's section that enters it, where it ended in `no module Matrix under the source root or on the load path` (README, *Points in a cube*).
+- The demo is drawn with Epx 0.9.0, the first Epx written for Ernest 1.0.0 (README, *Points in a cube*).
 - The module page says how a loop over large matrices, one that carries a matrix from step to step among them, holds fewer dead ones. It gives the time that two large products took. It says that `float32` refuses a `Float` such as 3.4028235e38, whose nearest binary32 is the greatest one.
 - The README says on which machines Matrix does not run, and that a checkout does not build in a path that holds a space (README, *Using the library*, *Building*).
 
