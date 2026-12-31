@@ -41,11 +41,15 @@
 //!
 //! A loop over large matrices may hold hundreds that are dead. Run a step of
 //! such a loop in a process of its own, by `Process.run`: the matrices it made
-//! are freed as that process ends, all but one it answers. Elsewhere, once no
-//! process holds a matrix, the host frees it only after it has collected the
-//! memory of the last process that did, and that process has then waited or
-//! given way to another. A matrix's elements lie outside that memory, so
-//! neither their bytes nor the time of a call brings a collection nearer.
+//! are freed as that process ends, all but any it answers. A matrix it answers
+//! is the loop's, and may be held dead there. So a loop that carries a matrix
+//! from step to step, as a network carries its weights, runs some tens of steps
+//! in each process.
+//!
+//! The host frees a matrix that no process holds only after it has collected
+//! the memory of the last process that held it, and that process has then
+//! ended, waited or given way to another. A matrix's elements lie outside that
+//! memory, so their bytes bring no collection nearer.
 //!
 //! ## Examples
 //!
@@ -239,10 +243,10 @@ export let int32 : Kind(I32, Int) = integerKind("int32", 32)
 /// binary64, as each says.
 export let int64 : Kind(I64, Int) = integerKind("int64", 64)
 
-/// IEEE 754 binary32, of a magnitude to 3.4028234663852886e38. A `Float` of a
-/// greater magnitude is outside its range, 3.4028235e38 too, though its nearest
-/// binary32 is that greatest. A `Float` within the range is held as the nearest
-/// binary32 and read as that value: 0.1 reads as 0.10000000149011612.
+/// IEEE 754 binary32, whose greatest is 3.4028234663852886e38. A `Float` of a
+/// greater magnitude is outside its range, and so is 3.4028235e38, whose nearest
+/// binary32 is the greatest one. A `Float` within the range is held as the
+/// nearest binary32 and read as that value: 0.1 reads as 0.10000000149011612.
 export let float32 : Kind(F32, Float) = floatKind("float32", beyondFloat32)
 
 /// IEEE 754 binary64, which holds every `Float`.

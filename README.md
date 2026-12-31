@@ -111,8 +111,8 @@ Either way a program calls it as `Matrix` and needs nothing more: tonyrog/matrix
 The archive's NIF is built for Linux on x86-64 with SSE3, with glibc 2.14 or later. Neither `ern unpack` nor `ern install` checks the machine, so on any other they succeed, and so does `ern build`, without a word:
 
 - **On x86-64 Linux with an older glibc**, or where the NIF does not load for another reason, the host warns of that as the program runs, and the first call that reaches the C faults. Build from a checkout of the release's tag there. `make install` enters the library into the installation, or `make release` writes an archive for that machine, which a program names in its `package.conf` by that archive's own digest.
+- **On another processor**, the NIF does not load, with the same warning and fault. The C builds on x86-64 alone, so Matrix does not run there.
 - **On x86-64 without SSE3**, the NIF loads, and the node ends when the NIF first runs an instruction of SSE3. Matrix does not run there.
-- **On another processor**, the NIF does not load either, with the same warning and fault. The C builds on x86-64 alone, so Matrix does not run there.
 
 No system but Linux has been tried.
 

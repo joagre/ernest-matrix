@@ -4,14 +4,14 @@ Each release's note, newest first, from the first release on. Between releases, 
 
 ## 0.6.0, 2026-12-31
 
-The release moves Matrix to Ernest 1.0.0. tonyrog/matrix stays pinned at `49bf2ce`. No function's name, type, answer or error text changes, and 0.5.0 builds and runs on Ernest 1.0.0 too. A program of 0.5.0 moves to Ernest 1.0.0 as Ernest's notes say, names the archive of 0.6.0, and changes nothing in its calls of Matrix. A project that names Matrix in its `package.conf` writes `"ernest": "1.0.0"` there, or a later release, since `ern build` refuses an earlier one.
+The release moves Matrix to Ernest 1.0.0. tonyrog/matrix stays pinned at `49bf2ce`. No function's name, type, answer or error text changes, and 0.5.0 builds and runs on Ernest 1.0.0 too. A program that uses 0.5.0 moves to Ernest 1.0.0 as Ernest's notes say, names the archive of 0.6.0, and changes nothing in its calls of Matrix. A project that names Matrix in its `package.conf` writes `"ernest": "1.0.0"` there, or a later release, since `ern build` refuses an earlier one.
 
 - Matrix needs Ernest 1.0.0, or a later release with the same major number, where it needed 0.17.0. An older `ern` stops each target that builds the library, with a line that names both releases (README, *Building*).
 - Where no `ern` can be run, `make` says that it needs Ernest 1.0.0 or a later release with the same major number. It said `or later` alone.
 - `make release` has `ern unpack` take the archive it wrote, and removes the archive where `ern unpack` refuses it.
 - `make` takes an `ERN` that begins with `~` where the shell leaves the `~` in it, as zsh and dash do. `make test` and `make release` ended there in an error such as `ern: no such file or directory`.
-- `make demo` names each library it needs that is not installed, and what enters it, where it ended in `no module Matrix under the source root or on the load path` (README, *Points in a cube*).
-- The module page says first what a loop over large matrices does about dead ones: it runs a step in a process of its own. It gives the time that two large products took. It says that `float32` refuses a `Float` such as 3.4028235e38, whose nearest binary32 is the greatest one.
+- `make demo` names each library it needs that is not installed, and `make install` or the README's section that enters it, where it ended in `no module Matrix under the source root or on the load path` (README, *Points in a cube*).
+- The module page says how a loop over large matrices, one that carries a matrix from step to step among them, holds fewer dead ones. It gives the time that two large products took. It says that `float32` refuses a `Float` such as 3.4028235e38, whose nearest binary32 is the greatest one.
 - The README says on which machines Matrix does not run, and that a checkout does not build in a path that holds a space (README, *Using the library*, *Building*).
 
 ## 0.5.0, 2026-12-28
