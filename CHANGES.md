@@ -2,6 +2,8 @@
 
 Each release's note, newest first, from the first release on. Between releases, the first section says what the next release will change. In the repository, `docs/release.md` says what a section holds and when it is written.
 
+## 0.6.1, unreleased
+
 ## 0.6.0, 2026-12-31
 
 The release moves Matrix to Ernest 1.0.0. tonyrog/matrix stays pinned at `49bf2ce`. No function's name, type, answer or error text changes, and 0.5.0 builds and runs on Ernest 1.0.0 too. A program that uses 0.5.0 moves to Ernest 1.0.0 as Ernest's notes say, names the archive of 0.6.0, and changes nothing in its calls of Matrix. A project that names Matrix in its `package.conf` writes `"ernest": "1.0.0"` there, or a later release, since `ern build` refuses an earlier one.
