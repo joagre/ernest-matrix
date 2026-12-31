@@ -58,13 +58,12 @@ fn learn(path : Path) : Unit = {
                         Matrix.float32);
     let outputWeights = Matrix.fromList([[0.4, -0.5, 0.6, -0.3]], output, hidden, Matrix.float32);
     let prediction = trained(20000, inputs, expected, hiddenWeights, outputWeights);
-    let text = "XOR of 0 0, 0 1, 1 0 and 1 1:\n" <> Matrix.toString(prediction);
+    let text = "XOR of 0 0, 0 1, 1 0 and 1 1:\n\{Matrix.toString(prediction)}";
     match Fs.write(path, String.toUtf8(text), 5000) {
         Right(Unit) ->
             Unit
       | Left(error) -> {
-            let errorText = Io.errorText(error);
-            Io.printlnError("xor: cannot write \{path}: \{errorText}");
+            Io.printlnError("xor: cannot write \{path}: \{Io.errorText(error)}");
             Os.exit(1)
         }
     };

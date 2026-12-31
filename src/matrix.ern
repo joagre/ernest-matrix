@@ -398,10 +398,9 @@ fn checkList(list : List(List(scalar)),
              columnCount : Int,
              kind : Kind(elem, scalar)) : Unit = {
     let count = List.size(list);
-    if count != rowCount then {
-        let rowsText = counted(count, "row");
-        fault("the list has \{rowsText} where its Dim is \{rowCount}")
-    } else {
+    if count != rowCount then
+        fault("the list has \{counted(count, 'row')} where its Dim is \{rowCount}")
+    else {
         let indexed = List.indexed(list);
         List.forEach(indexed, fn(#(index, row)) = checkCount(index, row, columnCount));
         List.forEach(indexed, fn(#(index, row)) = checkElements(index, row, kind))
@@ -412,10 +411,8 @@ fn checkCount(index : Int, row : List(scalar), columnCount : Int) : Unit = {
     let count = List.size(row);
     if count == columnCount then
         Unit
-    else {
-        let elementsText = counted(count, "element");
-        fault("row \{index} has \{elementsText} where its Dim is \{columnCount}")
-    }
+    else
+        fault("row \{index} has \{counted(count, 'element')} where its Dim is \{columnCount}")
 }
 
 fn checkElements(rowIndex : Int, row : List(scalar), kind : Kind(elem, scalar)) : Unit =
@@ -570,11 +567,9 @@ export fn multiply(left : Matrix(rows, inner, elem, scalar),
         else
             transposedView(rawTranspose(right.host));
         Matrix(host = rawMultiply(left.host, rightHost), kind = left.kind)
-    } else {
-        let columnsText = counted(leftColumns, "column");
-        let rowsText = counted(rightRows, "row");
-        fault("the left matrix has \{columnsText} where the right has \{rowsText}")
-    }
+    } else
+        fault("the left matrix has \{counted(leftColumns, 'column')} where the right "
+                  <> "has \{counted(rightRows, 'row')}")
 }
 
 // The largest inner dimension at which multiply/2 is given the right matrix
@@ -2705,10 +2700,7 @@ fn isDrawn(element : Float, kind : Kind(elem, Float)) : Bool =
 // of two decimals and so of one width; a half is rounded up, as the host
 // writes it.
 fn writtenFromZeroToOne(rows : List(List(Float))) : String =
-    String.join(List.map(rows, fn(row) = {
-        let elements = String.join(List.map(row, twoDecimals), " ");
-        "|\{elements}|\n"
-    }), "")
+    String.join(List.map(rows, fn(row) = "|\{String.join(List.map(row, twoDecimals), ' ')}|\n"), "")
 
 fn twoDecimals(element : Float) : String = {
     let hundredths = Float.floor(element * 100.0 + 0.5);

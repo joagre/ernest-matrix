@@ -153,8 +153,7 @@ fn write(path : String, pixmap : Epx.Pixmap) : Unit =
         Right(_) ->
             Unit
       | Left(error) -> {
-            let errorText = Io.errorText(error);
-            Io.printlnError("plot: \{path}: \{errorText}");
+            Io.printlnError("plot: \{path}: \{Io.errorText(error)}");
             Os.exit(1)
         }
     }

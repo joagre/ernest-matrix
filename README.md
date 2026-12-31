@@ -60,8 +60,7 @@ fn writeProduct(path : Path) : Unit = {
         Right(Unit) ->
             Unit
       | Left(error) -> {
-            let errorText = Io.errorText(error);
-            Io.printlnError("first: cannot write \{path}: \{errorText}");
+            Io.printlnError("first: cannot write \{path}: \{Io.errorText(error)}");
             Os.exit(1)
         }
     }
@@ -146,9 +145,9 @@ fn trained(count : Int,
 Suppose the backward step transposes the wrong factor, and has `Matrix.multiply(Matrix.transpose(outputDelta), outputWeights)` in place of `Matrix.multiply(Matrix.transpose(outputWeights), outputDelta)`. The product is then a `Matrix(Sample, Hidden, ...)` where a `Matrix(Hidden, Sample, ...)` belongs. `Hidden` and `Sample` are both of size 4, so no size checked as the program runs would refuse it; its type does, when the program is compiled:
 
 ```text
-examples/xor.ern:99:41: [type-mismatch] both operands of `*` must have the same type: expected Matrix.Matrix(Sample, Hidden, Matrix.F32, Float), found Matrix.Matrix(Hidden, Sample, Matrix.F32, Float)
-98 |         let hiddenError = Matrix.multiply(Matrix.transpose(outputDelta), outputWeights);
-99 |         let hiddenDelta = hiddenError * Matrix.sigmoidPrime(hiddenSum);
+examples/xor.ern:98:41: [type-mismatch] both operands of `*` must have the same type: expected Matrix.Matrix(Sample, Hidden, Matrix.F32, Float), found Matrix.Matrix(Hidden, Sample, Matrix.F32, Float)
+97 |         let hiddenError = Matrix.multiply(Matrix.transpose(outputDelta), outputWeights);
+98 |         let hiddenDelta = hiddenError * Matrix.sigmoidPrime(hiddenSum);
    |                           ----------- the left operand has type Matrix.Matrix(Sample, Hidden, Matrix.F32, Float)
    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    | = help: the types differ at Sample and Hidden

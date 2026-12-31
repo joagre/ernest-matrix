@@ -33,8 +33,7 @@ fn writeProduct(path : Path) : Unit = {
         Right(Unit) ->
             Unit
       | Left(error) -> {
-            let errorText = Io.errorText(error);
-            Io.printlnError("first: cannot write \{path}: \{errorText}");
+            Io.printlnError("first: cannot write \{path}: \{Io.errorText(error)}");
             Os.exit(1)
         }
     }
