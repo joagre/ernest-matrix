@@ -2,9 +2,11 @@
 
 Each release's note, newest first, from the first release on. Between releases, the first section says what the next release will change. In the repository, `docs/release.md` says what a section holds and when it is written.
 
-## 0.6.0, unreleased
+## 0.6.0, 2026-12-31
 
-- Matrix needs Ernest 1.0.0, or a later release with the same major number, where it needed 0.17.0. An older `ern` stops each target that builds the library, with a line that names both releases (README, *Building*). A project that names Matrix in its `package.conf` writes `"ernest": "1.0.0"` there, or a later release, since `ern build` refuses an earlier one.
+The release moves Matrix to Ernest 1.0.0. tonyrog/matrix stays pinned at `49bf2ce`. No function's name, type, answer or error text changes, and 0.5.0 builds and runs on Ernest 1.0.0 too. A program of 0.5.0 moves to Ernest 1.0.0 as Ernest's notes say, names the archive of 0.6.0, and changes nothing in its calls of Matrix. A project that names Matrix in its `package.conf` writes `"ernest": "1.0.0"` there, or a later release, since `ern build` refuses an earlier one.
+
+- Matrix needs Ernest 1.0.0, or a later release with the same major number, where it needed 0.17.0. An older `ern` stops each target that builds the library, with a line that names both releases (README, *Building*).
 - Where no `ern` can be run, `make` says that it needs Ernest 1.0.0 or a later release with the same major number. It said `or later` alone.
 - `make release` has `ern unpack` take the archive it wrote, and removes the archive where `ern unpack` refuses it.
 - `make` takes an `ERN` that begins with `~` where the shell leaves the `~` in it, as zsh and dash do. `make test` and `make release` ended there in an error such as `ern: no such file or directory`.

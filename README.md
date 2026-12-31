@@ -90,13 +90,13 @@ A project takes Matrix instead by an entry in its `package.conf`, the archive's 
 
 ```json
 {
-  "ernest": "0.17.0",
+  "ernest": "1.0.0",
   "packages": [
     {
       "name": "matrix",
-      "version": "0.5.0",
-      "url": "https://github.com/joagre/ernest-matrix/releases/download/v0.5.0/matrix-0.5.0.tar.gz",
-      "sha256": "<the 64 hexadecimal digits of matrix-0.5.0.tar.gz.sha256>"
+      "version": "0.6.0",
+      "url": "https://github.com/joagre/ernest-matrix/releases/download/v0.6.0/matrix-0.6.0.tar.gz",
+      "sha256": "<the 64 hexadecimal digits of matrix-0.6.0.tar.gz.sha256>"
     }
   ]
 }
@@ -104,7 +104,7 @@ A project takes Matrix instead by an entry in its `package.conf`, the archive's 
 
 `ernest` names the least release of Ernest your program is written for, and `ern build` refuses one earlier than the release Matrix needs. `sha256` is the first word of the archive's `.sha256` file.
 
-Make the directory `lib/` in your project, and download the archive to `lib/matrix-0.5.0.tar.gz`. Then run `ern unpack`, which reads no network. It checks the archive's digest and unpacks the archive under `lib/`, and where the archive is missing it names the URL and the place. Your program's modules stand under `src/`: with `first.ern` there, `ern build src` builds it with Matrix, and `ern run build/first.erc product.txt` runs it (Ernest's guide §9.6).
+Make the directory `lib/` in your project, and download the archive to `lib/matrix-0.6.0.tar.gz`. Then run `ern unpack`, which reads no network. It checks the archive's digest and unpacks the archive under `lib/`, and where the archive is missing it names the URL and the place. Your program's modules stand under `src/`: with `first.ern` there, `ern build src` builds it with Matrix, and `ern run build/first.erc product.txt` runs it (Ernest's guide §9.6).
 
 Either way a program calls it as `Matrix` and needs nothing more: tonyrog/matrix's code and NIF come in the package.
 
@@ -214,7 +214,7 @@ make demo       # in a checkout: demo/plot.ern built against the installation an
 
 Each target that builds the library stops under an `ern` older than the release `package.conf` names, with a line that names both releases.
 
-From the release 0.5.0 on, `VERSION` in a checkout between releases names the release the checkout works toward, with `-dev` after it, `0.6.0-dev`. `make install` there installs the build as that version. `make release` refuses there, since a `package.conf` can name only a release.
+From the release 0.5.0 on, `VERSION` in a checkout between releases names the release the checkout works toward, with `-dev` after it, `0.6.1-dev`. `make install` there installs the build as that version. `make release` refuses there, since a `package.conf` can name only a release.
 
 `make release` carries what is built under `erl/`, and any package under `lib/`, as they stand. It does not check that git tracks each source under `erl/`, or that `package.conf` names each package under `lib/`. An archive to publish is therefore made in a fresh clone.
 
