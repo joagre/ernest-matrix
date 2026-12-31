@@ -189,7 +189,7 @@ Given only a file's name, the program writes one frame there and opens no window
 
 ## Building
 
-It needs [Ernest](https://ernest-lang.org) on your `PATH`: the release this repository's `package.conf` names, `ern 1.0.0`, or a later one with the same major number. A release with a higher major number may refuse the library or change what it does: use it once a release of the library names it. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. A checkout also needs a C compiler and Erlang's headers, for tonyrog/matrix's NIF. There `make test`, `make install`, `make format` and `make release` need git too, and `make release` needs `sha256sum` and `strip`. Clone the repository with `--recursive`, since tonyrog/matrix is a git submodule under `erl/`, and to a path with no space in it, since tonyrog/matrix's own `make` does not build in one that holds a space.
+It needs [Ernest](https://ernest-lang.org) on your `PATH`: the release this repository's `package.conf` names, `ern 1.0.0`, or a later one with the same major number. A release of Ernest with a higher major number may refuse the library or change what it does. Before you use one, wait for a release of the library written for it. `ERN=path/to/ern make` names another `ern`, and its directory stands first on `PATH` for everything the build starts. A checkout also needs a C compiler and Erlang's headers, for tonyrog/matrix's NIF. There `make test`, `make install`, `make format` and `make release` need git too, and `make release` needs `sha256sum` and `strip`. Clone the repository with `--recursive`, since tonyrog/matrix is a git submodule under `erl/`, and to a path with no space in it, since tonyrog/matrix's own `make` does not build in one that holds a space.
 
 Where only root may write, as under `/usr/local`, run `make` as yourself first, then `sudo env PATH="$PATH" make install`, so that nothing in the checkout is compiled again and its files stay yours. Run `make uninstall` as `sudo env PATH="$PATH" make uninstall`. `env PATH="$PATH"` gives root your `ern` and `erl`, which its own `PATH` may lack. Where you built with `ERN=path/to/ern`, each `sudo` line ends with the same `ERN=path/to/ern`.
 
@@ -214,7 +214,7 @@ make demo       # in a checkout: demo/plot.ern built against the installation an
 
 Each target that builds the library stops under an `ern` older than the release `package.conf` names, with a line that names both releases.
 
-From the release 0.5.0 on, `VERSION` in a checkout between releases names the release the checkout works toward, with `-dev` after it, `0.6.1-dev`. `make install` there installs the build as that version. `make release` refuses there, since a `package.conf` can name only a release.
+From the release 0.5.0 on, `VERSION` in a checkout between releases names the release the checkout works toward, with `-dev` after it, `0.6.1-dev`. `make install` there installs the build as that version. `make release` refuses there, since another program's `package.conf` can name only a release.
 
 `make release` carries what is built under `erl/`, and any package under `lib/`, as they stand. It does not check that git tracks each source under `erl/`, or that `package.conf` names each package under `lib/`. An archive to publish is therefore made in a fresh clone.
 
