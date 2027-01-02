@@ -556,3 +556,7 @@ The tag `v0.6.0` stands on `099d36c`, signed. The archive was made from a fresh 
 *2026-12-31.* `ernest-template` `v1.0.3` and `v1.0.4` (`7c63ce0`), signed, are taken together: the Makefile, whole but for its variables and the `demo` target, and `docs/build.md` and `tools/docs.ern`, whole. The README takes two sentences of `v1.0.3`'s. One says what to do about a release of Ernest with a higher major number, which K read twice in the review of 0.6.0. The other says whose `package.conf` can name only a release. The floor stays Ernest 1.0.0, and none of it is a reason for a release.
 
 `v1.0.4` lays out five strings of the checker as Ernest decided in #208, for the style guide of its 1.0.1: where a string fits its line with the names in its holes and not with the values, every such `let` stays. The fault of `multiply` is one, whose two `let`s went in `dad70ce`. They come back when 1.0.1's guide is followed.
+
+## The template's 1.0.5
+
+*2027-01-02.* `ernest-template` `v1.0.5` (`81b8f8e`), signed, is taken: `docs/agents.md` and `docs/writing.md`, whole. A run that fuzzes, or that breaks the code on purpose, now has a cap on its memory and a limit on its time. Matrix has such runs: the tests of its two guards are tried by breaking the guards, which ends the node. The tag's `CLAUDE.md`, which gains one rule, is not in this commit. The floor stays Ernest 1.0.0.
