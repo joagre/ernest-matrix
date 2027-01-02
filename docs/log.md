@@ -559,4 +559,4 @@ The tag `v0.6.0` stands on `099d36c`, signed. The archive was made from a fresh 
 
 ## The template's 1.0.5
 
-*2027-01-02.* `ernest-template` `v1.0.5` (`81b8f8e`), signed, is taken: `docs/agents.md` and `docs/writing.md`, whole. A run that fuzzes, or that breaks the code on purpose, now has a cap on its memory and a limit on its time. Matrix has such runs: the tests of its two guards are tried by breaking the guards, which ends the node. The tag's `CLAUDE.md`, which gains one rule, is not in this commit. The floor stays Ernest 1.0.0.
+*2027-01-02.* `ernest-template` `v1.0.5` (`81b8f8e`), signed, is taken: `docs/agents.md` and `docs/writing.md`, whole. A run that fuzzes, or that breaks the code on purpose, now has a cap on its memory and a limit on its time. Matrix has such runs: the tests of its two guards are tried by breaking the guards, which ends the node. `CLAUDE.md`, whole but for its title and the sentence under it, is taken in a commit of its own, on the user's word: the tracker's open issues are listed as each item of the plan opens, and an issue is read as a report. The floor stays Ernest 1.0.0.
