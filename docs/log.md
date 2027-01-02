@@ -560,3 +560,11 @@ The tag `v0.6.0` stands on `099d36c`, signed. The archive was made from a fresh 
 ## The template's 1.0.5
 
 *2027-01-02.* `ernest-template` `v1.0.5` (`81b8f8e`), signed, is taken: `docs/agents.md` and `docs/writing.md`, whole. A run that fuzzes, or that breaks the code on purpose, now has a cap on its memory and a limit on its time. Matrix has such runs: the tests of its two guards are tried by breaking the guards, which ends the node. `CLAUDE.md`, whole but for its title and the sentence under it, is taken in a commit of its own, on the user's word: the tracker's open issues are listed as each item of the plan opens, and an issue is read as a report. The floor stays Ernest 1.0.0.
+
+## Ernest 1.0.1 and 1.0.2
+
+*2027-01-02.* Both are patches, and the library passes `make test` on each with no change. The floor stays at 1.0.0, since nothing the library needs is new.
+
+1.0.1 answers #211, the last line of `language_feedback.md`, and the file goes. Where a lambda fits with its last parameter moved first, the refusal's help now writes it so, `fn(below, row)`. The issue's program was run on both releases, and builds once the help is followed. The verdict is agreed with.
+
+1.0.1's style guide says when a `let` read once stays out of the hole: where the string fits its line with the names and not with the values. So the two `let`s of `multiply`'s fault are back, and its text stands on one line. The guide's other two sentences, on an `if` in a hole and on the bytes of a text, touch nothing in the library, the examples or the demo.

@@ -6,7 +6,7 @@ Read *Where we are* first, then the milestones to come, in order; the table of m
 
 ## Where we are
 
-0.6.0 is the newest release ([`CHANGES.md`](../CHANGES.md)). It moved the library to Ernest 1.0.0 and changed no function (the log, *The release 0.6.0*). The library stands on tonyrog/matrix at `49bf2ce`, on `ernest-template` `v1.0.5` and on Ernest 1.0.0, its floor. Milestone 4 is next. The pin of tonyrog/matrix moves in a later release, with each report of [`matrix_bugs.md`](matrix_bugs.md) tried again on the new code.
+0.6.0 is the newest release ([`CHANGES.md`](../CHANGES.md)). It moved the library to Ernest 1.0.0 and changed no function (the log, *The release 0.6.0*). The library stands on tonyrog/matrix at `49bf2ce`, on `ernest-template` `v1.0.5` and on Ernest 1.0.0, its floor, and passes on 1.0.1 and 1.0.2. Milestone 4 is next. The pin of tonyrog/matrix moves in a later release, with each report of [`matrix_bugs.md`](matrix_bugs.md) tried again on the new code.
 
 ## Milestone 4: dead matrices freed
 

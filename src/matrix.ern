@@ -574,9 +574,11 @@ export fn multiply(left : Matrix(rows, inner, elem, scalar),
         else
             transposedView(rawTranspose(right.host));
         Matrix(host = rawMultiply(left.host, rightHost), kind = left.kind)
-    } else
-        fault("the left matrix has \{counted(leftColumns, 'column')} where the right "
-                  <> "has \{counted(rightRows, 'row')}")
+    } else {
+        let columnsText = counted(leftColumns, "column");
+        let rowsText = counted(rightRows, "row");
+        fault("the left matrix has \{columnsText} where the right has \{rowsText}")
+    }
 }
 
 // The largest inner dimension at which multiply/2 is given the right matrix
